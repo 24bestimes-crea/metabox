@@ -10,7 +10,7 @@
 
   <title id="seoTitle">StreamFlix AI — منصة أفلام، مسلسلات، وأنمي</title>
   <meta id="seoDesc" name="description" content="منصة عرض سينمائية للأفلام والمسلسلات والأنمي مع دعم العربية والإنجليزية، البروفايلات، حفظ تقدم المشاهدة في Firebase Firestore، وحقوق النشر وسياسة DMCA." />
-  <meta id="seoKeywords" name="keywords" content="أفلام, مسلسلات, أنمي, Netflix, Shahid, Firebase, Firestore, حقوق النشر, DMCA, PWA" />
+  <meta id="seoKeywords" name="keywords" content="أفلام, مسلسلات, أنمي, إثارة, تشويق, Netflix, Shahid, Firebase, Firestore, حقوق النشر, DMCA, PWA" />
   <meta id="ogTitle" property="og:title" content="StreamFlix AI — أفلام، مسلسلات، وأنمي" />
   <meta id="ogDesc" property="og:description" content="تصفح أحدث الأفلام والمسلسلات والأنمي مع حفظ نقطة توقف المشاهدة لكل بروفايل ودعم كامل للعربية والإنجليزية." />
   <meta id="ogType" property="og:type" content="website" />
@@ -697,6 +697,10 @@
       overflow: hidden;
     }
 
+    .hero.hidden-for-section {
+      display: none;
+    }
+
     .hero::before {
       content: "";
       position: absolute;
@@ -835,6 +839,66 @@
     }
 
     main { padding: 20px 4% 38px; }
+
+    /* صفحة القسم المستقلة */
+    .section-page-banner {
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-page-title {
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .section-page-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .section-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      }
+    }
+
+    .section-grid .poster-card {
+      flex: initial;
+      width: 100%;
+    }
+
+    .open-section-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .open-section-btn:hover {
+      background: var(--accent);
+      color: #05111a;
+    }
 
     .shelf-section {
       margin-bottom: 24px;
@@ -1675,7 +1739,7 @@
   </section>
 
   <header id="navbar">
-    <a href="#" class="brand">STREAMFLIX <span>PRO</span></a>
+    <a href="#" class="brand" id="homeBrandLink">STREAMFLIX <span>PRO</span></a>
 
     <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
       <button class="tab-btn active" data-type="all">الكل</button>
@@ -1689,6 +1753,7 @@
       <input type="search" id="searchInput" placeholder="ابحث..." aria-label="بحث" />
       <select id="genreSelect" aria-label="التصنيف">
         <option value="all">كل التصنيفات</option>
+        <option value="إثارة وتشويق">إثارة وتشويق (Suspense)</option>
         <option value="خيال علمي">خيال علمي</option>
         <option value="مغامرة">مغامرة</option>
         <option value="أنمي">أنمي</option>
@@ -1742,6 +1807,7 @@
     <button type="button" class="qchip" data-qfilter="inprogress">قيد المشاهدة</button>
     <button type="button" class="qchip" data-qfilter="highrated">تقييم 4.8+</button>
     <button type="button" class="qchip" data-qfilter="2026">إصدارات 2026</button>
+    <button type="button" class="qchip" id="openSuspenseSectionChip">⚡ قسم أفلام مشوقة</button>
   </div>
 
   <div class="guest-sync-nudge" id="guestSyncNudge" role="status">
@@ -2060,6 +2126,7 @@
           <div class="form-field">
             <label>التصنيف</label>
             <select id="newGenre">
+              <option value="إثارة وتشويق">إثارة وتشويق (Suspense)</option>
               <option value="خيال علمي">خيال علمي</option>
               <option value="مغامرة">مغامرة</option>
               <option value="أنمي">أنمي</option>
@@ -2161,6 +2228,7 @@
       </form>
     </div>
   </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
@@ -2249,6 +2317,7 @@
     };
 
     const GENRE_EN_MAP = {
+      "إثارة وتشويق": "Suspenseful Movies",
       "خيال علمي": "Sci-Fi",
       "مغامرة": "Adventure",
       "أنمي": "Anime",
@@ -2256,6 +2325,7 @@
     };
 
     const GENRE_AMBIENT_MAP = {
+      "إثارة وتشويق": "rgba(239, 68, 68, 0.24)",
       "خيال علمي": "rgba(56, 189, 248, 0.22)",
       "مغامرة": "rgba(16, 185, 129, 0.2)",
       "أنمي": "rgba(168, 85, 247, 0.22)",
@@ -2275,6 +2345,66 @@
     const SAMPLE_V4 = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4";
 
     const DEFAULT_ITEMS = [
+      {
+        type: "movie",
+        title: "Apex",
+        title_en: "Apex",
+        genre: "إثارة وتشويق",
+        genre_en: "Suspenseful Movies",
+        country: "الولايات المتحدة",
+        country_en: "USA",
+        year: "2026",
+        ageRating: "+16",
+        rating: 4.8,
+        ribbon: "Suspense",
+        top10: true,
+        labels: ["جديد", "رائج الآن", "مترجم"],
+        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABQ1RuVBxXAbwFkifHb4Fk--vyCAIz8gnpszykrSXandCnSCNWENrqqpS0mBOP2t7Qr2PuDyCbqj8uGpWUE6Xne-My3n_foqVlS2oUStfxQe5oyWdZrkAPG23z-Dg7Qrd5_5PTg.jpg?r=932",
+        desc: "فيلم إثارة وبقاء مشوّق تدور أحداثه في براري خطرة وسط مطاردة لا ترحم.",
+        desc_en: "A high-tension survival thriller set in dangerous wilderness amid a relentless hunt.",
+        video: SAMPLE_V1,
+        backupVideo: SAMPLE_V4
+      },
+      {
+        type: "movie",
+        title: "Thrash",
+        title_en: "Thrash",
+        genre: "إثارة وتشويق",
+        genre_en: "Suspenseful Movies",
+        country: "الولايات المتحدة",
+        country_en: "USA",
+        year: "2026",
+        ageRating: "+16",
+        rating: 4.7,
+        ribbon: "New Thriller",
+        top10: false,
+        labels: ["جديد", "رائج الآن", "مترجم"],
+        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABcLlB_o3tWrVCagH1fR2sP2SMEwpzNb3Hz72_Q5u14ql4J8d6o4YSS3LejRl2hc0UP2L15bjPb_DRrKa_-QJIjau9VS7ZlYkqmMDDc3WhtEEb8oKKrKTPb_gHtInuM1l38Kfhw.jpg?r=94d",
+        desc: "إثارة وكوارث في بلدة ساحلية تغمرها المياه المتصاعدة وسط مخاطر بحرية مميتة.",
+        desc_en: "Disaster thriller in a coastal town facing rising floodwaters and deadly marine threats.",
+        video: SAMPLE_V2,
+        backupVideo: SAMPLE_V1
+      },
+      {
+        type: "movie",
+        title: "The Rip",
+        title_en: "The Rip",
+        genre: "إثارة وتشويق",
+        genre_en: "Suspenseful Movies",
+        country: "الولايات المتحدة",
+        country_en: "USA",
+        year: "2026",
+        ageRating: "+16",
+        rating: 4.9,
+        ribbon: "Top Pick",
+        top10: true,
+        labels: ["الأعلى تقييماً", "جديد", "مترجم"],
+        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABTD-X37lM8WFGzPKndhr3pvVmJiJM4TPP1dqhs0eD0n2zN531jDat6TDgaB7a8um1T9JpZsj8_7LZTC0yTuSsi3Py83EzTvoUDtlwqBLE5SbrSkSJs_1dvksjtRDLdHW3Fpheg.jpg?r=632",
+        desc: "إثارة وجريمة تتصاعد فيها الشكوك وتنهار الثقة بعد العثور على ثروة ضخمة في موقع سري.",
+        desc_en: "Crime thriller where suspicion escalates and trust fractures after discovering a massive cash stash.",
+        video: SAMPLE_V4,
+        backupVideo: SAMPLE_V1
+      },
       {
         type: "series",
         title: "Love is Blind, Habibi",
@@ -2452,6 +2582,9 @@
     const ADS_CONFIG_KEY = "streamflix_ads_config_v1";
 
     let catalog = [];
+    let activeSectionPageId = null; // عند ضبطه، يتم فتح صفحة القسم المستقلة
+    let currentBuiltShelves = [];
+
     let profilesStore = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null") || {
       activeId: "p_main",
       list: [
@@ -2615,6 +2748,37 @@
         box.style.display = allowed ? "flex" : "none";
       });
     }
+
+    // Section Page Navigation (?section=...)
+    function openSectionPage(sectionId, pushUrl = true) {
+      activeSectionPageId = sectionId || null;
+      if (pushUrl) {
+        const url = new URL(window.location.href);
+        if (activeSectionPageId) {
+          url.searchParams.set("section", activeSectionPageId);
+        } else {
+          url.searchParams.delete("section");
+        }
+        window.history.pushState({ sectionId: activeSectionPageId }, "", url);
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("homeBrandLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      openSectionPage(null);
+    });
+
+    $("openSuspenseSectionChip").addEventListener("click", () => {
+      openSectionPage("genre_إثارة وتشويق");
+    });
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      activeSectionPageId = params.get("section") || null;
+      renderAll();
+    });
 
     // AdBlock Detector
     function refreshBaitElement() {
@@ -2989,10 +3153,11 @@
       const qLabels = en
         ? ["All", "Top 10", "In Progress", "Rated 4.8+", "2026"]
         : ["الكل", "أفضل 10", "قيد المشاهدة", "تقييم 4.8+", "إصدارات 2026"];
-      document.querySelectorAll(".qchip").forEach((chip, idx) => {
+      document.querySelectorAll(".qchip[data-qfilter]").forEach((chip, idx) => {
         if (qLabels[idx]) chip.textContent = qLabels[idx];
       });
 
+      $("openSuspenseSectionChip").textContent = en ? "⚡ Suspenseful Movies Page" : "⚡ قسم أفلام مشوقة";
       $("searchInput").placeholder = en ? "Search..." : "ابحث...";
       $("installPwaBtn").textContent = en ? "📲 Install App" : "📲 تثبيت التطبيق";
       $("openAdsModalBtn").textContent = en ? "📣 Ads" : "📣 الإعلانات";
@@ -3249,6 +3414,11 @@
         });
         return;
       }
+      if (activeSectionPageId) {
+        $("seoTitle").textContent = `${activeSectionPageId} | StreamFlix AI`;
+        $("canonicalLink").setAttribute("href", `${baseUrl}?section=${encodeURIComponent(activeSectionPageId)}`);
+        return;
+      }
       $("seoTitle").textContent = isEn() ? "StreamFlix AI — Movies, Series & Anime" : "StreamFlix AI — منصة أفلام، مسلسلات، وأنمي";
       $("canonicalLink").setAttribute("href", baseUrl);
     }
@@ -3300,9 +3470,8 @@
       }
     }
 
-    // Silent Periodic Auto-Shuffle (every 45s without any visible button)
     setInterval(() => {
-      if (!catalog.length) return;
+      if (!catalog.length || activeSectionPageId) return;
       shelfSeed = (shelfSeed + 7919) % 1000000;
       renderShelves();
     }, 45000);
@@ -3367,7 +3536,7 @@
       heroSlideStart = Date.now();
       $("heroProgressFill").style.width = "0%";
 
-      if (heroSlides.length <= 1) return;
+      if (heroSlides.length <= 1 || activeSectionPageId) return;
 
       heroProgressTimer = setInterval(() => {
         const elapsed = Date.now() - heroSlideStart;
@@ -3568,8 +3737,13 @@
         <div class="shelf-title-group">
           <h2 class="shelf-title">${shelfDef.title} <span class="chevron">›</span></h2>
           <span class="shelf-context-pill">${shelfDef.contextTag}</span>
+          <button type="button" class="open-section-btn">${isEn() ? "Open Section Page ↗" : "فتح صفحة القسم ↗"}</button>
         </div>
       `;
+
+      header.querySelector(".open-section-btn").addEventListener("click", () => {
+        openSectionPage(shelfDef.sectionId);
+      });
 
       const inlineLabels = document.createElement("div");
       inlineLabels.className = "shelf-labels-inline";
@@ -3641,6 +3815,7 @@
       });
       if (continueItems.length) {
         shelves.push({
+          sectionId: "continue_watching",
           priorityTop: true,
           title: en ? "Continue Watching" : "متابعة المشاهدة من حيث توقفت",
           contextTag: en ? "AI Profile Match" : "مرتبط ببروفايلك",
@@ -3651,6 +3826,7 @@
       const top10Items = [...filtered].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 10);
       if (top10Items.length >= 2) {
         shelves.push({
+          sectionId: "top_10",
           priorityTop: true,
           isTop10: true,
           title: en ? "Top 10 Today" : "أفضل 10 اليوم",
@@ -3659,9 +3835,24 @@
         });
       }
 
+      const genresPresent = Array.from(new Set(filtered.map((i) => i.genre).filter(Boolean)));
+      genresPresent.forEach((gnr) => {
+        const matched = filtered.filter((i) => i.genre === gnr);
+        if (matched.length) {
+          shelves.push({
+            sectionId: `genre_${gnr}`,
+            priorityTop: gnr === "إثارة وتشويق",
+            title: locGenre(gnr),
+            contextTag: `${en ? "Genre" : "قسم"}: ${locGenre(gnr)}`,
+            items: matched
+          });
+        }
+      });
+
       const saved = filtered.filter((i) => isInList(i.id));
       if (saved.length) {
         shelves.push({
+          sectionId: "my_list",
           priorityTop: false,
           title: en ? "My List" : "قائمتي المفضلة",
           contextTag: en ? "Saved" : "محفوظة",
@@ -3673,6 +3864,7 @@
         const matched = filtered.filter((i) => Array.isArray(i.labels) && i.labels.includes(lbl));
         if (matched.length) {
           shelves.push({
+            sectionId: `label_${lbl}`,
             priorityTop: false,
             title: locLabel(lbl),
             contextTag: `${en ? "Tag" : "تسمية"}: ${locLabel(lbl)}`,
@@ -3686,6 +3878,7 @@
         const matched = filtered.filter((i) => i.country === cty);
         if (matched.length) {
           shelves.push({
+            sectionId: `country_${cty}`,
             priorityTop: false,
             title: locCountry(cty),
             contextTag: `${en ? "Country" : "الدولة"}: ${locCountry(cty)}`,
@@ -3697,6 +3890,64 @@
       const top = shelves.filter((s) => s.priorityTop);
       const rest = seededShuffle(shelves.filter((s) => !s.priorityTop), shelfSeed);
       return [...top, ...rest];
+    }
+
+    function renderSectionPageView(allFiltered, showAdminActions) {
+      let targetSection = currentBuiltShelves.find((s) => s.sectionId === activeSectionPageId);
+
+      // دعم الفتح المباشر لأي قسم حتى لو لم يظهر في الأرفف الحالية
+      if (!targetSection && activeSectionPageId?.startsWith("genre_")) {
+        const gName = activeSectionPageId.replace("genre_", "");
+        const items = allFiltered.filter((i) => i.genre === gName);
+        targetSection = {
+          sectionId: activeSectionPageId,
+          title: locGenre(gName),
+          contextTag: isEn() ? "Section Page" : "صفحة القسم",
+          items
+        };
+      }
+
+      if (!targetSection) {
+        activeSectionPageId = null;
+        renderShelves();
+        return;
+      }
+
+      const banner = document.createElement("div");
+      banner.className = "section-page-banner";
+      banner.innerHTML = `
+        <div>
+          <span class="shelf-context-pill">${targetSection.contextTag} • ${targetSection.items.length} ${isEn() ? "titles" : "أعمال"}</span>
+          <h1 class="section-page-title">${targetSection.title}</h1>
+          <p class="section-page-sub">${isEn() ? "Dedicated section view with full catalog grid." : "عرض صفحة القسم المستقلة مع شبكة كاملة لجميع الأعمال المتاحة."}</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="copySectionUrlBtn">🔗 ${isEn() ? "Copy Section Link" : "نسخ رابط القسم"}</button>
+          <button type="button" class="btn btn-red" id="backFromSectionBtn">← ${isEn() ? "All Sections" : "العودة لجميع الأقسام"}</button>
+        </div>
+      `;
+
+      banner.querySelector("#backFromSectionBtn").addEventListener("click", () => openSectionPage(null));
+      banner.querySelector("#copySectionUrlBtn").addEventListener("click", () => {
+        const secUrl = `${getBaseSiteUrl()}?section=${encodeURIComponent(targetSection.sectionId)}`;
+        navigator.clipboard?.writeText(secUrl).catch(() => {});
+        showToast(isEn() ? "Section link copied" : "تم نسخ رابط صفحة القسم", "success");
+      });
+
+      $("shelvesContainer").appendChild(banner);
+
+      const grid = document.createElement("div");
+      grid.className = "section-grid";
+
+      if (!targetSection.items.length) {
+        grid.innerHTML = `<p class="empty-msg">${isEn() ? "No titles in this section right now." : "لا توجد أعمال في هذا القسم حالياً."}</p>`;
+      } else {
+        targetSection.items.forEach((item) => {
+          grid.appendChild(createPosterCard(item, showAdminActions));
+        });
+      }
+
+      $("shelvesContainer").appendChild(grid);
     }
 
     function renderShelves() {
@@ -3732,13 +3983,21 @@
         return matchesTab && matchesGenre && matchesCountry && matchesLabel && matchesQuick && matchesQuery;
       });
 
+      currentBuiltShelves = buildDynamicShelves(filtered);
+      $("hero").classList.toggle("hidden-for-section", Boolean(activeSectionPageId));
       $("shelvesContainer").innerHTML = "";
+
+      if (activeSectionPageId) {
+        renderSectionPageView(filtered, showAdminActions);
+        return;
+      }
+
       if (!filtered.length) {
         $("shelvesContainer").innerHTML = `<p class="empty-msg">${isEn() ? "No matching titles found." : "لا توجد عناصر مطابقة للتصفية الحالية."}</p>`;
         return;
       }
 
-      buildDynamicShelves(filtered).forEach((sDef) => {
+      currentBuiltShelves.forEach((sDef) => {
         $("shelvesContainer").appendChild(buildHorizontalShelf(sDef, sDef.items, showAdminActions));
       });
     }
@@ -4116,6 +4375,12 @@
       renderAll();
 
       const params = new URLSearchParams(window.location.search);
+      const secParam = params.get("section");
+      if (secParam) {
+        activeSectionPageId = secParam;
+        renderAll();
+      }
+
       const itemParam = params.get("item");
       if (itemParam) {
         const matched = catalog.find((c) => String(c.id) === itemParam || encodeURIComponent(c.title) === itemParam);
@@ -4244,6 +4509,11 @@
     $("cancelAutoNextBtn").addEventListener("click", () => clearAutoNext(true));
 
     function setActiveTab(type) {
+      activeSectionPageId = null;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("section");
+      window.history.replaceState({}, "", url);
+
       activeTab = type;
       document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
       document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
@@ -4253,10 +4523,11 @@
     document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
     document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
 
-    document.querySelectorAll(".qchip").forEach((chip) => {
+    document.querySelectorAll(".qchip[data-qfilter]").forEach((chip) => {
       chip.addEventListener("click", () => {
+        activeSectionPageId = null;
         activeQuickFilter = chip.dataset.qfilter;
-        document.querySelectorAll(".qchip").forEach((c) => c.classList.toggle("active", c === chip));
+        document.querySelectorAll(".qchip[data-qfilter]").forEach((c) => c.classList.toggle("active", c === chip));
         renderShelves();
       });
     });
