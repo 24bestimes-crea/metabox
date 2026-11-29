@@ -882,22 +882,27 @@
       width: 100%;
     }
 
-    .open-section-btn {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 4px 11px;
+    /* زر فتح القسم بأسلوب قريب من نتفلكس بجانب اسم القسم */
+    .netflix-open-btn {
+      background: transparent;
+      color: #e5e7eb;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 3px 10px;
       font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
     }
 
-    .open-section-btn:hover {
-      background: var(--accent);
-      color: #05111a;
+    .netflix-open-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
     }
 
     .shelf-section {
@@ -921,56 +926,17 @@
     .shelf-title-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .shelf-title {
-      font-size: clamp(1rem, 1.8vw, 1.16rem);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
       font-weight: 800;
       color: #f9fafb;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .shelf-title .chevron { color: var(--gold); font-size: 1.15rem; }
-
-    .shelf-context-pill {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.13);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .shelf-labels-inline {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .shelf-label-tag {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e5e7eb;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.16s ease;
-    }
-
-    .shelf-label-tag:hover,
-    .shelf-label-tag.active {
-      background: var(--red);
-      border-color: var(--red);
-      color: #ffffff;
     }
 
     .shelf-wrapper { position: relative; }
@@ -1048,7 +1014,7 @@
       .poster-card { flex: 0 0 184px; width: 184px; }
     }
 
-    .poster-card:hover { transform: translateY(-5px); }
+    .poster-card:hover { transform: translateY(-4px); }
 
     .poster-frame {
       position: relative;
@@ -1066,96 +1032,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: filter 0.22s ease, transform 0.25s ease;
     }
-
-    .poster-card:hover .poster-frame img {
-      filter: brightness(0.3) blur(1px);
-      transform: scale(1.04);
-    }
-
-    .hover-info-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      background: linear-gradient(
-        to top,
-        rgba(8, 10, 16, 0.98) 0%,
-        rgba(12, 16, 24, 0.92) 70%,
-        rgba(12, 16, 24, 0.74) 100%
-      );
-      padding: 34px 9px 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 6px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .poster-card:hover .hover-info-overlay {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .hover-meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .hover-type-tag {
-      background: rgba(56, 189, 248, 0.2);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
-
-    .hover-year-tag {
-      background: rgba(251, 191, 36, 0.18);
-      color: var(--gold);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
-
-    .hover-desc-text {
-      font-size: 0.7rem;
-      color: #f3f4f6;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .hover-quick-btns {
-      display: flex;
-      gap: 5px;
-      margin-top: 2px;
-    }
-
-    .qact-btn {
-      flex: 1;
-      border: none;
-      border-radius: 6px;
-      padding: 5px 6px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .qact-play { background: #fff; color: #0a0b0e; }
-    .qact-list { background: rgba(255, 255, 255, 0.18); color: #fff; }
 
     .corner-n {
       position: absolute;
@@ -1198,10 +1075,7 @@
       gap: 3px;
       z-index: 2;
       pointer-events: none;
-      transition: opacity 0.18s ease;
     }
-
-    .poster-card:hover .status-ribbon-wrap { opacity: 0; }
 
     .ribbon-tag {
       background: var(--red);
@@ -1244,7 +1118,7 @@
     .poster-caption { padding: 7px 2px 0; }
 
     .poster-name {
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #f3f4f6;
       white-space: nowrap;
@@ -1266,23 +1140,7 @@
     .poster-stars { color: var(--gold); font-weight: 800; white-space: nowrap; }
     .poster-progress-label { color: #fca5a5; font-weight: 700; white-space: nowrap; }
 
-    .poster-card-labels {
-      display: flex;
-      gap: 3px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-
-    .card-chip-tag {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: #d1d5db;
-      font-size: 0.62rem;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    .poster-mini-actions { display: flex; gap: 4px; }
+    .poster-mini-actions { display: flex; gap: 4px; margin-top: 2px; }
 
     .mini-act {
       flex: 1;
@@ -2274,7 +2132,6 @@
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    // PWA Manifest Injection
     (() => {
       const manifest = {
         name: "StreamFlix AI",
@@ -2582,7 +2439,7 @@
     const ADS_CONFIG_KEY = "streamflix_ads_config_v1";
 
     let catalog = [];
-    let activeSectionPageId = null; // عند ضبطه، يتم فتح صفحة القسم المستقلة
+    let activeSectionPageId = null;
     let currentBuiltShelves = [];
 
     let profilesStore = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null") || {
@@ -2614,7 +2471,6 @@
 
     let uiLang = "ar";
     let activeTab = "all";
-    let activeLabel = "all";
     let activeQuickFilter = "all";
     let authMode = "login";
     let heroSlides = [];
@@ -2749,7 +2605,6 @@
       });
     }
 
-    // Section Page Navigation (?section=...)
     function openSectionPage(sectionId, pushUrl = true) {
       activeSectionPageId = sectionId || null;
       if (pushUrl) {
@@ -2780,7 +2635,6 @@
       renderAll();
     });
 
-    // AdBlock Detector
     function refreshBaitElement() {
       $("adBaitZone").innerHTML = `<div class="adsbox ad-banner google_ad_unit textads banner_ad" id="baitBoxDynamic">AdBait</div>`;
     }
@@ -2835,7 +2689,6 @@
     $("recheckAdblockBtn").addEventListener("click", () => runAdBlockDetection());
     $("reloadPageAdblockBtn").addEventListener("click", () => window.location.reload());
 
-    // Ads Management
     function renderConfiguredAds() {
       const bottomUrl = (adsConfig.bottomBannerUrl || "").trim();
       const thirdUrl = (adsConfig.thirdSlotUrl || "").trim();
@@ -2913,7 +2766,6 @@
       $("adsFeedback").className = "auth-feedback success";
     });
 
-    // Profiles Modal
     function renderProfilesModal() {
       const grid = $("profilesGrid");
       grid.innerHTML = "";
@@ -2977,7 +2829,6 @@
       showToast(isEn() ? "Profile created" : "تم إنشاء البروفايل", "success");
     });
 
-    // Notifications Panel
     function renderNotifications() {
       const latest = catalog.slice(0, 4);
       $("notifPanel").innerHTML = latest.length
@@ -3005,7 +2856,6 @@
     });
     document.addEventListener("click", () => $("notifPanel").classList.remove("open"));
 
-    // Firestore Sync
     async function syncUserProfileAndLists(user, extraMeta = {}) {
       if (!user?.uid) return;
       const userRef = doc(db, "users", user.uid);
@@ -3080,7 +2930,6 @@
       setGateVisible(true);
     });
 
-    // Legal & DMCA
     function openLegalModal(targetUrl = "") {
       $("dmcaFeedback").textContent = "";
       $("dmcaFeedback").className = "auth-feedback";
@@ -3115,7 +2964,6 @@
       }
     });
 
-    // Gate & Auth
     function setGateVisible(visible) {
       $("authGate").classList.toggle("open", visible);
       $("authGate").style.display = visible ? "flex" : "none";
@@ -3338,7 +3186,6 @@
       }
     });
 
-    // PWA Install Prompt
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPwaPrompt = e;
@@ -3353,7 +3200,6 @@
       $("installPwaBtn").style.display = "none";
     });
 
-    // SEO & Sitemap
     function getBaseSiteUrl() {
       const origin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "https://username.github.io";
       const path = window.location.pathname || "/";
@@ -3423,7 +3269,6 @@
       $("canonicalLink").setAttribute("href", baseUrl);
     }
 
-    // AI Curation & Silent Periodic Shelf Shuffle
     function aiNormalizeItem(item, index = 0) {
       const labels = Array.isArray(item.labels) && item.labels.length
         ? item.labels.filter((l) => SEVEN_LABELS.includes(l))
@@ -3490,7 +3335,6 @@
         : `<span class="stat-chip">أفلام: ${m}</span><span class="stat-chip">مسلسلات: ${s}</span><span class="stat-chip">أنمي: ${a}</span><span class="stat-chip">قائمتي: ${listLen}</span><span class="stat-chip">إعلانات: ${adsCount}/3</span>${aiChip}${syncChip}`;
     }
 
-    // List & Continue Watching
     function isInList(id) { return getActiveMyList().includes(id); }
 
     async function toggleList(id) {
@@ -3529,7 +3373,6 @@
       }
     }
 
-    // Hero Slider with Smooth Autoplay Progress
     function restartHeroAutoTimer() {
       if (heroAutoTimer) clearInterval(heroAutoTimer);
       if (heroProgressTimer) clearInterval(heroProgressTimer);
@@ -3623,36 +3466,21 @@
       showToast(isEn() ? "Direct link copied" : "تم نسخ رابط العمل المباشر", "success");
     }
 
-    // Cards & Shelves
+    // بطاقة نظيفة بدون أي تراكب مزعج فوق الصورة وبدون شارات الوسوم
     function createPosterCard(item, showAdminActions = false) {
       const card = document.createElement("article");
       card.className = "poster-card";
       card.tabIndex = 0;
 
       const title = locText(item, "title");
-      const desc = locText(item, "desc");
-      const genre = locGenre(item.genre);
       const country = locCountry(item.country);
       const progressPct = getItemProgressPercent(item.id);
-      const inList = isInList(item.id);
-      const cardLabels = Array.isArray(item.labels) ? item.labels.slice(0, 3) : [];
 
       card.innerHTML = `
         <div class="poster-frame">
           <span class="corner-n">N</span>
           ${item.top10 ? `<div class="top10-badge">TOP<br/>10</div>` : ""}
           <img src="${item.poster || FALLBACK_POSTER}" alt="${title}" loading="lazy" />
-          <div class="hover-info-overlay">
-            <div class="hover-meta-row">
-              <span class="hover-type-tag">${typeLabel(item.type)} • ${genre}</span>
-              <span class="hover-year-tag">${item.year || "—"} • ${item.ageRating || "+13"}</span>
-            </div>
-            <p class="hover-desc-text">${desc}</p>
-            <div class="hover-quick-btns">
-              <button type="button" class="qact-btn qact-play">▶ ${isEn() ? "Play" : "تشغيل"}</button>
-              <button type="button" class="qact-btn qact-list">${inList ? "✓" : "+"}</button>
-            </div>
-          </div>
           <div class="status-ribbon-wrap">
             ${item.ribbon ? `<span class="ribbon-tag">${item.ribbon}</span>` : ""}
             ${item.showWatchNow ? `<span class="ribbon-watch">Watch Now</span>` : ""}
@@ -3667,9 +3495,6 @@
             <span class="poster-stars">${formatStarRating(item.rating)}</span>
             ${progressPct > 0 ? `<span class="poster-progress-label">▶ ${progressPct}%</span>` : `<span>${country}</span>`}
           </div>
-          <div class="poster-card-labels">
-            ${cardLabels.map((lbl) => `<span class="card-chip-tag">${locLabel(lbl)}</span>`).join("")}
-          </div>
           <div class="poster-mini-actions" style="display:${showAdminActions ? "flex" : "none"};">
             <button type="button" class="mini-act edit">✎ ${isEn() ? "Edit" : "تعديل"}</button>
             <button type="button" class="mini-act del">🗑 ${isEn() ? "Del" : "حذف"}</button>
@@ -3679,16 +3504,6 @@
 
       const imgEl = card.querySelector("img");
       imgEl.addEventListener("error", () => { imgEl.src = FALLBACK_POSTER; });
-
-      card.querySelector(".qact-play").addEventListener("click", (e) => {
-        e.stopPropagation();
-        openItemModal(item);
-      });
-
-      card.querySelector(".qact-list").addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleList(item.id);
-      });
 
       card.querySelector(".mini-act.edit").addEventListener("click", (e) => {
         e.stopPropagation();
@@ -3735,40 +3550,15 @@
       header.className = "shelf-header";
       header.innerHTML = `
         <div class="shelf-title-group">
-          <h2 class="shelf-title">${shelfDef.title} <span class="chevron">›</span></h2>
-          <span class="shelf-context-pill">${shelfDef.contextTag}</span>
-          <button type="button" class="open-section-btn">${isEn() ? "Open Section Page ↗" : "فتح صفحة القسم ↗"}</button>
+          <h2 class="shelf-title">${shelfDef.title}</h2>
+          <button type="button" class="netflix-open-btn">${isEn() ? "Explore All ›" : "فتح القسم ›"}</button>
         </div>
       `;
 
-      header.querySelector(".open-section-btn").addEventListener("click", () => {
+      header.querySelector(".netflix-open-btn").addEventListener("click", () => {
         openSectionPage(shelfDef.sectionId);
       });
 
-      const inlineLabels = document.createElement("div");
-      inlineLabels.className = "shelf-labels-inline";
-
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "shelf-label-tag" + (activeLabel === "all" ? " active" : "");
-      allBtn.textContent = isEn() ? "All" : "الكل";
-      allBtn.addEventListener("click", () => { activeLabel = "all"; renderAll(); });
-      inlineLabels.appendChild(allBtn);
-
-      SEVEN_LABELS.forEach((lbl) => {
-        const tagBtn = document.createElement("button");
-        tagBtn.type = "button";
-        const selected = activeLabel === lbl || shelfDef.highlightLabel === lbl;
-        tagBtn.className = "shelf-label-tag" + (selected ? " active" : "");
-        tagBtn.textContent = locLabel(lbl);
-        tagBtn.addEventListener("click", () => {
-          activeLabel = activeLabel === lbl ? "all" : lbl;
-          renderAll();
-        });
-        inlineLabels.appendChild(tagBtn);
-      });
-
-      header.appendChild(inlineLabels);
       section.appendChild(header);
 
       const wrapper = document.createElement("div");
@@ -3818,7 +3608,6 @@
           sectionId: "continue_watching",
           priorityTop: true,
           title: en ? "Continue Watching" : "متابعة المشاهدة من حيث توقفت",
-          contextTag: en ? "AI Profile Match" : "مرتبط ببروفايلك",
           items: continueItems
         });
       }
@@ -3830,7 +3619,6 @@
           priorityTop: true,
           isTop10: true,
           title: en ? "Top 10 Today" : "أفضل 10 اليوم",
-          contextTag: "TOP 10",
           items: top10Items
         });
       }
@@ -3843,7 +3631,6 @@
             sectionId: `genre_${gnr}`,
             priorityTop: gnr === "إثارة وتشويق",
             title: locGenre(gnr),
-            contextTag: `${en ? "Genre" : "قسم"}: ${locGenre(gnr)}`,
             items: matched
           });
         }
@@ -3855,24 +3642,9 @@
           sectionId: "my_list",
           priorityTop: false,
           title: en ? "My List" : "قائمتي المفضلة",
-          contextTag: en ? "Saved" : "محفوظة",
           items: saved
         });
       }
-
-      SEVEN_LABELS.forEach((lbl, idx) => {
-        const matched = filtered.filter((i) => Array.isArray(i.labels) && i.labels.includes(lbl));
-        if (matched.length) {
-          shelves.push({
-            sectionId: `label_${lbl}`,
-            priorityTop: false,
-            title: locLabel(lbl),
-            contextTag: `${en ? "Tag" : "تسمية"}: ${locLabel(lbl)}`,
-            highlightLabel: lbl,
-            items: seededShuffle(matched, shelfSeed + idx * 13)
-          });
-        }
-      });
 
       COUNTRIES_LIST.forEach((cty, idx) => {
         const matched = filtered.filter((i) => i.country === cty);
@@ -3881,7 +3653,6 @@
             sectionId: `country_${cty}`,
             priorityTop: false,
             title: locCountry(cty),
-            contextTag: `${en ? "Country" : "الدولة"}: ${locCountry(cty)}`,
             items: seededShuffle(matched, shelfSeed + idx * 29)
           });
         }
@@ -3895,14 +3666,12 @@
     function renderSectionPageView(allFiltered, showAdminActions) {
       let targetSection = currentBuiltShelves.find((s) => s.sectionId === activeSectionPageId);
 
-      // دعم الفتح المباشر لأي قسم حتى لو لم يظهر في الأرفف الحالية
       if (!targetSection && activeSectionPageId?.startsWith("genre_")) {
         const gName = activeSectionPageId.replace("genre_", "");
         const items = allFiltered.filter((i) => i.genre === gName);
         targetSection = {
           sectionId: activeSectionPageId,
           title: locGenre(gName),
-          contextTag: isEn() ? "Section Page" : "صفحة القسم",
           items
         };
       }
@@ -3917,13 +3686,12 @@
       banner.className = "section-page-banner";
       banner.innerHTML = `
         <div>
-          <span class="shelf-context-pill">${targetSection.contextTag} • ${targetSection.items.length} ${isEn() ? "titles" : "أعمال"}</span>
-          <h1 class="section-page-title">${targetSection.title}</h1>
-          <p class="section-page-sub">${isEn() ? "Dedicated section view with full catalog grid." : "عرض صفحة القسم المستقلة مع شبكة كاملة لجميع الأعمال المتاحة."}</p>
+          <h1 class="section-page-title">${targetSection.title} (${targetSection.items.length})</h1>
+          <p class="section-page-sub">${isEn() ? "Dedicated section catalog page." : "صفحة القسم المستقلة لجميع الأعمال المتاحة."}</p>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" id="copySectionUrlBtn">🔗 ${isEn() ? "Copy Section Link" : "نسخ رابط القسم"}</button>
-          <button type="button" class="btn btn-red" id="backFromSectionBtn">← ${isEn() ? "All Sections" : "العودة لجميع الأقسام"}</button>
+          <button type="button" class="btn btn-red" id="backFromSectionBtn">← ${isEn() ? "Back to Home" : "العودة للرئيسية"}</button>
         </div>
       `;
 
@@ -3967,7 +3735,6 @@
           item.type === activeTab;
         const matchesGenre = g === "all" || item.genre === g;
         const matchesCountry = cty === "all" || item.country === cty;
-        const matchesLabel = activeLabel === "all" || (Array.isArray(item.labels) && item.labels.includes(activeLabel));
 
         const pct = getItemProgressPercent(item.id);
         const matchesQuick =
@@ -3980,7 +3747,7 @@
         const haystack = `${item.title || ""} ${item.title_en || ""} ${item.desc || ""} ${item.desc_en || ""} ${item.genre || ""} ${item.country || ""}`.toLowerCase();
         const matchesQuery = !q || haystack.includes(q);
 
-        return matchesTab && matchesGenre && matchesCountry && matchesLabel && matchesQuick && matchesQuery;
+        return matchesTab && matchesGenre && matchesCountry && matchesQuick && matchesQuery;
       });
 
       currentBuiltShelves = buildDynamicShelves(filtered);
@@ -4002,7 +3769,6 @@
       });
     }
 
-    // Player, Subtitles, Skip Intro, Sleep Timer, Theater Mode & Auto-Next
     function clearAutoNext(markDismissed = false) {
       if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
       pendingNextTarget = null;
@@ -4230,7 +3996,6 @@
       applyAutoSEO(null);
     }
 
-    // Add / Edit / Delete Catalog
     function renderLabelsPickerUI() {
       $("newLabelsPicker").innerHTML = SEVEN_LABELS.map((lbl, idx) =>
         `<label><input type="checkbox" value="${lbl}" ${idx < 2 ? "checked" : ""} /> ${lbl}</label>`
@@ -4398,7 +4163,6 @@
       applyAutoSEO(null);
     }
 
-    // Event Listeners
     $("downloadSitemapBtn").addEventListener("click", () => {
       if (canManageCatalog()) triggerFileDownload("sitemap.xml", generateSitemapXml(), "application/xml;charset=utf-8");
     });
@@ -4566,7 +4330,6 @@
       }
     });
 
-    // Init
     renderCinemaBackground();
     applyLanguageUI();
     updateGateAndAuthUI();
