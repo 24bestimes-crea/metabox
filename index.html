@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090a0e" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="StreamFlix AI" />
 
-  <title id="seoTitle">StreamFlix AI — منصة أفلام، مسلسلات، وأنمي</title>
-  <meta id="seoDesc" name="description" content="منصة عرض سينمائية للأفلام والمسلسلات والأنمي مع دعم العربية والإنجليزية، البروفايلات، حفظ تقدم المشاهدة في Firebase Firestore، وحقوق النشر وسياسة DMCA." />
-  <meta id="seoKeywords" name="keywords" content="أفلام, مسلسلات, أنمي, إثارة, تشويق, Netflix, Shahid, Firebase, Firestore, حقوق النشر, DMCA, PWA" />
+  <title id="seoTitle">StreamFlix AI — مشاهدة أفلام، مسلسلات، وأنمي أونلاين</title>
+  <meta id="seoDesc" name="description" content="منصة عرض سينمائية سريعة للأفلام والمسلسلات والأنمي مع بحث فوري، دعم الشبكات الضعيفة، وحفظ تقدم المشاهدة سحابياً." />
+  <meta id="seoKeywords" name="keywords" content="مشاهدة أفلام, مسلسلات أونلاين, أنمي مترجم, أفلام إثارة وتشويق, أفلام أكشن, خيال علمي, مغامرة, StreamFlix AI" />
   <meta id="ogTitle" property="og:title" content="StreamFlix AI — أفلام، مسلسلات، وأنمي" />
-  <meta id="ogDesc" property="og:description" content="تصفح أحدث الأفلام والمسلسلات والأنمي مع حفظ نقطة توقف المشاهدة لكل بروفايل ودعم كامل للعربية والإنجليزية." />
+  <meta id="ogDesc" property="og:description" content="ابحث وشاهد أحدث الأفلام والمسلسلات والأنمي بسرعة عالية وحفظ نقطة توقف المشاهدة." />
   <meta id="ogType" property="og:type" content="website" />
   <meta id="ogImage" property="og:image" content="" />
   <link id="canonicalLink" rel="canonical" href="" />
@@ -215,8 +216,8 @@
       grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
       gap: 12px;
       transform: rotate(-4deg) scale(1.06);
-      opacity: 0.38;
-      filter: saturate(1.22) contrast(1.1);
+      opacity: 0.32;
+      filter: saturate(1.2) contrast(1.08);
       animation: cinemaDrift 30s ease-in-out infinite alternate;
       pointer-events: none;
     }
@@ -254,7 +255,7 @@
       max-width: 456px;
       max-height: 94vh;
       overflow-y: auto;
-      background: rgba(16, 20, 30, 0.92);
+      background: rgba(16, 20, 30, 0.94);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
@@ -280,7 +281,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 4%;
-      background: linear-gradient(to bottom, rgba(9, 10, 14, 0.96), rgba(9, 10, 14, 0.62));
+      background: linear-gradient(to bottom, rgba(9, 10, 14, 0.96), rgba(9, 10, 14, 0.72));
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       transition: all 0.25s ease;
@@ -288,7 +289,7 @@
     }
 
     header.scrolled {
-      background: rgba(10, 12, 18, 0.96);
+      background: rgba(10, 12, 18, 0.97);
       border-bottom-color: var(--border);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
@@ -368,7 +369,7 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .controls input { width: 152px; }
+    .controls input { width: 175px; }
 
     .controls input:focus,
     .controls select:focus,
@@ -495,6 +496,19 @@
       color: var(--muted);
     }
 
+    .offline-banner {
+      display: none;
+      padding: 8px 4%;
+      background: rgba(251, 191, 36, 0.16);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .offline-banner.active { display: block; }
+
     @media (max-width: 900px) {
       .top-utility { margin-top: 108px; }
       .nav-tabs { display: none; }
@@ -503,7 +517,7 @@
     @media (max-width: 600px) {
       :root { --bottom-nav-h: 58px; }
       .top-utility { margin-top: 98px; }
-      .controls input { width: 112px; }
+      .controls input { width: 124px; }
     }
 
     .stats-badges {
@@ -686,12 +700,13 @@
 
     .hero {
       position: relative;
-      min-height: clamp(300px, 49vh, 520px);
+      min-height: clamp(290px, 46vh, 480px);
       display: flex;
       align-items: flex-end;
       padding: 32px 4% 48px;
       background-size: cover;
       background-position: center;
+      background-color: #111520;
       border-bottom: 1px solid var(--border);
       transition: background-image 0.45s ease;
       overflow: hidden;
@@ -838,7 +853,7 @@
       transition: width 0.25s linear;
     }
 
-    main { padding: 20px 4% 38px; }
+    main { padding: 20px 4% 38px; min-height: 280px; }
 
     .section-page-banner {
       background: linear-gradient(135deg, rgba(229, 9, 20, 0.16), rgba(56, 189, 248, 0.12));
@@ -1165,7 +1180,15 @@
     .mini-act.edit:hover { border-color: var(--accent); color: var(--accent); }
     .mini-act.del:hover { border-color: var(--red); color: #fca5a5; }
 
-    .empty-msg { color: var(--muted); font-size: 0.9rem; padding: 8px 0; }
+    .empty-box {
+      background: rgba(17, 21, 32, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
 
     .site-footer {
       background: #0b0d13;
@@ -1558,7 +1581,7 @@
       </div>
 
       <p class="auth-subtitle" id="gateSubtitle">
-        أهلاً بك في عالم الأفلام والمسلسلات والأنمي. سجّل الدخول لحفظ نقطة توقف المشاهدة وقائمتك وبروفايلاتك سحابياً أو ابدأ بالدخول التجريبي.
+        أهلاً بك في منصة الأفلام والمسلسلات والأنمي. سجّل الدخول لحفظ نقطة توقف المشاهدة وقائمتك وبروفايلاتك سحابياً أو ابدأ بالدخول التجريبي.
       </p>
 
       <div class="auth-switch-tabs" role="tablist">
@@ -1615,7 +1638,7 @@
     </nav>
 
     <div class="controls">
-      <input type="search" id="searchInput" placeholder="ابحث..." aria-label="بحث" />
+      <input type="search" id="searchInput" placeholder="ابحث عن فيلم أو مسلسل..." aria-label="بحث فوري عن فيلم أو مسلسل" autocomplete="off" />
       <select id="genreSelect" aria-label="التصنيف">
         <option value="all">كل التصنيفات</option>
         <option value="إثارة وتشويق">إثارة وتشويق (Suspense)</option>
@@ -1666,6 +1689,10 @@
     </div>
   </div>
 
+  <div class="offline-banner" id="offlineBanner" role="status">
+    ⚠ وضع الشبكة الضعيفة / غير المتصلة: يتم عرض البيانات المحفوظة محلياً فوراً وسيتم التحديث تلقائياً عند تحسن الاتصال.
+  </div>
+
   <div class="quick-filter-bar" id="quickFilterBar" aria-label="فلاتر سريعة">
     <button type="button" class="qchip active" data-qfilter="all">الكل</button>
     <button type="button" class="qchip" data-qfilter="top10">أفضل 10</button>
@@ -1699,18 +1726,18 @@
     <button type="button" class="hero-arrow-btn hero-next-btn" id="heroNextBtn" aria-label="الشريحة التالية">›</button>
 
     <div class="hero-content">
-      <span class="hero-badge" id="heroBadge">مميز اليوم</span>
+      <span class="hero-badge" id="heroBadge">StreamFlix AI</span>
       <div class="hero-meta-line">
         <span id="heroRatingLine">★ 4.8 / 5</span>
         <span class="age-chip" id="heroAgeChip">+13</span>
       </div>
-      <h1 id="heroTitle"></h1>
-      <p id="heroDesc"></p>
+      <h1 id="heroTitle">مكتبتك السينمائية جاهزة</h1>
+      <p id="heroDesc">أضف أفلامك ومسلسلاتك وأنمياتك عبر لوحة الإضافة أو ابحث عن أي عمل متوفر في مكتبتك ليظهر لك فوراً.</p>
       <div class="btn-row">
-        <button class="btn btn-play" id="heroPlayBtn">▶ تشغيل الآن</button>
+        <button class="btn btn-play" id="heroPlayBtn" style="display:none;">▶ تشغيل الآن</button>
         <button class="btn btn-accent" id="continueWatchingBtn" style="display:none;">↻ استئناف المشاهدة</button>
-        <button class="btn btn-secondary" id="heroListBtn">+ قائمتي</button>
-        <button class="btn btn-secondary" id="heroShareBtn">🔗 مشاركة</button>
+        <button class="btn btn-secondary" id="heroListBtn" style="display:none;">+ قائمتي</button>
+        <button class="btn btn-secondary" id="heroShareBtn" style="display:none;">🔗 مشاركة</button>
       </div>
     </div>
 
@@ -1746,7 +1773,7 @@
       <div class="footer-col">
         <h3 id="footerCopyTitle">© حقوق النشر والملكية الفكرية (Copyright)</h3>
         <p id="footerCopyDesc">
-          جميع الحقوق محفوظة © 2026 لمنصة <strong>StreamFlix AI</strong> (مشروع Firebase: <code>metaverse-metabox</code>). تصميم الواجهة وبرمجة المنصة محفوظة لصاحب المشروع، بينما تعود حقوق العلامات التجارية والبوسترات والمواد المرئية المعروضة إلى أصحابها الأصليين أو الجهات المرخّصة لها.
+          جميع الحقوق محفوظة © 2026 لمنصة <strong>StreamFlix AI</strong> (مشروع Firebase: <code>metaverse-metabox</code>). تصميم الواجهة وبرمجة المنصة محفوظة لصاحب المشروع، بينما تعود حقوق العلامات التجارية والبوسترات والمواد المرئية المضافة إلى أصحابها الأصليين أو الجهات المرخّصة لها.
         </p>
       </div>
 
@@ -1893,7 +1920,7 @@
       </div>
 
       <div class="player-stage">
-        <video id="videoPlayer" controls playsinline crossorigin="anonymous"></video>
+        <video id="videoPlayer" controls preload="metadata" playsinline crossorigin="anonymous"></video>
         <button type="button" class="skip-intro-btn" id="skipIntroBtn">⏭ تخطي المقدمة</button>
       </div>
 
@@ -2039,13 +2066,13 @@
         </div>
 
         <div class="form-field">
-          <label>شارة البطاقة السفلية (مثال: New Season / Recently Added)</label>
+          <label>شارة البطاقة السفلية (مثال: New Season / حلقة جديدة)</label>
           <input type="text" id="newRibbon" placeholder="New Season" />
         </div>
 
         <div class="form-field">
           <label>صورة البوستر الطولي (Poster URL)</label>
-          <input type="url" id="newPoster" value="https://peach.blender.org/wp-content/uploads/sintel_poster.jpg" required />
+          <input type="url" id="newPoster" placeholder="https://..." required />
         </div>
 
         <div class="form-field">
@@ -2056,7 +2083,7 @@
         <div class="form-grid" id="movieVideoField">
           <div class="form-field">
             <label>رابط الفيلم الأساسي (MP4)</label>
-            <input type="url" id="newVideo" value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" />
+            <input type="url" id="newVideo" placeholder="https://..." />
           </div>
           <div class="form-field">
             <label>رابط السيرفر الاحتياطي (اختياري)</label>
@@ -2072,7 +2099,7 @@
     "title": "الموسم الأول",
     "title_en": "Season 1",
     "episodes": [
-      { "ep": 1, "name": "الحلقة 1", "name_en": "Episode 1", "duration": "10 د", "video": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" }
+      { "ep": 1, "name": "الحلقة 1", "name_en": "Episode 1", "duration": "45 د", "video": "https://..." }
     ]
   }
 ]</textarea>
@@ -2131,7 +2158,9 @@
     };
 
     const ADMIN_EMAIL = "24bestimes@gmail.com";
-    const FALLBACK_POSTER = "https://peach.blender.org/wp-content/uploads/sintel_poster.jpg";
+    const FALLBACK_POSTER = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#141925"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="sans-serif" font-size="22">StreamFlix</text></svg>`
+    );
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -2148,8 +2177,8 @@
         background_color: "#090a0e",
         theme_color: "#e50914",
         icons: [
-          { src: FALLBACK_POSTER, sizes: "192x192", type: "image/jpeg" },
-          { src: FALLBACK_POSTER, sizes: "512x512", type: "image/jpeg" }
+          { src: FALLBACK_POSTER, sizes: "192x192", type: "image/svg+xml" },
+          { src: FALLBACK_POSTER, sizes: "512x512", type: "image/svg+xml" }
         ]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -2196,248 +2225,10 @@
       "أكشن": "rgba(229, 9, 20, 0.24)"
     };
 
-    const CINEMA_BG_POSTERS = [
-      "https://peach.blender.org/wp-content/uploads/sintel_poster.jpg",
-      "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
-      "https://download.blender.org/ED/ed_hd.jpg",
-      "https://peach.blender.org/wp-content/uploads/bbb-splash.png"
-    ];
+    // بدون أي أفلام أو مسلسلات أو أنمي افتراضية
+    const DEFAULT_ITEMS = [];
 
-    const SAMPLE_V1 = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4";
-    const SAMPLE_V2 = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-    const SAMPLE_V3 = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4";
-    const SAMPLE_V4 = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4";
-
-    const DEFAULT_ITEMS = [
-      {
-        type: "movie",
-        title: "Apex",
-        title_en: "Apex",
-        genre: "إثارة وتشويق",
-        genre_en: "Suspenseful Movies",
-        country: "الولايات المتحدة",
-        country_en: "USA",
-        year: "2026",
-        ageRating: "+16",
-        rating: 4.8,
-        ribbon: "Suspense",
-        top10: true,
-        labels: ["جديد", "رائج الآن", "مترجم"],
-        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABQ1RuVBxXAbwFkifHb4Fk--vyCAIz8gnpszykrSXandCnSCNWENrqqpS0mBOP2t7Qr2PuDyCbqj8uGpWUE6Xne-My3n_foqVlS2oUStfxQe5oyWdZrkAPG23z-Dg7Qrd5_5PTg.jpg?r=932",
-        desc: "فيلم إثارة وبقاء مشوّق تدور أحداثه في براري خطرة وسط مطاردة لا ترحم.",
-        desc_en: "A high-tension survival thriller set in dangerous wilderness amid a relentless hunt.",
-        video: SAMPLE_V1,
-        backupVideo: SAMPLE_V4
-      },
-      {
-        type: "movie",
-        title: "Thrash",
-        title_en: "Thrash",
-        genre: "إثارة وتشويق",
-        genre_en: "Suspenseful Movies",
-        country: "الولايات المتحدة",
-        country_en: "USA",
-        year: "2026",
-        ageRating: "+16",
-        rating: 4.7,
-        ribbon: "New Thriller",
-        top10: false,
-        labels: ["جديد", "رائج الآن", "مترجم"],
-        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABcLlB_o3tWrVCagH1fR2sP2SMEwpzNb3Hz72_Q5u14ql4J8d6o4YSS3LejRl2hc0UP2L15bjPb_DRrKa_-QJIjau9VS7ZlYkqmMDDc3WhtEEb8oKKrKTPb_gHtInuM1l38Kfhw.jpg?r=94d",
-        desc: "إثارة وكوارث في بلدة ساحلية تغمرها المياه المتصاعدة وسط مخاطر بحرية مميتة.",
-        desc_en: "Disaster thriller in a coastal town facing rising floodwaters and deadly marine threats.",
-        video: SAMPLE_V2,
-        backupVideo: SAMPLE_V1
-      },
-      {
-        type: "movie",
-        title: "The Rip",
-        title_en: "The Rip",
-        genre: "إثارة وتشويق",
-        genre_en: "Suspenseful Movies",
-        country: "الولايات المتحدة",
-        country_en: "USA",
-        year: "2026",
-        ageRating: "+16",
-        rating: 4.9,
-        ribbon: "Top Pick",
-        top10: true,
-        labels: ["الأعلى تقييماً", "جديد", "مترجم"],
-        poster: "https://occ-0-3861-1490.1.nflxso.net/dnm/api/v6/HNFRnomk78VMaptsfvNUgeCgI0o/AAAABTD-X37lM8WFGzPKndhr3pvVmJiJM4TPP1dqhs0eD0n2zN531jDat6TDgaB7a8um1T9JpZsj8_7LZTC0yTuSsi3Py83EzTvoUDtlwqBLE5SbrSkSJs_1dvksjtRDLdHW3Fpheg.jpg?r=632",
-        desc: "إثارة وجريمة تتصاعد فيها الشكوك وتنهار الثقة بعد العثور على ثروة ضخمة في موقع سري.",
-        desc_en: "Crime thriller where suspicion escalates and trust fractures after discovering a massive cash stash.",
-        video: SAMPLE_V4,
-        backupVideo: SAMPLE_V1
-      },
-      {
-        type: "series",
-        title: "Love is Blind, Habibi",
-        title_en: "Love is Blind, Habibi",
-        genre: "مغامرة",
-        genre_en: "Adventure",
-        country: "مصر",
-        country_en: "Egypt",
-        year: "2026",
-        ageRating: "+13",
-        rating: 4.7,
-        ribbon: "New Season",
-        top10: true,
-        labels: ["جديد", "رائج الآن", "حصري"],
-        poster: "https://peach.blender.org/wp-content/uploads/sintel_poster.jpg",
-        desc: "موسم جديد مليء بالمفاجآت واللحظات الدرامية المشوقة وتجارب اجتماعية غير متوقعة.",
-        desc_en: "A new season filled with surprises, dramatic twists, and unexpected social experiments.",
-        seasons: [
-          {
-            seasonNumber: 1,
-            title: "الموسم الأول",
-            title_en: "Season 1",
-            episodes: [
-              { ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "10m", video: SAMPLE_V4 },
-              { ep: 2, name: "الحلقة 2", name_en: "Episode 2", duration: "12m", video: SAMPLE_V1 }
-            ]
-          }
-        ]
-      },
-      {
-        type: "series",
-        title: "Daydreamer",
-        title_en: "Daydreamer",
-        genre: "مغامرة",
-        genre_en: "Adventure",
-        country: "تركيا",
-        country_en: "Turkey",
-        year: "2025",
-        ageRating: "G",
-        rating: 4.5,
-        ribbon: "Recently Added",
-        top10: false,
-        labels: ["جديد", "مدبلج"],
-        poster: "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
-        desc: "قصة رومانسية وكوميدية في وكالة إعلانات مليئة بالحيوية والإبداع والمواقف الطريفة.",
-        desc_en: "A lively romantic comedy inside an advertising agency full of creativity and charm.",
-        seasons: [
-          {
-            seasonNumber: 1,
-            title: "الموسم الأول",
-            title_en: "Season 1",
-            episodes: [
-              { ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "10m", video: SAMPLE_V2 },
-              { ep: 2, name: "الحلقة 2", name_en: "Episode 2", duration: "11m", video: SAMPLE_V3 }
-            ]
-          }
-        ]
-      },
-      {
-        type: "series",
-        title: "FROM",
-        title_en: "FROM",
-        genre: "خيال علمي",
-        genre_en: "Sci-Fi",
-        country: "الولايات المتحدة",
-        country_en: "USA",
-        year: "2026",
-        ageRating: "+16",
-        rating: 4.9,
-        ribbon: "New Seasons",
-        top10: true,
-        labels: ["الأعلى تقييماً", "رائج الآن", "مترجم"],
-        poster: "https://download.blender.org/ED/ed_hd.jpg",
-        desc: "بلدة غامضة تحتجز كل من يدخلها وسط مخاطر ليلية لا تنتهي وسعي مستمر للنجاة.",
-        desc_en: "A mysterious town traps everyone who enters amid endless nocturnal dangers and survival quests.",
-        seasons: [
-          {
-            seasonNumber: 1,
-            title: "الموسم الأول",
-            title_en: "Season 1",
-            episodes: [
-              { ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "10m", video: SAMPLE_V1 },
-              { ep: 2, name: "الحلقة 2", name_en: "Episode 2", duration: "11m", video: SAMPLE_V4 }
-            ]
-          }
-        ]
-      },
-      {
-        type: "anime",
-        title: "Sunshine Through the Rain",
-        title_en: "Sunshine Through the Rain",
-        genre: "أنمي",
-        genre_en: "Anime",
-        country: "اليابان",
-        country_en: "Japan",
-        year: "2025",
-        ageRating: "G",
-        rating: 4.6,
-        ribbon: "New Episode",
-        showWatchNow: true,
-        top10: false,
-        labels: ["جديد", "مترجم", "رائج الآن"],
-        poster: "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
-        desc: "حلقة جديدة متاحة الآن ضمن رحلة أنمي مليئة بالأمل والمغامرة واللحظات المؤثرة.",
-        desc_en: "A fresh episode out now in an anime journey full of hope, adventure, and heartfelt moments.",
-        seasons: [
-          {
-            seasonNumber: 1,
-            title: "الموسم الأول",
-            title_en: "Season 1",
-            episodes: [
-              { ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "10m", video: SAMPLE_V2 },
-              { ep: 2, name: "الحلقة 2", name_en: "Episode 2", duration: "11m", video: SAMPLE_V1 }
-            ]
-          }
-        ]
-      },
-      {
-        type: "movie",
-        title: "Lupin",
-        title_en: "Lupin",
-        genre: "أكشن",
-        genre_en: "Action",
-        country: "فرنسا",
-        country_en: "France",
-        year: "2024",
-        ageRating: "+13",
-        rating: 4.8,
-        ribbon: "",
-        top10: true,
-        labels: ["حصري", "الأعلى تقييماً", "مدبلج"],
-        poster: "https://download.blender.org/ED/ed_hd.jpg",
-        desc: "فيلم تشويق ومغامرات يتبع خططاً ذكية مستوحاة من أرسين لوبين لاستعادة حق قديم.",
-        desc_en: "A gripping heist adventure inspired by Arsene Lupin to settle an old score.",
-        video: SAMPLE_V1,
-        backupVideo: SAMPLE_V4
-      },
-      {
-        type: "anime",
-        title: "ONE PIECE",
-        title_en: "ONE PIECE",
-        genre: "أنمي",
-        genre_en: "Anime",
-        country: "اليابان",
-        country_en: "Japan",
-        year: "2026",
-        ageRating: "G",
-        rating: 4.9,
-        ribbon: "New Episode",
-        showWatchNow: true,
-        top10: true,
-        labels: ["رائج الآن", "مترجم", "الأعلى تقييماً"],
-        poster: "https://mango.blender.org/wp-content/uploads/2013/05/01_thom_celia_bridge.jpg",
-        desc: "مغامرة بحرية أسطورية للبحث عن الكنز الأعظم في المحيطات بصحبة طاقم لا يهاب التحديات.",
-        desc_en: "A legendary sea adventure in search of the ultimate treasure with a fearless crew.",
-        seasons: [
-          {
-            seasonNumber: 1,
-            title: "الموسم الأول",
-            title_en: "Season 1",
-            episodes: [
-              { ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "10m", video: SAMPLE_V2 },
-              { ep: 2, name: "الحلقة 2", name_en: "Episode 2", duration: "11m", video: SAMPLE_V4 }
-            ]
-          }
-        ]
-      }
-    ];
-
+    const CATALOG_CACHE_KEY = "streamflix_catalog_cache_v1";
     const LIST_KEY = "streamflix_fb_list_v2";
     const PROGRESS_KEY = "streamflix_fb_progress_v2";
     const PROFILES_KEY = "streamflix_profiles_v1";
@@ -2445,7 +2236,9 @@
     const DEMO_SESSION_KEY = "streamflix_demo_user_v1";
     const ADS_CONFIG_KEY = "streamflix_ads_config_v1";
 
-    let catalog = [];
+    let catalog = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "[]");
+    if (!Array.isArray(catalog)) catalog = [];
+
     let activeSectionPageId = null;
     let currentBuiltShelves = [];
 
@@ -2507,6 +2300,37 @@
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 220);
       }, 3200);
+    }
+
+    function withTimeout(promise, ms = 6000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Network timeout")), ms))
+      ]);
+    }
+
+    function updateNetworkBanner() {
+      const offline = !navigator.onLine;
+      $("offlineBanner").classList.toggle("active", offline);
+      if (!offline && catalog.length === 0) {
+        loadCatalogFromFirebase(true);
+      }
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkBanner();
+      showToast(isEn() ? "Connection restored" : "عاد الاتصال بالشبكة", "success");
+    });
+    window.addEventListener("offline", updateNetworkBanner);
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[\u064B-\u065F]/g, "")
+        .trim();
     }
 
     const isEn = () => uiLang === "en";
@@ -2686,6 +2510,10 @@
     }
 
     async function runAdBlockDetection() {
+      if (!navigator.onLine) {
+        setAdblockWallState(false);
+        return false;
+      }
       refreshBaitElement();
       await new Promise((r) => setTimeout(r, 90));
       const detected = checkDomBaitBlocked();
@@ -2756,7 +2584,7 @@
       renderConfiguredAds();
       renderStatsBadges();
       try {
-        await setDoc(doc(db, "settings", "ads_config"), { ...adsConfig, updatedAt: serverTimestamp() }, { merge: true });
+        await withTimeout(setDoc(doc(db, "settings", "ads_config"), { ...adsConfig, updatedAt: serverTimestamp() }, { merge: true }), 5000);
       } catch (_) {}
       $("adsFeedback").textContent = isEn() ? "Ads settings saved." : "تم حفظ وتفعيل الإعلانات بنجاح.";
       $("adsFeedback").className = "auth-feedback success";
@@ -2845,7 +2673,7 @@
               <span>${item.ribbon || typeLabel(item.type)} • ${item.year || ""}</span>
             </div>
           `).join("")
-        : `<div class="notif-item"><span>${isEn() ? "No new updates yet." : "لا توجد تنبيهات جديدة حالياً."}</span></div>`;
+        : `<div class="notif-item"><span>${isEn() ? "No titles added yet." : "لا توجد أعمال مضافة في المكتبة بعد."}</span></div>`;
 
       $("notifPanel").querySelectorAll(".notif-item[data-id]").forEach((el) => {
         el.addEventListener("click", () => {
@@ -2869,7 +2697,7 @@
       const providerId = extraMeta.provider || user.providerData?.[0]?.providerId || "password";
 
       try {
-        const snap = await getDoc(userRef);
+        const snap = await withTimeout(getDoc(userRef), 6000);
         const existing = snap.exists() ? snap.data() : {};
 
         const mergedListMap = { ...(existing.myListByProfile || {}), ...myListByProfile };
@@ -2891,15 +2719,14 @@
         };
         if (!snap.exists() || extraMeta.isNewAccount) payload.createdAt = serverTimestamp();
 
-        await setDoc(userRef, payload, { merge: true });
+        await withTimeout(setDoc(userRef, payload, { merge: true }), 6000);
         lastCloudSyncTime = Date.now();
         userSyncStateText = isEn() ? "Synced in Firestore" : "تمت المزامنة في Firestore";
         renderShelves();
         renderStatsBadges();
         updateContinueWatchingBtn();
         updateGuestNudgeBanner();
-      } catch (err) {
-        console.error(err);
+      } catch (_) {
         userSyncStateText = isEn() ? "Local cache active" : "المزامنة المحلية مفعّلة";
         renderStatsBadges();
       }
@@ -2910,22 +2737,23 @@
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressMap));
       updateGuestNudgeBanner();
 
-      if (!currentFirebaseUser?.uid) return;
+      if (!currentFirebaseUser?.uid || !navigator.onLine) return;
       const now = Date.now();
-      if (!forceCloud && now - lastCloudSyncTime < 4500) return;
+      if (!forceCloud && now - lastCloudSyncTime < 6000) return;
 
       try {
         lastCloudSyncTime = now;
-        await setDoc(
-          doc(db, "users", currentFirebaseUser.uid),
-          { myListByProfile, progressByProfile: progressMap, updatedAt: serverTimestamp() },
-          { merge: true }
+        await withTimeout(
+          setDoc(
+            doc(db, "users", currentFirebaseUser.uid),
+            { myListByProfile, progressByProfile: progressMap, updatedAt: serverTimestamp() },
+            { merge: true }
+          ),
+          5000
         );
         userSyncStateText = isEn() ? "Progress synced" : "تمت مزامنة التقدم";
         renderStatsBadges();
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (_) {}
     }
 
     function updateGuestNudgeBanner() {
@@ -2963,7 +2791,7 @@
         submittedAt: new Date().toISOString()
       };
       try {
-        await addDoc(collection(db, "dmca_notices"), notice);
+        await withTimeout(addDoc(collection(db, "dmca_notices"), notice), 5000);
         $("dmcaFeedback").textContent = isEn() ? "DMCA notice submitted." : "تم تسجيل إشعار DMCA بنجاح.";
         $("dmcaFeedback").className = "auth-feedback success";
       } catch (_) {
@@ -2981,8 +2809,8 @@
     }
 
     function renderCinemaBackground() {
-      const posters = catalog.length ? [...catalog.map((i) => i.poster || FALLBACK_POSTER), ...CINEMA_BG_POSTERS] : CINEMA_BG_POSTERS;
-      $("cinemaBgLayer").innerHTML = posters.slice(0, 18).map((src) =>
+      const posters = catalog.map((i) => i.poster).filter(Boolean);
+      $("cinemaBgLayer").innerHTML = posters.slice(0, 12).map((src) =>
         `<div class="cinema-tile"><img src="${src}" alt="" loading="lazy" /></div>`
       ).join("");
     }
@@ -3016,7 +2844,7 @@
       });
 
       $("openSuspenseSectionChip").textContent = en ? "⚡ Suspenseful Movies Page" : "⚡ قسم أفلام مشوقة";
-      $("searchInput").placeholder = en ? "Search..." : "ابحث...";
+      $("searchInput").placeholder = en ? "Search movie or show..." : "ابحث عن فيلم أو مسلسل...";
       $("installPwaBtn").textContent = en ? "📲 Install App" : "📲 تثبيت التطبيق";
       $("openAdsModalBtn").textContent = en ? "📣 Ads" : "📣 الإعلانات";
       $("aiOrganizeBtn").textContent = en ? "✦ AI Auto-Curate" : "✦ تنظيم ذكي بالـ AI";
@@ -3032,7 +2860,7 @@
 
       $("gateSubtitle").textContent = en
         ? "Sign in to sync watch progress, lists, and profiles in Firestore, or start with instant demo access."
-        : "أهلاً بك في عالم الأفلام والمسلسلات والأنمي. سجّل الدخول لحفظ نقطة توقف المشاهدة وقائمتك وبروفايلاتك سحابياً أو ابدأ بالدخول التجريبي.";
+        : "أهلاً بك في منصة الأفلام والمسلسلات والأنمي. سجّل الدخول لحفظ نقطة توقف المشاهدة وقائمتك وبروفايلاتك سحابياً أو ابدأ بالدخول التجريبي.";
       $("gateLoginTab").textContent = en ? "Sign In" : "تسجيل الدخول";
       $("gateSignupTab").textContent = en ? "Create Account" : "إنشاء حساب";
       $("gateGoogleText").textContent = en ? "Continue with Google" : "تسجيل الدخول عبر Google";
@@ -3241,8 +3069,8 @@
   <url>
     <loc>${escapeXml(baseUrl)}?item=${encodeURIComponent(String(item.id || item.title))}</loc>
     <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>`).join("");
       return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escapeXml(baseUrl)}</loc><lastmod>${today}</lastmod><priority>1.0</priority></url>${itemUrls}\n</urlset>`;
     }
@@ -3251,40 +3079,95 @@
       return `User-agent: *\nAllow: /\n\nSitemap: ${getBaseSiteUrl()}sitemap.xml\n`;
     }
 
+    function buildDynamicKeywords() {
+      const baseKeywords = [
+        "مشاهدة أفلام",
+        "مسلسلات أونلاين",
+        "أنمي مترجم",
+        "أفلام إثارة وتشويق",
+        "أفلام أكشن",
+        "خيال علمي",
+        "مغامرة",
+        "StreamFlix AI"
+      ];
+      const itemKeywords = catalog.flatMap((item) => [
+        item.title,
+        item.title_en,
+        item.genre,
+        item.country,
+        item.year
+      ]).filter(Boolean);
+      return Array.from(new Set([...itemKeywords, ...baseKeywords])).slice(0, 60).join(", ");
+    }
+
     function applyAutoSEO(focusItem = null) {
       const baseUrl = getBaseSiteUrl();
+      const dynamicKw = buildDynamicKeywords();
+      $("seoKeywords").setAttribute("content", dynamicKw);
+
       if (focusItem) {
         const title = `${locText(focusItem, "title")} (${focusItem.year || ""}) — ${focusItem.rating || 4.8}★ | StreamFlix AI`;
-        const desc = `${locText(focusItem, "desc")} | ${typeLabel(focusItem.type)} • ${locGenre(focusItem.genre)}`;
+        const desc = `${locText(focusItem, "desc")} | ${typeLabel(focusItem.type)} • ${locGenre(focusItem.genre)} • ${locCountry(focusItem.country)}`;
         $("seoTitle").textContent = title;
         $("seoDesc").setAttribute("content", desc);
         $("ogTitle").setAttribute("content", title);
         $("ogDesc").setAttribute("content", desc);
-        $("ogImage").setAttribute("content", focusItem.poster || FALLBACK_POSTER);
+        $("ogImage").setAttribute("content", focusItem.poster || "");
         $("canonicalLink").setAttribute("href", `${baseUrl}?item=${encodeURIComponent(String(focusItem.id || ""))}`);
         $("jsonLdSchema").textContent = JSON.stringify({
           "@context": "https://schema.org",
           "@type": focusItem.type === "movie" ? "Movie" : "TVSeries",
           "name": locText(focusItem, "title"),
           "description": locText(focusItem, "desc"),
-          "image": focusItem.poster || FALLBACK_POSTER
+          "datePublished": String(focusItem.year || ""),
+          "genre": locGenre(focusItem.genre),
+          "image": focusItem.poster || undefined,
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": Number(focusItem.rating) || 4.8,
+            "bestRating": 5,
+            "ratingCount": 120
+          }
         });
         return;
       }
+
       if (activeSectionPageId) {
         $("seoTitle").textContent = `${activeSectionPageId} | StreamFlix AI`;
         $("canonicalLink").setAttribute("href", `${baseUrl}?section=${encodeURIComponent(activeSectionPageId)}`);
         return;
       }
-      $("seoTitle").textContent = isEn() ? "StreamFlix AI — Movies, Series & Anime" : "StreamFlix AI — منصة أفلام، مسلسلات، وأنمي";
+
+      const defaultTitle = isEn()
+        ? "StreamFlix AI — Movies, Series & Anime"
+        : "StreamFlix AI — مشاهدة أفلام، مسلسلات، وأنمي أونلاين";
+      const defaultDesc = catalog.length
+        ? `تصفح وشاهد ${catalog.length} عمل من الأفلام والمسلسلات والأنمي مع بحث فوري ودعم كامل للشبكات الضعيفة.`
+        : "منصة عرض سينمائية سريعة للأفلام والمسلسلات والأنمي مع بحث فوري ودعم للشبكات الضعيفة.";
+
+      $("seoTitle").textContent = defaultTitle;
+      $("seoDesc").setAttribute("content", defaultDesc);
+      $("ogTitle").setAttribute("content", defaultTitle);
+      $("ogDesc").setAttribute("content", defaultDesc);
       $("canonicalLink").setAttribute("href", baseUrl);
+      $("jsonLdSchema").textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "StreamFlix AI",
+        "url": baseUrl,
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": `${baseUrl}?q={search_term_string}`,
+          "query-input": "required name=search_term_string"
+        }
+      });
     }
 
     function aiNormalizeItem(item, index = 0) {
       const labels = Array.isArray(item.labels) && item.labels.length
         ? item.labels.filter((l) => SEVEN_LABELS.includes(l))
         : [];
-      const yearNum = parseInt(item.year, 10) || 2025;
+      const yearNum = parseInt(item.year, 10) || 2026;
       if (!labels.length) {
         if (yearNum >= 2025) labels.push("جديد", "رائج الآن");
         else if (yearNum <= 2014) labels.push("كلاسيكي", "مترجم");
@@ -3308,7 +3191,7 @@
         ageRating: item.ageRating || (item.type === "anime" ? "G" : "+13"),
         country,
         rating: Number(rating.toFixed(1)),
-        year: String(item.year || "2025"),
+        year: String(item.year || "2026"),
         labels: labels.slice(0, 3),
         aiScore
       };
@@ -3326,7 +3209,6 @@
       }
     }
 
-    // تحديث رقم البذرة فقط دون إعادة رسم البطاقات وعناوينها بشكل متكرر
     setInterval(() => {
       if (!catalog.length || activeSectionPageId) return;
       shelfSeed = (shelfSeed + 7919) % 1000000;
@@ -3405,10 +3287,24 @@
     }
 
     function renderHeroSlide(idx) {
-      if (!heroSlides.length) return;
+      if (!heroSlides.length) {
+        $("hero").style.backgroundImage = "none";
+        $("heroBadge").textContent = "StreamFlix AI";
+        $("heroRatingLine").textContent = "";
+        $("heroAgeChip").textContent = "";
+        $("heroTitle").textContent = isEn() ? "Your Cinema Catalog is Ready" : "مكتبتك السينمائية جاهزة";
+        $("heroDesc").textContent = isEn()
+          ? "Add movies, series, and anime or search for any title available in your library."
+          : "أضف أفلامك ومسلسلاتك وأنمياتك أو ابحث عن أي عمل متوفر في مكتبتك ليظهر لك فوراً.";
+        $("heroPlayBtn").style.display = "none";
+        $("heroListBtn").style.display = "none";
+        $("heroShareBtn").style.display = "none";
+        return;
+      }
+
       heroIndex = (idx + heroSlides.length) % heroSlides.length;
       const item = heroSlides[heroIndex];
-      $("hero").style.backgroundImage = `url('${item.poster || FALLBACK_POSTER}')`;
+      $("hero").style.backgroundImage = item.poster ? `url('${item.poster}')` : "none";
       applyAmbientBackdrop(item);
 
       const badgeText = item.ribbon || locLabel(item.labels?.[0] || "حصري");
@@ -3417,6 +3313,9 @@
       $("heroAgeChip").textContent = item.ageRating || "+13";
       $("heroTitle").textContent = locText(item, "title");
       $("heroDesc").textContent = locText(item, "desc");
+      $("heroPlayBtn").style.display = "inline-flex";
+      $("heroListBtn").style.display = "inline-flex";
+      $("heroShareBtn").style.display = "inline-flex";
       updateHeroButtons();
 
       $("heroSliderControls").querySelectorAll(".hero-dot").forEach((dot, dIdx) => {
@@ -3491,7 +3390,7 @@
         <div class="poster-frame">
           <span class="corner-n">N</span>
           ${item.top10 ? `<div class="top10-badge">TOP<br/>10</div>` : ""}
-          <img src="${item.poster || FALLBACK_POSTER}" alt="${title}" loading="lazy" />
+          <img src="${item.poster || FALLBACK_POSTER}" alt="${title}" loading="lazy" decoding="async" />
           <div class="status-ribbon-wrap">
             ${item.ribbon ? `<span class="ribbon-tag">${item.ribbon}</span>` : ""}
             ${item.showWatchNow ? `<span class="ribbon-watch">Watch Now</span>` : ""}
@@ -3609,6 +3508,17 @@
     function buildDynamicShelves(filtered) {
       const shelves = [];
       const en = isEn();
+      const qRaw = $("searchInput").value.trim();
+
+      if (qRaw) {
+        shelves.push({
+          sectionId: "search_results",
+          priorityTop: true,
+          title: en ? `Instant Search Results (${filtered.length})` : `نتائج البحث الفوري (${filtered.length})`,
+          items: filtered
+        });
+        return shelves;
+      }
 
       const continueItems = filtered.filter((i) => {
         const pct = getItemProgressPercent(i.id);
@@ -3719,7 +3629,7 @@
       grid.className = "section-grid";
 
       if (!targetSection.items.length) {
-        grid.innerHTML = `<p class="empty-msg">${isEn() ? "No titles in this section right now." : "لا توجد أعمال في هذا القسم حالياً."}</p>`;
+        grid.innerHTML = `<div class="empty-box">${isEn() ? "No titles in this section right now." : "لا توجد أعمال في هذا القسم حالياً."}</div>`;
       } else {
         targetSection.items.forEach((item) => {
           grid.appendChild(createPosterCard(item, showAdminActions));
@@ -3729,40 +3639,62 @@
       $("shelvesContainer").appendChild(grid);
     }
 
+    function scoreSearchMatch(item, qNorm) {
+      if (!qNorm) return 1;
+      const tAr = normalizeSearchText(item.title);
+      const tEn = normalizeSearchText(item.title_en);
+      const dAr = normalizeSearchText(item.desc);
+      const dEn = normalizeSearchText(item.desc_en);
+      const g = normalizeSearchText(item.genre);
+      const c = normalizeSearchText(item.country);
+      const y = normalizeSearchText(item.year);
+
+      if (tAr === qNorm || tEn === qNorm) return 100;
+      if (tAr.startsWith(qNorm) || tEn.startsWith(qNorm)) return 80;
+      if (tAr.includes(qNorm) || tEn.includes(qNorm)) return 60;
+      if (g.includes(qNorm) || c.includes(qNorm) || y.includes(qNorm)) return 40;
+      if (dAr.includes(qNorm) || dEn.includes(qNorm)) return 20;
+      return 0;
+    }
+
     function renderShelves() {
-      const q = $("searchInput").value.trim().toLowerCase();
+      const qNorm = normalizeSearchText($("searchInput").value);
       const g = $("genreSelect").value;
       const cty = $("countrySelect").value;
       const prof = getActiveProfile();
       const showAdminActions = canManageCatalog();
 
-      const filtered = catalog.filter((item) => {
-        if (prof?.isKids && item.ageRating && item.ageRating !== "G" && item.type !== "anime") {
-          return false;
-        }
-        const matchesTab =
-          activeTab === "all" ||
-          (activeTab === "mylist" && isInList(item.id)) ||
-          item.type === activeTab;
-        const matchesGenre = g === "all" || item.genre === g;
-        const matchesCountry = cty === "all" || item.country === cty;
+      const filtered = catalog
+        .filter((item) => {
+          if (prof?.isKids && item.ageRating && item.ageRating !== "G" && item.type !== "anime") {
+            return false;
+          }
+          const matchesTab =
+            activeTab === "all" ||
+            (activeTab === "mylist" && isInList(item.id)) ||
+            item.type === activeTab;
+          const matchesGenre = g === "all" || item.genre === g;
+          const matchesCountry = cty === "all" || item.country === cty;
 
-        const pct = getItemProgressPercent(item.id);
-        const matchesQuick =
-          activeQuickFilter === "all" ||
-          (activeQuickFilter === "top10" && item.top10) ||
-          (activeQuickFilter === "inprogress" && pct > 0 && pct < 100) ||
-          (activeQuickFilter === "highrated" && Number(item.rating) >= 4.8) ||
-          (activeQuickFilter === "2026" && String(item.year) === "2026");
+          const pct = getItemProgressPercent(item.id);
+          const matchesQuick =
+            activeQuickFilter === "all" ||
+            (activeQuickFilter === "top10" && item.top10) ||
+            (activeQuickFilter === "inprogress" && pct > 0 && pct < 100) ||
+            (activeQuickFilter === "highrated" && Number(item.rating) >= 4.8) ||
+            (activeQuickFilter === "2026" && String(item.year) === "2026");
 
-        const haystack = `${item.title || ""} ${item.title_en || ""} ${item.desc || ""} ${item.desc_en || ""} ${item.genre || ""} ${item.country || ""}`.toLowerCase();
-        const matchesQuery = !q || haystack.includes(q);
+          const matchesQuery = !qNorm || scoreSearchMatch(item, qNorm) > 0;
 
-        return matchesTab && matchesGenre && matchesCountry && matchesQuick && matchesQuery;
-      });
+          return matchesTab && matchesGenre && matchesCountry && matchesQuick && matchesQuery;
+        })
+        .sort((a, b) => {
+          if (!qNorm) return 0;
+          return scoreSearchMatch(b, qNorm) - scoreSearchMatch(a, qNorm);
+        });
 
       currentBuiltShelves = buildDynamicShelves(filtered);
-      $("hero").classList.toggle("hidden-for-section", Boolean(activeSectionPageId));
+      $("hero").classList.toggle("hidden-for-section", Boolean(activeSectionPageId) || Boolean(qNorm));
       $("shelvesContainer").innerHTML = "";
 
       if (activeSectionPageId) {
@@ -3771,7 +3703,10 @@
       }
 
       if (!filtered.length) {
-        $("shelvesContainer").innerHTML = `<p class="empty-msg">${isEn() ? "No matching titles found." : "لا توجد عناصر مطابقة للتصفية الحالية."}</p>`;
+        const msg = qNorm
+          ? (isEn() ? `No movie or series found for "${$("searchInput").value}".` : `لم يتم العثور على "${$("searchInput").value}" في مكتبتك حالياً.`)
+          : (isEn() ? "No titles available yet." : "لا توجد أفلام أو مسلسلات مضافة في المكتبة حالياً.");
+        $("shelvesContainer").innerHTML = `<div class="empty-box">${msg}</div>`;
         return;
       }
 
@@ -3881,6 +3816,7 @@
       const srvIdx = Number($("serverSelect").value) || 0;
       const chosenSrc = (srvIdx === 1 && backupSrc) ? backupSrc : primarySrc;
       const vp = $("videoPlayer");
+      if (!chosenSrc) return;
       vp.src = chosenSrc;
       vp.playbackRate = Number($("speedSelect").value) || 1;
       applySubtitleTrack($("subtitleSelect").value);
@@ -3921,6 +3857,7 @@
 
       const season = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
       const ep = season.episodes[currentEpIdx] || season.episodes[0];
+      if (!ep) return;
       const epName = isEn() ? (ep.name_en || ep.name) : ep.name;
       const sName = isEn() ? (season.title_en || season.title) : season.title;
 
@@ -3966,12 +3903,12 @@
       applyAdminControlsVisibility();
       applyAmbientBackdrop(item);
 
-      $("playerCinemaBackdrop").style.backgroundImage = `url('${item.poster || FALLBACK_POSTER}')`;
+      $("playerCinemaBackdrop").style.backgroundImage = item.poster ? `url('${item.poster}')` : "none";
 
       const scoped = getScopedProgressStore();
       const saved = scoped[item.id];
-      currentSeasonIdx = saved ? Math.min(saved.sIdx || 0, (item.seasons?.length || 1) - 1) : 0;
-      currentEpIdx = saved ? Math.min(saved.eIdx || 0, (item.seasons?.[currentSeasonIdx]?.episodes?.length || 1) - 1) : 0;
+      currentSeasonIdx = saved ? Math.min(saved.sIdx || 0, Math.max(0, (item.seasons?.length || 1) - 1)) : 0;
+      currentEpIdx = saved ? Math.min(saved.eIdx || 0, Math.max(0, (item.seasons?.[currentSeasonIdx]?.episodes?.length || 1) - 1)) : 0;
 
       $("infoTitle").textContent = `${locText(item, "title")} (${item.year}) • ${item.ageRating || "+13"} • ${formatStarRating(item.rating)}`;
       $("infoDesc").textContent = `${locText(item, "desc")} (${typeLabel(item.type)} • ${locGenre(item.genre)} • ${locCountry(item.country)})`;
@@ -4027,8 +3964,6 @@
       $("addItemForm").reset();
       $("newYear").value = "2026";
       $("newRating").value = "4.8";
-      $("newPoster").value = FALLBACK_POSTER;
-      $("newVideo").value = SAMPLE_V1;
       renderLabelsPickerUI();
       toggleFormFieldsByType();
       $("addModal").classList.add("open");
@@ -4049,8 +3984,8 @@
       $("newTitle").value = item.title || "";
       $("newTitleEn").value = item.title_en || "";
       $("newRibbon").value = item.ribbon || "";
-      $("newPoster").value = item.poster || FALLBACK_POSTER;
-      $("newVideo").value = item.video || SAMPLE_V1;
+      $("newPoster").value = item.poster || "";
+      $("newVideo").value = item.video || "";
       $("newBackupVideo").value = item.backupVideo || "";
       $("newDesc").value = item.desc || "";
       $("newDescEn").value = item.desc_en || "";
@@ -4068,7 +4003,7 @@
     async function deleteCatalogItem(item) {
       if (!canManageCatalog() || !item?.id) return;
       try {
-        await deleteDoc(doc(db, "catalog", item.id));
+        await withTimeout(deleteDoc(doc(db, "catalog", item.id)), 6000);
         if (currentItem?.id === item.id) closePlayer();
         await loadCatalogFromFirebase();
         showToast(isEn() ? "Title deleted" : "تم حذف العمل", "warn");
@@ -4118,9 +4053,9 @@
 
       try {
         if (editingItemId) {
-          await updateDoc(doc(db, "catalog", editingItemId), payload);
+          await withTimeout(updateDoc(doc(db, "catalog", editingItemId), payload), 6000);
         } else {
-          await addDoc(collection(db, "catalog"), payload);
+          await withTimeout(addDoc(collection(db, "catalog"), payload), 6000);
         }
         editingItemId = null;
         $("addModal").classList.remove("open");
@@ -4131,19 +4066,27 @@
       }
     });
 
-    async function loadCatalogFromFirebase() {
+    async function loadCatalogFromFirebase(silentIfCached = false) {
+      if (catalog.length > 0 && !silentIfCached) {
+        organizeWithAI(false);
+        setupHeroSlider(catalog);
+        renderAll();
+      }
+
+      if (!navigator.onLine) {
+        $("dbStatus").textContent = `Firestore (metaverse-metabox) — وضع عدم الاتصال (${catalog.length} عنصر محفوظ)`;
+        return;
+      }
+
       try {
-        const snap = await getDocs(collection(db, "catalog"));
-        if (snap.empty) {
-          catalog = DEFAULT_ITEMS.map((item, i) => ({ id: "seed_" + i, ...item }));
-          $("dbStatus").textContent = "Firestore (metaverse-metabox) — عرض افتراضي جاهز";
-        } else {
-          catalog = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          $("dbStatus").textContent = `Firestore (metaverse-metabox) — ${catalog.length}`;
-        }
+        const snap = await withTimeout(getDocs(collection(db, "catalog")), 7000);
+        catalog = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(catalog));
+        $("dbStatus").textContent = `Firestore (metaverse-metabox) — ${catalog.length} عمل`;
       } catch (_) {
-        catalog = DEFAULT_ITEMS.map((item, i) => ({ id: "fallback_" + i, ...item }));
-        $("dbStatus").textContent = "Firestore fallback mode";
+        $("dbStatus").textContent = catalog.length
+          ? `Firestore (metaverse-metabox) — عرض سريع من الذاكرة (${catalog.length})`
+          : "Firestore (metaverse-metabox) — بانتظار استقرار الشبكة";
       }
 
       organizeWithAI(false);
@@ -4151,6 +4094,12 @@
       renderAll();
 
       const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q");
+      if (qParam && !$("searchInput").value) {
+        $("searchInput").value = qParam;
+        renderShelves();
+      }
+
       const secParam = params.get("section");
       if (secParam) {
         activeSectionPageId = secParam;
@@ -4160,7 +4109,7 @@
       const itemParam = params.get("item");
       if (itemParam) {
         const matched = catalog.find((c) => String(c.id) === itemParam || encodeURIComponent(c.title) === itemParam);
-        if (matched) setTimeout(() => openItemModal(matched), 250);
+        if (matched) setTimeout(() => openItemModal(matched), 200);
       }
     }
 
@@ -4183,10 +4132,10 @@
     });
 
     $("seedDataBtn").addEventListener("click", async () => {
-      if (!canManageCatalog()) return;
-      for (const item of DEFAULT_ITEMS) await addDoc(collection(db, "catalog"), item);
-      await loadCatalogFromFirebase();
-      showToast("تمت إضافة البيانات التجريبية", "success");
+      if (!canManageCatalog() || !DEFAULT_ITEMS.length) {
+        showToast("لا توجد بيانات افتراضية مدمجة؛ أضف أعمالك من زر (+ إضافة).", "info");
+        return;
+      }
     });
 
     $("aiOrganizeBtn").addEventListener("click", () => organizeWithAI(true));
@@ -4307,7 +4256,26 @@
       });
     });
 
-    $("searchInput").addEventListener("input", renderShelves);
+    $("searchInput").addEventListener("input", () => {
+      activeSectionPageId = null;
+      renderShelves();
+    });
+
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const qNorm = normalizeSearchText($("searchInput").value);
+        if (!qNorm) return;
+        const ranked = catalog
+          .map((item) => ({ item, score: scoreSearchMatch(item, qNorm) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score);
+        if (ranked.length === 1 || (ranked[0] && ranked[0].score >= 80)) {
+          e.preventDefault();
+          openItemModal(ranked[0].item);
+        }
+      }
+    });
+
     $("genreSelect").addEventListener("change", () => {
       applyAmbientBackdrop($("genreSelect").value);
       renderShelves();
@@ -4341,6 +4309,7 @@
       }
     });
 
+    updateNetworkBanner();
     renderCinemaBackground();
     applyLanguageUI();
     updateGateAndAuthUI();
@@ -4348,7 +4317,7 @@
     renderConfiguredAds();
     loadCatalogFromFirebase();
     runAdBlockDetection();
-    setInterval(runAdBlockDetection, 8000);
+    setInterval(runAdBlockDetection, 15000);
   </script>
 </body>
 </html>
