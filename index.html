@@ -840,7 +840,6 @@
 
     main { padding: 20px 4% 38px; }
 
-    /* صفحة القسم المستقلة */
     .section-page-banner {
       background: linear-gradient(135deg, rgba(229, 9, 20, 0.16), rgba(56, 189, 248, 0.12));
       border: 1px solid var(--border);
@@ -882,7 +881,6 @@
       width: 100%;
     }
 
-    /* زر فتح القسم بأسلوب قريب من نتفلكس بجانب اسم القسم */
     .netflix-open-btn {
       background: transparent;
       color: #e5e7eb;
@@ -1115,9 +1113,18 @@
       transition: width 0.25s ease;
     }
 
-    .poster-caption { padding: 7px 2px 0; }
+    .poster-caption {
+      padding: 7px 2px 0;
+      min-height: 46px;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
 
     .poster-name {
+      display: block;
+      opacity: 1 !important;
+      visibility: visible !important;
+      animation: none !important;
       font-size: 0.8rem;
       font-weight: 700;
       color: #f3f4f6;
@@ -2887,7 +2894,10 @@
         await setDoc(userRef, payload, { merge: true });
         lastCloudSyncTime = Date.now();
         userSyncStateText = isEn() ? "Synced in Firestore" : "تمت المزامنة في Firestore";
-        renderAll();
+        renderShelves();
+        renderStatsBadges();
+        updateContinueWatchingBtn();
+        updateGuestNudgeBanner();
       } catch (err) {
         console.error(err);
         userSyncStateText = isEn() ? "Local cache active" : "المزامنة المحلية مفعّلة";
@@ -3037,6 +3047,7 @@
       $("gateDemoBtn").textContent = en ? "⚡ Instant Demo Access" : "⚡ دخول تجريبي فوري";
 
       updateProfileBadge();
+      if (heroSlides.length) renderHeroSlide(heroIndex);
       renderAll();
     }
 
@@ -3071,7 +3082,7 @@
       }
       setGateVisible(false);
       updateGateAndAuthUI();
-      renderAll();
+      renderShelves();
     }
 
     function updateGateAndAuthUI() {
@@ -3161,7 +3172,7 @@
       localStorage.removeItem(DEMO_SESSION_KEY);
       if (auth.currentUser) { try { await signOut(auth); } catch (_) {} }
       updateGateAndAuthUI();
-      renderAll();
+      renderShelves();
     });
 
     getRedirectResult(auth).then(async (res) => {
@@ -3178,7 +3189,7 @@
         localStorage.removeItem(DEMO_SESSION_KEY);
         setGateVisible(false);
         updateGateAndAuthUI();
-        renderAll();
+        renderShelves();
         await syncUserProfileAndLists(user);
       } else {
         currentFirebaseUser = null;
@@ -3310,15 +3321,15 @@
       renderCinemaBackground();
       if (showNotification) {
         shelfSeed = Math.floor(Math.random() * 100000);
-        renderAll();
+        renderShelves();
         showToast(isEn() ? "AI smart ranking refreshed" : "تم تحديث الترتيب الذكي بالـ AI", "success");
       }
     }
 
+    // تحديث رقم البذرة فقط دون إعادة رسم البطاقات وعناوينها بشكل متكرر
     setInterval(() => {
       if (!catalog.length || activeSectionPageId) return;
       shelfSeed = (shelfSeed + 7919) % 1000000;
-      renderShelves();
     }, 45000);
 
     function renderStatsBadges() {
@@ -3343,7 +3354,8 @@
       const nextList = isInList(id) ? currentList.filter((x) => x !== id) : [...currentList, id];
       setActiveMyList(nextList);
       await persistUserListsToFirestore(true);
-      renderAll();
+      renderShelves();
+      renderStatsBadges();
       updateHeroButtons();
       updateModalListBtn();
       showToast(isEn() ? "Updated My List" : "تم تحديث قائمتي", "success");
@@ -3466,7 +3478,6 @@
       showToast(isEn() ? "Direct link copied" : "تم نسخ رابط العمل المباشر", "success");
     }
 
-    // بطاقة نظيفة بدون أي تراكب مزعج فوق الصورة وبدون شارات الوسوم
     function createPosterCard(item, showAdminActions = false) {
       const card = document.createElement("article");
       card.className = "poster-card";
@@ -4281,7 +4292,7 @@
       activeTab = type;
       document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
       document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
-      renderAll();
+      renderShelves();
     }
 
     document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
