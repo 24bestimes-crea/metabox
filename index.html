@@ -225,7 +225,6 @@
       height: 250px;
     }
 
-    /* خلفية بوابة الدخول الديناميكية المتحركة */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -240,60 +239,60 @@
 
     .auth-gate.open { display: flex; }
 
-.cinema-bg-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  inset: -4% -4% auto -4%;
-  height: 108vh;
-  z-index: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
-  padding: 14px;
-  transform: rotate(-2deg) scale(1.05);
-  transform-origin: top center;
-  filter: blur(1.4px) saturate(1.35) contrast(1.08);
-  opacity: 0.65;
-  pointer-events: none;
-}
+    .cinema-bg-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      inset: -4% -4% auto -4%;
+      height: 108vh;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 14px;
+      transform: rotate(-2deg) scale(1.05);
+      transform-origin: top center;
+      filter: blur(1.4px) saturate(1.35) contrast(1.08);
+      opacity: 0.65;
+      pointer-events: none;
+    }
 
-.cinema-tile {
-  border-radius: 12px;
-  overflow: hidden;
-  aspect-ratio: 2 / 3;
-  background: #141926;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
+    .cinema-tile {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 2 / 3;
+      background: #141926;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
 
-.cinema-tile.tile-swap {
-  opacity: 0.25;
-  transform: scale(0.96);
-}
+    .cinema-tile.tile-swap {
+      opacity: 0.25;
+      transform: scale(0.96);
+    }
 
-.cinema-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+    .cinema-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
-.cinema-vignette {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(7, 9, 15, 0.24) 0%, rgba(7, 9, 15, 0.68) 100%),
-    linear-gradient(180deg, rgba(7, 9, 15, 0.35) 0%, rgba(7, 9, 15, 0.42) 55%, rgba(7, 9, 15, 0.78) 100%);
-}
+    .cinema-vignette {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(7, 9, 15, 0.24) 0%, rgba(7, 9, 15, 0.68) 100%),
+        linear-gradient(180deg, rgba(7, 9, 15, 0.35) 0%, rgba(7, 9, 15, 0.42) 55%, rgba(7, 9, 15, 0.78) 100%);
+    }
 
     .auth-card {
       position: relative;
@@ -375,7 +374,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* القائمة الجانبية المنسدلة بجانب الشعار */
     .brand-menu-wrap {
       position: relative;
       display: inline-flex;
@@ -1695,6 +1693,19 @@
       display: block;
     }
 
+    iframe#embedPlayer {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 62vh;
+      border: 0;
+      background: #000;
+      display: none;
+    }
+
+    iframe#embedPlayer.active {
+      display: block;
+    }
+
     .skip-intro-btn {
       position: absolute;
       bottom: 58px;
@@ -2352,6 +2363,13 @@
 
       <div class="player-stage">
         <video id="videoPlayer" controls preload="metadata" playsinline crossorigin="anonymous"></video>
+        <iframe
+          id="embedPlayer"
+          src=""
+          title="Embed Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
         <button type="button" class="skip-intro-btn" id="skipIntroBtn">⏭ تخطي المقدمة</button>
       </div>
 
@@ -2517,12 +2535,12 @@
         <div id="movieVideoField">
           <div class="form-grid">
             <div class="form-field">
-              <label>رابط الفيلم الأساسي (MP4 أو HLS .m3u8)</label>
-              <input type="url" id="newVideo" placeholder="https://.../video.mp4 أو index.m3u8" />
+              <label>رابط الفيلم الأساسي (MP4، HLS .m3u8، رابط Embed، أو كود iframe)</label>
+              <input type="text" id="newVideo" placeholder="https://.../video.mp4 أو embed أو &lt;iframe src=...&gt;" />
             </div>
             <div class="form-field">
-              <label>رابط السيرفر الاحتياطي (اختياري)</label>
-              <input type="url" id="newBackupVideo" placeholder="https://..." />
+              <label>رابط السيرفر الاحتياطي (MP4 أو Embed أو iframe - اختياري)</label>
+              <input type="text" id="newBackupVideo" placeholder="https://.../embed/... أو https://..." />
             </div>
           </div>
           <div class="form-grid">
@@ -2539,7 +2557,7 @@
 
         <div class="form-field" id="seasonsJsonField" style="display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <label style="margin:0;">المواسم والحلقات (بناء مرئي سهل + دعم .m3u8 و .mp4)</label>
+            <label style="margin:0;">المواسم والحلقات (بناء مرئي سهل + دعم .mp4 و .m3u8 و Embed)</label>
             <div class="btn-row">
               <button type="button" class="btn btn-accent" id="addVisualSeasonBtn" style="height:30px;padding:0 10px;font-size:0.75rem;">+ إضافة موسم</button>
               <button type="button" class="btn btn-secondary" id="toggleJsonEditorBtn" style="height:30px;padding:0 10px;font-size:0.75rem;">{ } محرر JSON</button>
@@ -2746,6 +2764,50 @@
     let dismissedForCurrentEp = false;
 
     const $ = (id) => document.getElementById(id);
+
+    /**
+     * يحدد نوع المصدر (embed أو direct/hls) ويستخرج الرابط النظيف حتى لو أدخل المستخدم كود <iframe> كاملاً
+     */
+    function parseMediaSource(rawInput) {
+      const trimmed = String(rawInput || "").trim();
+      if (!trimmed) return { kind: "none", url: "" };
+
+      let url = trimmed;
+      const iframeSrcMatch = trimmed.match(/<iframe[^>]*\ssrc\s*=\s*["']([^"']+)["']/i);
+      if (iframeSrcMatch) {
+        url = iframeSrcMatch[1].trim();
+      }
+
+      const isDirectVideoOrHls = /\.(mp4|webm|ogg|mov|m4v|m3u8)(\?.*)?$/i.test(url) || url.startsWith("blob:") || url.startsWith("data:video/");
+      if (isDirectVideoOrHls) {
+        return { kind: "video", url };
+      }
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return { kind: "embed", url: `https://www.youtube.com/embed/${ytMatch[1]}` };
+      }
+
+      const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch) {
+        return { kind: "embed", url: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+      }
+
+      const isExplicitEmbed =
+        Boolean(iframeSrcMatch) ||
+        /\/(embed|player|e|v)\//i.test(url) ||
+        /(?:dailymotion\.com|streamtape|dood|voe|mp4upload|ok\.ru\/videoembed|drive\.google\.com\/file\/d\/)/i.test(url);
+
+      if (isExplicitEmbed) {
+        const gdriveMatch = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+        if (gdriveMatch && !url.includes("/preview")) {
+          return { kind: "embed", url: `https://drive.google.com/file/d/${gdriveMatch[1]}/preview` };
+        }
+        return { kind: "embed", url };
+      }
+
+      return { kind: "video", url };
+    }
 
     function setBrandDropdownOpen(open) {
       const menu = $("brandDropdownMenu");
@@ -3424,7 +3486,7 @@
       if (visible) renderCinemaBackground();
     }
 
-function normalizePosterKey(url) {
+    function normalizePosterKey(url) {
       return String(url || "")
         .trim()
         .toLowerCase()
@@ -3436,7 +3498,7 @@ function normalizePosterKey(url) {
       if (!bgLayer) return;
 
       const fallbackPool = [
-        "https://images.unsplash.com/phot536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85"
       ];
 
       const seenKeys = new Set();
@@ -4116,13 +4178,16 @@ function normalizePosterKey(url) {
       if (!currentItem) return "";
       const srvIdx = Number($("serverSelect").value) || 0;
       const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
+      let raw = "";
       if (hasEpisodes) {
         const season = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
         const ep = season?.episodes?.[currentEpIdx] || season?.episodes?.[0];
         if (!ep) return "";
-        return (srvIdx === 1 && ep.backupVideo) ? ep.backupVideo : (ep.video || ep.backupVideo || "");
+        raw = (srvIdx === 1 && ep.backupVideo) ? ep.backupVideo : (ep.video || ep.backupVideo || "");
+      } else {
+        raw = (srvIdx === 1 && currentItem.backupVideo) ? currentItem.backupVideo : (currentItem.video || currentItem.backupVideo || "");
       }
-      return (srvIdx === 1 && currentItem.backupVideo) ? currentItem.backupVideo : (currentItem.video || currentItem.backupVideo || "");
+      return parseMediaSource(raw).url;
     }
 
     function getCurrentActiveSubtitles() {
@@ -4149,9 +4214,12 @@ function normalizePosterKey(url) {
         return;
       }
 
-      if (url.toLowerCase().includes(".m3u8")) {
+      const parsed = parseMediaSource(url);
+      if (parsed.kind === "embed" || url.toLowerCase().includes(".m3u8")) {
         showToast(
-          isEn() ? "HLS stream (.m3u8) opened in new tab" : "رابط البث المباشر (.m3u8) غير قابل للتنزيل كملف واحد — تم فتحه في تبويب",
+          parsed.kind === "embed"
+            ? (isEn() ? "Embed stream opened in new tab" : "رابط التضمين (Embed) لا يدعم التنزيل المباشر — تم فتحه في تبويب")
+            : (isEn() ? "HLS stream (.m3u8) opened in new tab" : "رابط البث المباشر (.m3u8) غير قابل للتنزيل كملف واحد — تم فتحه في تبويب"),
           "info"
         );
         window.open(url, "_blank", "noopener,noreferrer");
@@ -4631,7 +4699,12 @@ function normalizePosterKey(url) {
       }, 1000);
     }
 
-    function updatePlayerProgressReadout(pct, secondsVal) {
+    function updatePlayerProgressReadout(pct, secondsVal, isEmbedMode = false) {
+      if (isEmbedMode) {
+        $("playerProgressText").textContent = isEn() ? "Mode: Embed Player" : "الوضع: مشغل التضمين (Embed)";
+        $("playerSyncHint").textContent = isEn() ? "External embed frame" : "مشغل مضمّن خارجي";
+        return;
+      }
       const safePct = Math.max(0, Math.min(100, Math.round(pct || 0)));
       const secNum = Math.max(0, Math.floor(Number(secondsVal) || 0));
       const timeLbl = secNum > 0 ? ` • ${formatTimecode(secNum)}` : "";
@@ -4662,7 +4735,7 @@ function normalizePosterKey(url) {
         completed: pct >= 98,
         updatedAt: Date.now()
       };
-      updatePlayerProgressReadout(pct, scoped[id].seconds);
+      updatePlayerProgressReadout(pct, scoped[id].seconds, false);
       updateContinueWatchingState();
       await persistUserListsToFirestore(forceCloud);
     }
@@ -4740,6 +4813,7 @@ function normalizePosterKey(url) {
       clearAutoNext(false);
       dismissedForCurrentEp = false;
       destroyHlsInstance();
+      $("skipIntroBtn").classList.remove("show");
 
       $("modalTitle").textContent = titleLabel;
       $("serverSelect").value = playerPrefs.server || "0";
@@ -4747,8 +4821,28 @@ function normalizePosterKey(url) {
       $("subtitleSelect").value = playerPrefs.subtitle || "off";
 
       const srvIdx = Number($("serverSelect").value) || 0;
-      const chosenSrc = (srvIdx === 1 && backupSrc) ? backupSrc : primarySrc;
+      const chosenRaw = (srvIdx === 1 && backupSrc) ? backupSrc : primarySrc;
+      const parsed = parseMediaSource(chosenRaw);
       const vp = $("videoPlayer");
+      const iframe = $("embedPlayer");
+
+      if (parsed.kind === "embed" && parsed.url) {
+        vp.pause();
+        vp.removeAttribute("src");
+        vp.load();
+        vp.style.display = "none";
+        iframe.src = parsed.url;
+        iframe.classList.add("active");
+        updatePlayerProgressReadout(0, 0, true);
+        syncPlayerModalBackdropHeight();
+        return;
+      }
+
+      iframe.classList.remove("active");
+      iframe.src = "";
+      vp.style.display = "block";
+
+      const chosenSrc = parsed.url;
       if (!chosenSrc) return;
 
       const targetSec = Math.max(0, Number(resumeSeconds) || 0);
@@ -4927,7 +5021,7 @@ function normalizePosterKey(url) {
       $("infoTitle").textContent = `${locText(item, "title")} (${item.year}) • ${item.ageRating || "+13"} • ${formatStarRating(item.rating)}`;
       $("infoDesc").textContent = `${locText(item, "desc")} (${typeLabel(item.type)} • ${locCountry(item.country)})`;
       $("modalShareBtn").onclick = () => copyShareLink(item);
-      updatePlayerProgressReadout(getItemProgressPercent(item.id), saved?.seconds || 0);
+      updatePlayerProgressReadout(getItemProgressPercent(item.id), saved?.seconds || 0, false);
       updateModalListBtn();
       renderSeasonsAndEpisodes();
       renderSimilarItems(item);
@@ -4944,7 +5038,8 @@ function normalizePosterKey(url) {
 
     function closePlayer() {
       const vp = $("videoPlayer");
-      if (currentItem?.id && Number.isFinite(vp.currentTime) && vp.currentTime > 0) {
+      const iframe = $("embedPlayer");
+      if (currentItem?.id && !$("embedPlayer").classList.contains("active") && Number.isFinite(vp.currentTime) && vp.currentTime > 0) {
         const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
         saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, dur, true);
       }
@@ -4956,6 +5051,9 @@ function normalizePosterKey(url) {
       vp.pause();
       vp.removeAttribute("src");
       vp.load();
+      vp.style.display = "block";
+      iframe.classList.remove("active");
+      iframe.src = "";
       $("playerModal").classList.remove("open");
 
       restoreDefaultBackdrop();
@@ -5034,8 +5132,8 @@ function normalizePosterKey(url) {
           row.innerHTML = `
             <input type="text" class="ep-name" value="${ep.name || ""}" placeholder="اسم الحلقة" />
             <input type="text" class="ep-dur" value="${ep.duration || ""}" placeholder="المدة (45 د)" />
-            <input type="url" class="ep-vid" value="${ep.video || ""}" placeholder="رابط الحلقة (.mp4 أو .m3u8)" />
-            <input type="url" class="ep-bak" value="${ep.backupVideo || ""}" placeholder="سيرفر احتياطي (اختياري)" />
+            <input type="text" class="ep-vid" value="${ep.video || ""}" placeholder="رابط الحلقة (.mp4 / .m3u8 / Embed)" />
+            <input type="text" class="ep-bak" value="${ep.backupVideo || ""}" placeholder="سيرفر احتياطي (MP4 أو Embed)" />
             <button type="button" class="btn btn-secondary del-ep-btn" style="height:32px;padding:0 8px;">✕</button>
           `;
           row.querySelector(".ep-name").addEventListener("input", (e) => { ep.name = e.target.value; ep.name_en = `Episode ${eIdx + 1}`; syncVisualToJson(); });
@@ -5298,6 +5396,13 @@ function normalizePosterKey(url) {
     $("playerModal").addEventListener("click", (e) => { if (e.target === $("playerModal")) closePlayer(); });
 
     $("restartFromZeroBtn").addEventListener("click", () => {
+      if ($("embedPlayer").classList.contains("active")) {
+        const curSrc = $("embedPlayer").src;
+        $("embedPlayer").src = "";
+        $("embedPlayer").src = curSrc;
+        showToast(isEn() ? "Embed reloaded" : "تمت إعادة تحميل التضمين", "info");
+        return;
+      }
       const vp = $("videoPlayer");
       vp.currentTime = 0;
       if (currentItem?.id) {
@@ -5466,7 +5571,7 @@ function normalizePosterKey(url) {
         return;
       }
 
-      if ($("playerModal").classList.contains("open") && !typing) {
+      if ($("playerModal").classList.contains("open") && !typing && !$("embedPlayer").classList.contains("active")) {
         const vp = $("videoPlayer");
         if (e.code === "Space") { e.preventDefault(); vp.paused ? vp.play().catch(() => {}) : vp.pause(); }
         if (e.key.toLowerCase() === "m") vp.muted = !vp.muted;
