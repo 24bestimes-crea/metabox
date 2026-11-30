@@ -1967,7 +1967,91 @@
       align-items: center;
     }
 
+
+    .movie-sources-box,
+    .ep-sources-wrap {
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ep-sources-wrap {
+      grid-column: 1 / -1;
+      background: #0b0f17;
+      padding: 8px 10px;
+      margin-top: 4px;
+      margin-bottom: 2px;
+    }
+
+    .movie-source-row {
+      display: grid;
+      grid-template-columns: 115px 135px 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .ep-builder-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr auto auto;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      align-items: center;
+    }
+
+    .linked-series-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      background: rgba(15, 20, 32, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+    }
+
+    .linked-season-pill {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .linked-season-pill:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .linked-season-pill.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(229, 9, 20, 0.35);
+    }
+
+    .merge-series-box {
+      background: #0d111a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
     @media (max-width: 720px) {
+      .movie-source-row { grid-template-columns: 1fr; }
       .ep-builder-row { grid-template-columns: 1fr; }
     }
   </style>
@@ -2394,11 +2478,8 @@
             <option value="60">60 د</option>
           </select>
 
-          <label for="serverSelect" style="color:var(--muted);">السيرفر:</label>
-          <select id="serverSelect">
-            <option value="0">سيرفر 1 (HD)</option>
-            <option value="1">سيرفر 2 (احتياطي)</option>
-          </select>
+          <label for="sourceQualitySelect" id="sourceQualityLabel" style="color:var(--muted);display:none;">الجودة / السيرفر:</label>
+          <select id="sourceQualitySelect" style="display:none;"></select>
 
           <label for="speedSelect" style="color:var(--muted);">السرعة:</label>
           <select id="speedSelect">
@@ -2441,6 +2522,7 @@
         </div>
 
         <div class="episodes-box" id="episodesBox" style="display:none;">
+          <div class="linked-series-bar" id="linkedSeriesBar" style="display:none;"></div>
           <div class="episodes-head">
             <strong id="seasonsHeading">المواسم والحلقات</strong>
             <select id="seasonSelect" aria-label="اختر الموسم"></select>
@@ -2533,15 +2615,12 @@
         </div>
 
         <div id="movieVideoField">
-          <div class="form-grid">
-            <div class="form-field">
-              <label>رابط الفيلم الأساسي (MP4، HLS .m3u8، رابط Embed، أو كود iframe)</label>
-              <input type="text" id="newVideo" placeholder="https://.../video.mp4 أو embed أو &lt;iframe src=...&gt;" />
+          <div class="movie-sources-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <label style="margin:0;color:#fff;font-weight:800;">روابط الفيلم والجودات (يمكن إضافة أكثر من رابط وجودة)</label>
+              <button type="button" class="btn btn-accent" id="addMovieSourceRowBtn" style="height:30px;padding:0 10px;font-size:0.75rem;">+ إضافة رابط / جودة</button>
             </div>
-            <div class="form-field">
-              <label>رابط السيرفر الاحتياطي (MP4 أو Embed أو iframe - اختياري)</label>
-              <input type="text" id="newBackupVideo" placeholder="https://.../embed/... أو https://..." />
-            </div>
+            <div id="movieSourcesList"></div>
           </div>
           <div class="form-grid">
             <div class="form-field">
@@ -2556,8 +2635,32 @@
         </div>
 
         <div class="form-field" id="seasonsJsonField" style="display:none;">
+          <div class="merge-series-box">
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div class="form-field" style="margin-bottom:0;">
+                <label for="newSeriesGroup" style="color:#7dd3fc;font-weight:800;">🔗 اسم السلسلة الموحدة (للربط التلقائي بين المواسم المنفصلة)</label>
+                <input type="text" id="newSeriesGroup" list="seriesGroupsDatalist" placeholder="مثال: Attack on Titan أو الهيبة (اتركه موحداً لربط المواسم)" />
+                <datalist id="seriesGroupsDatalist"></datalist>
+              </div>
+              <div class="form-field" style="margin-bottom:0;">
+                <label for="newSeasonOrder" style="color:#7dd3fc;font-weight:800;">ترتيب هذا الموسم في السلسلة</label>
+                <input type="number" id="newSeasonOrder" min="1" value="1" />
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+              <span style="font-size:0.78rem;color:var(--muted);">أو دمج مواسم مسلسل موجود مسبقاً داخل هذا العمل مباشرة:</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <select id="mergeExistingSeriesSelect" style="min-width:190px;">
+                  <option value="">-- اختر مسلسلاً لدمج مواسمه --</option>
+                </select>
+                <button type="button" class="btn btn-gold" id="mergeSeriesNowBtn" style="height:34px;padding:0 11px;font-size:0.76rem;">⚡ دمج المواسم هنا</button>
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <label style="margin:0;">المواسم والحلقات (بناء مرئي سهل + دعم .mp4 و .m3u8 و Embed)</label>
+            <label style="margin:0;">المواسم والحلقات (لكل حلقة أكثر من رابط وجودة + دعم .mp4 و .m3u8 و Embed)</label>
             <div class="btn-row">
               <button type="button" class="btn btn-accent" id="addVisualSeasonBtn" style="height:30px;padding:0 10px;font-size:0.75rem;">+ إضافة موسم</button>
               <button type="button" class="btn btn-secondary" id="toggleJsonEditorBtn" style="height:30px;padding:0 10px;font-size:0.75rem;">{ } محرر JSON</button>
@@ -2757,6 +2860,9 @@
     let currentSeasonIdx = 0;
     let currentEpIdx = 0;
     let pendingResumeSeconds = 0;
+    let activeSourceIdx = 0;
+    let movieSourcesDraft = [];
+    const QUALITY_PRESETS = ["4K", "1080p", "720p", "480p", "360p", "تلقائي"];
 
     const PRE_END_SECONDS = 25;
     let autoNextTimer = null;
@@ -2827,6 +2933,78 @@
     $("brandDropdownMenu").addEventListener("click", (e) => {
       e.stopPropagation();
     });
+
+
+    function normalizeSourcesList(rawObj) {
+      if (!rawObj) return [];
+      if (Array.isArray(rawObj.sources) && rawObj.sources.length) {
+        const cleaned = rawObj.sources
+          .map((s, idx) => ({
+            quality: String(s?.quality || "1080p").trim(),
+            label: String(s?.label || `سيرفر ${idx + 1}`).trim(),
+            url: String(s?.url || "").trim()
+          }))
+          .filter((s) => s.url);
+        if (cleaned.length) return cleaned;
+      }
+      const fallback = [];
+      if (rawObj.video) {
+        fallback.push({ quality: "1080p", label: "سيرفر 1", url: String(rawObj.video).trim() });
+      }
+      if (rawObj.backupVideo) {
+        fallback.push({ quality: "720p", label: "سيرفر 2", url: String(rawObj.backupVideo).trim() });
+      }
+      return fallback;
+    }
+
+    function getActivePlaybackSources(item = currentItem, sIdx = currentSeasonIdx, eIdx = currentEpIdx) {
+      if (!item) return [];
+      const hasEpisodes = Array.isArray(item.seasons) && item.seasons.length > 0;
+      if (hasEpisodes) {
+        const season = item.seasons[sIdx] || item.seasons[0];
+        const ep = season?.episodes?.[eIdx] || season?.episodes?.[0];
+        return normalizeSourcesList(ep);
+      }
+      return normalizeSourcesList(item);
+    }
+
+    function getLinkedFranchiseItems(item) {
+      if (!item || item.type === "movie") return [];
+      const grp = normalizeSearchText(item.seriesGroup);
+      if (!grp) return [item];
+      const matches = catalog.filter(
+        (c) => c.type !== "movie" && normalizeSearchText(c.seriesGroup) === grp
+      );
+      if (matches.length <= 1) return [item];
+      return matches.sort((a, b) => {
+        const ordA = Number(a.seasonOrder) || Number(a.seasons?.[0]?.seasonNumber) || 1;
+        const ordB = Number(b.seasonOrder) || Number(b.seasons?.[0]?.seasonNumber) || 1;
+        if (ordA !== ordB) return ordA - ordB;
+        return (Number(a.year) || 0) - (Number(b.year) || 0);
+      });
+    }
+
+    function syncSourceQualityDropdown() {
+      const sel = $("sourceQualitySelect");
+      const lbl = $("sourceQualityLabel");
+      if (!sel || !lbl) return;
+
+      const sources = getActivePlaybackSources(currentItem, currentSeasonIdx, currentEpIdx);
+      if (sources.length > 1) {
+        activeSourceIdx = Math.min(activeSourceIdx, sources.length - 1);
+        sel.innerHTML = sources
+          .map((s, idx) => `<option value="${idx}">${s.quality} — ${s.label}</option>`)
+          .join("");
+        sel.value = String(activeSourceIdx);
+        sel.style.display = "inline-block";
+        lbl.style.display = "inline-block";
+      } else {
+        activeSourceIdx = 0;
+        sel.innerHTML = "";
+        sel.style.display = "none";
+        lbl.style.display = "none";
+      }
+    }
 
     function savePlayerPrefs() {
       localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(playerPrefs));
@@ -4176,18 +4354,9 @@
 
     function getCurrentActiveVideoUrl() {
       if (!currentItem) return "";
-      const srvIdx = Number($("serverSelect").value) || 0;
-      const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
-      let raw = "";
-      if (hasEpisodes) {
-        const season = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
-        const ep = season?.episodes?.[currentEpIdx] || season?.episodes?.[0];
-        if (!ep) return "";
-        raw = (srvIdx === 1 && ep.backupVideo) ? ep.backupVideo : (ep.video || ep.backupVideo || "");
-      } else {
-        raw = (srvIdx === 1 && currentItem.backupVideo) ? currentItem.backupVideo : (currentItem.video || currentItem.backupVideo || "");
-      }
-      return parseMediaSource(raw).url;
+      const sources = getActivePlaybackSources(currentItem, currentSeasonIdx, currentEpIdx);
+      const chosen = sources[activeSourceIdx] || sources[0];
+      return chosen ? parseMediaSource(chosen.url).url : "";
     }
 
     function getCurrentActiveSubtitles() {
@@ -4661,12 +4830,35 @@
       if (!s || !Array.isArray(s.episodes)) return null;
       if (currentEpIdx + 1 < s.episodes.length) {
         const nextEp = s.episodes[currentEpIdx + 1];
-        return { sIdx: currentSeasonIdx, eIdx: currentEpIdx + 1, label: `${isEn() ? (s.title_en || s.title) : s.title} — ${isEn() ? (nextEp.name_en || nextEp.name) : nextEp.name}` };
+        return {
+          sIdx: currentSeasonIdx,
+          eIdx: currentEpIdx + 1,
+          label: `${isEn() ? (s.title_en || s.title) : s.title} — ${isEn() ? (nextEp.name_en || nextEp.name) : nextEp.name}`
+        };
       }
       if (currentSeasonIdx + 1 < currentItem.seasons.length) {
         const ns = currentItem.seasons[currentSeasonIdx + 1];
         if (ns.episodes?.length) {
-          return { sIdx: currentSeasonIdx + 1, eIdx: 0, label: `${isEn() ? (ns.title_en || ns.title) : ns.title} — ${isEn() ? (ns.episodes[0].name_en || ns.episodes[0].name) : ns.episodes[0].name}` };
+          return {
+            sIdx: currentSeasonIdx + 1,
+            eIdx: 0,
+            label: `${isEn() ? (ns.title_en || ns.title) : ns.title} — ${isEn() ? (ns.episodes[0].name_en || ns.episodes[0].name) : ns.episodes[0].name}`
+          };
+        }
+      }
+      const linked = getLinkedFranchiseItems(currentItem);
+      const curLinkedIdx = linked.findIndex((x) => x.id === currentItem.id);
+      if (curLinkedIdx >= 0 && curLinkedIdx + 1 < linked.length) {
+        const nextWork = linked[curLinkedIdx + 1];
+        const firstSeason = nextWork.seasons?.[0];
+        const firstEp = firstSeason?.episodes?.[0];
+        if (firstEp) {
+          return {
+            nextItemId: nextWork.id,
+            sIdx: 0,
+            eIdx: 0,
+            label: `${locText(nextWork, "title")} — ${isEn() ? (firstEp.name_en || firstEp.name) : firstEp.name}`
+          };
         }
       }
       return null;
@@ -4676,9 +4868,17 @@
       if (!pendingNextTarget) return;
       const target = pendingNextTarget;
       clearAutoNext(false);
+      if (target.nextItemId) {
+        const nextItem = catalog.find((c) => c.id === target.nextItemId);
+        if (nextItem) {
+          openItemModal(nextItem, { forceResume: false });
+          return;
+        }
+      }
       currentSeasonIdx = target.sIdx;
       currentEpIdx = target.eIdx;
       pendingResumeSeconds = 0;
+      activeSourceIdx = 0;
       renderSeasonsAndEpisodes();
     }
 
@@ -4809,19 +5009,17 @@
       }
     }
 
-    function playVideoSource(primarySrc, backupSrc, titleLabel, resumeSeconds = 0, announceResume = false) {
+    function playVideoSource(chosenRaw, _unusedBackup, titleLabel, resumeSeconds = 0, announceResume = false) {
       clearAutoNext(false);
       dismissedForCurrentEp = false;
       destroyHlsInstance();
       $("skipIntroBtn").classList.remove("show");
+      syncSourceQualityDropdown();
 
       $("modalTitle").textContent = titleLabel;
-      $("serverSelect").value = playerPrefs.server || "0";
       $("speedSelect").value = playerPrefs.speed || "1";
       $("subtitleSelect").value = playerPrefs.subtitle || "off";
 
-      const srvIdx = Number($("serverSelect").value) || 0;
-      const chosenRaw = (srvIdx === 1 && backupSrc) ? backupSrc : primarySrc;
       const parsed = parseMediaSource(chosenRaw);
       const vp = $("videoPlayer");
       const iframe = $("embedPlayer");
@@ -4905,6 +5103,37 @@
       }
     });
 
+    function renderLinkedSeriesBar() {
+      const bar = $("linkedSeriesBar");
+      if (!bar) return;
+      const linked = getLinkedFranchiseItems(currentItem);
+      if (linked.length <= 1) {
+        bar.style.display = "none";
+        bar.innerHTML = "";
+        return;
+      }
+
+      bar.style.display = "flex";
+      const labelTxt = isEn() ? "🔗 Linked Series / Seasons:" : "🔗 أجزاء ومواسم السلسلة المرتبطة:";
+      bar.innerHTML = `<span style="font-size:0.78rem;font-weight:800;color:#7dd3fc;">${labelTxt}</span>` +
+        linked.map((work, idx) => {
+          const isCurrent = work.id === currentItem.id;
+          const ord = Number(work.seasonOrder) || (idx + 1);
+          const wTitle = locText(work, "title");
+          return `<button type="button" class="linked-season-pill ${isCurrent ? "active" : ""}" data-linked-id="${work.id}">${wTitle} (${isEn() ? "Part" : "جزء"} ${ord})</button>`;
+        }).join("");
+
+      bar.querySelectorAll(".linked-season-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.linkedId;
+          if (targetId && targetId !== currentItem?.id) {
+            const targetItem = catalog.find((c) => c.id === targetId);
+            if (targetItem) openItemModal(targetItem);
+          }
+        });
+      });
+    }
+
     function renderSeasonsAndEpisodes() {
       clearAutoNext(false);
       const scoped = getScopedProgressStore();
@@ -4920,11 +5149,16 @@
 
       if (!hasEpisodes) {
         $("episodesBox").style.display = "none";
+        $("linkedSeriesBar").style.display = "none";
+        const sources = normalizeSourcesList(currentItem);
+        activeSourceIdx = Math.min(activeSourceIdx, Math.max(0, sources.length - 1));
+        const selectedSrc = sources[activeSourceIdx] || sources[0];
+        const qTag = selectedSrc?.quality ? ` [${selectedSrc.quality}]` : "";
         saveDetailedProgress(currentItem.id, 0, 0, resumeSec, saved.duration || 0, true);
         playVideoSource(
-          currentItem.video,
-          currentItem.backupVideo,
-          `${locText(currentItem, "title")} (${currentItem.year})`,
+          selectedSrc?.url || "",
+          "",
+          `${locText(currentItem, "title")} (${currentItem.year})${qTag}`,
           resumeSec,
           shouldAnnounce
         );
@@ -4933,6 +5167,8 @@
       }
 
       $("episodesBox").style.display = "block";
+      renderLinkedSeriesBar();
+
       $("seasonSelect").innerHTML = "";
       currentItem.seasons.forEach((s, idx) => {
         const opt = document.createElement("option");
@@ -4948,11 +5184,16 @@
       const epName = isEn() ? (ep.name_en || ep.name) : ep.name;
       const sName = isEn() ? (season.title_en || season.title) : season.title;
 
+      const epSources = normalizeSourcesList(ep);
+      activeSourceIdx = Math.min(activeSourceIdx, Math.max(0, epSources.length - 1));
+      const chosenEpSrc = epSources[activeSourceIdx] || epSources[0];
+      const qTag = chosenEpSrc?.quality ? ` [${chosenEpSrc.quality}]` : "";
+
       saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, resumeSec, saved.duration || 0, true);
       playVideoSource(
-        ep.video,
-        ep.backupVideo,
-        `${locText(currentItem, "title")} — ${sName} / ${epName}`,
+        chosenEpSrc?.url || "",
+        "",
+        `${locText(currentItem, "title")} — ${sName} / ${epName}${qTag}`,
         resumeSec,
         shouldAnnounce
       );
@@ -4965,9 +5206,12 @@
         const epBadge = (sameEp && Number(saved.seconds) > 0 && eIdx === currentEpIdx)
           ? ` • ▶ ${formatTimecode(saved.seconds)}`
           : "";
-        card.innerHTML = `<strong>${eTitle}</strong><span>${isEn() ? "Duration" : "المدة"}: ${episode.duration || "—"}${epBadge}</span>`;
+        const srcCount = normalizeSourcesList(episode).length;
+        const srcBadge = srcCount > 1 ? ` • ${srcCount} ${isEn() ? "Qualities" : "جودات"}` : "";
+        card.innerHTML = `<strong>${eTitle}</strong><span>${isEn() ? "Duration" : "المدة"}: ${episode.duration || "—"}${srcBadge}${epBadge}</span>`;
         card.addEventListener("click", () => {
           currentEpIdx = eIdx;
+          activeSourceIdx = 0;
           pendingResumeSeconds = 0;
           renderSeasonsAndEpisodes();
         });
@@ -5001,6 +5245,7 @@
     function openItemModal(item, opts = {}) {
       if (!item) return;
       currentItem = item;
+      activeSourceIdx = 0;
       applyAutoSEO(item);
       applyAdminControlsVisibility();
       applyPosterBackdrop(item);
@@ -5078,6 +5323,133 @@
       }).join("");
     }
 
+    function renderSourcesRowsUI(containerEl, sourcesArr, onChangeCb) {
+      if (!containerEl) return;
+      if (!Array.isArray(sourcesArr) || !sourcesArr.length) {
+        sourcesArr.push({ quality: "1080p", label: "سيرفر 1", url: "" });
+      }
+      containerEl.innerHTML = "";
+      sourcesArr.forEach((srcObj, idx) => {
+        const row = document.createElement("div");
+        row.className = "movie-source-row";
+        const qOptions = QUALITY_PRESETS.map((q) => {
+          const sel = srcObj.quality === q ? "selected" : "";
+          return `<option value="${q}" ${sel}>${q}</option>`;
+        }).join("");
+
+        row.innerHTML = `
+          <select class="ms-quality" aria-label="الجودة">${qOptions}</select>
+          <input type="text" class="ms-label" value="${srcObj.label || `سيرفر ${idx + 1}`}" placeholder="اسم السيرفر" />
+          <input type="text" class="ms-url" value="${srcObj.url || ""}" placeholder="رابط المشاهدة (.mp4 / .m3u8 / Embed / iframe)" />
+          ${sourcesArr.length > 1
+            ? `<button type="button" class="btn btn-secondary ms-del" style="height:34px;padding:0 9px;" title="حذف">✕</button>`
+            : `<span></span>`}
+        `;
+
+        row.querySelector(".ms-quality").addEventListener("change", (e) => {
+          sourcesArr[idx].quality = e.target.value;
+          if (onChangeCb) onChangeCb();
+        });
+        row.querySelector(".ms-label").addEventListener("input", (e) => {
+          sourcesArr[idx].label = e.target.value;
+          if (onChangeCb) onChangeCb();
+        });
+        row.querySelector(".ms-url").addEventListener("input", (e) => {
+          sourcesArr[idx].url = e.target.value;
+          if (onChangeCb) onChangeCb();
+        });
+
+        const delBtn = row.querySelector(".ms-del");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            sourcesArr.splice(idx, 1);
+            if (onChangeCb) onChangeCb();
+            renderSourcesRowsUI(containerEl, sourcesArr, onChangeCb);
+          });
+        }
+        containerEl.appendChild(row);
+      });
+    }
+
+    function renderMovieSourcesBuilder() {
+      renderSourcesRowsUI($("movieSourcesList"), movieSourcesDraft, null);
+    }
+
+    $("addMovieSourceRowBtn")?.addEventListener("click", () => {
+      const nextNum = movieSourcesDraft.length + 1;
+      const defaults = ["1080p", "720p", "480p", "4K"];
+      movieSourcesDraft.push({
+        quality: defaults[(nextNum - 1) % defaults.length],
+        label: `سيرفر ${nextNum}`,
+        url: ""
+      });
+      renderMovieSourcesBuilder();
+    });
+
+    function populateSeriesLinkingControls() {
+      const datalist = $("seriesGroupsDatalist");
+      const mergeSel = $("mergeExistingSeriesSelect");
+      const existingShows = catalog.filter((c) => c.type !== "movie" && c.id !== editingItemId);
+
+      if (datalist) {
+        const groups = Array.from(new Set(
+          existingShows.map((c) => String(c.seriesGroup || c.title || "").trim()).filter(Boolean)
+        ));
+        datalist.innerHTML = groups.map((g) => `<option value="${g}"></option>`).join("");
+      }
+
+      if (mergeSel) {
+        mergeSel.innerHTML = `<option value="">-- اختر مسلسلاً لدمج مواسمه هنا --</option>` +
+          existingShows.map((s) => {
+            const sCount = Array.isArray(s.seasons) ? s.seasons.length : 0;
+            return `<option value="${s.id}">${s.title} (${sCount} موسم)</option>`;
+          }).join("");
+      }
+    }
+
+    $("mergeSeriesNowBtn")?.addEventListener("click", () => {
+      const targetId = $("mergeExistingSeriesSelect")?.value;
+      if (!targetId) {
+        showToast(isEn() ? "Select a series first to merge" : "اختر مسلسلاً أولاً لدمج مواسمه", "warn");
+        return;
+      }
+      const sourceSeries = catalog.find((c) => c.id === targetId);
+      if (!sourceSeries || !Array.isArray(sourceSeries.seasons) || !sourceSeries.seasons.length) {
+        showToast(isEn() ? "Selected series has no seasons" : "المسلسل المختار لا يحتوي على مواسم", "warn");
+        return;
+      }
+
+      const clonedSeasons = JSON.parse(JSON.stringify(sourceSeries.seasons)).map((s, idx) => {
+        const nextNum = visualSeasonsData.length + idx + 1;
+        return {
+          ...s,
+          seasonNumber: nextNum,
+          title: s.title || `${sourceSeries.title} — الموسم ${idx + 1}`,
+          title_en: s.title_en || `${sourceSeries.title_en || sourceSeries.title} — Season ${idx + 1}`
+        };
+      });
+
+      visualSeasonsData.push(...clonedSeasons);
+      if (!$("newSeriesGroup").value.trim()) {
+        $("newSeriesGroup").value = sourceSeries.seriesGroup || sourceSeries.title || "";
+      }
+      renderVisualSeasonsBuilder();
+      showToast(
+        isEn()
+          ? `Merged ${clonedSeasons.length} season(s) from "${sourceSeries.title}"`
+          : `تم دمج ${clonedSeasons.length} موسم من "${sourceSeries.title}" بنجاح`,
+        "success"
+      );
+    });
+
+    function ensureEpisodeSources(ep) {
+      if (!Array.isArray(ep.sources) || !ep.sources.length) {
+        const initial = normalizeSourcesList(ep);
+        ep.sources = initial.length ? initial : [{ quality: "1080p", label: "سيرفر 1", url: "" }];
+      }
+      return ep.sources;
+    }
+
     function renderVisualSeasonsBuilder() {
       const box = $("visualSeasonsBuilder");
       box.innerHTML = "";
@@ -5086,7 +5458,15 @@
           seasonNumber: 1,
           title: "الموسم الأول",
           title_en: "Season 1",
-          episodes: [{ ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "45 د", video: "", backupVideo: "" }]
+          episodes: [{
+            ep: 1,
+            name: "الحلقة 1",
+            name_en: "Episode 1",
+            duration: "45 د",
+            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
+            video: "",
+            backupVideo: ""
+          }]
         }];
       }
 
@@ -5096,8 +5476,8 @@
         sDiv.innerHTML = `
           <div class="season-block-head">
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <input type="text" class="s-title-ar" value="${season.title || `الموسم ${sIdx + 1}`}" placeholder="اسم الموسم (عربي)" style="width:150px;" />
-              <input type="text" class="s-title-en" value="${season.title_en || `Season ${sIdx + 1}`}" placeholder="Season Name (EN)" style="width:150px;" />
+              <input type="text" class="s-title-ar" value="${season.title || `الموسم ${sIdx + 1}`}" placeholder="اسم الموسم (عربي)" style="width:155px;" />
+              <input type="text" class="s-title-en" value="${season.title_en || `Season ${sIdx + 1}`}" placeholder="Season Name (EN)" style="width:155px;" />
             </div>
             <div class="btn-row">
               <button type="button" class="btn btn-accent add-ep-btn" style="height:30px;padding:0 9px;font-size:0.74rem;">+ حلقة</button>
@@ -5111,7 +5491,15 @@
         sDiv.querySelector(".s-title-en").addEventListener("input", (e) => { season.title_en = e.target.value; syncVisualToJson(); });
         sDiv.querySelector(".add-ep-btn").addEventListener("click", () => {
           const nextNum = (season.episodes?.length || 0) + 1;
-          season.episodes.push({ ep: nextNum, name: `الحلقة ${nextNum}`, name_en: `Episode ${nextNum}`, duration: "45 د", video: "", backupVideo: "" });
+          season.episodes.push({
+            ep: nextNum,
+            name: `الحلقة ${nextNum}`,
+            name_en: `Episode ${nextNum}`,
+            duration: "45 د",
+            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
+            video: "",
+            backupVideo: ""
+          });
           syncVisualToJson();
           renderVisualSeasonsBuilder();
         });
@@ -5127,19 +5515,40 @@
 
         const epsContainer = sDiv.querySelector(".eps-container");
         (season.episodes || []).forEach((ep, eIdx) => {
+          const epSourcesArr = ensureEpisodeSources(ep);
           const row = document.createElement("div");
           row.className = "ep-builder-row";
           row.innerHTML = `
             <input type="text" class="ep-name" value="${ep.name || ""}" placeholder="اسم الحلقة" />
             <input type="text" class="ep-dur" value="${ep.duration || ""}" placeholder="المدة (45 د)" />
-            <input type="text" class="ep-vid" value="${ep.video || ""}" placeholder="رابط الحلقة (.mp4 / .m3u8 / Embed)" />
-            <input type="text" class="ep-bak" value="${ep.backupVideo || ""}" placeholder="سيرفر احتياطي (MP4 أو Embed)" />
+            <button type="button" class="btn btn-accent add-ep-src-btn" style="height:32px;padding:0 9px;font-size:0.73rem;">+ جودة / رابط</button>
             <button type="button" class="btn btn-secondary del-ep-btn" style="height:32px;padding:0 8px;">✕</button>
+            <div class="ep-sources-wrap"></div>
           `;
           row.querySelector(".ep-name").addEventListener("input", (e) => { ep.name = e.target.value; ep.name_en = `Episode ${eIdx + 1}`; syncVisualToJson(); });
           row.querySelector(".ep-dur").addEventListener("input", (e) => { ep.duration = e.target.value; syncVisualToJson(); });
-          row.querySelector(".ep-vid").addEventListener("input", (e) => { ep.video = e.target.value; syncVisualToJson(); });
-          row.querySelector(".ep-bak").addEventListener("input", (e) => { ep.backupVideo = e.target.value; syncVisualToJson(); });
+
+          const epSourcesBox = row.querySelector(".ep-sources-wrap");
+          const syncEpSources = () => {
+            const clean = epSourcesArr.filter((x) => String(x.url || "").trim());
+            ep.video = clean[0]?.url || "";
+            ep.backupVideo = clean[1]?.url || "";
+            syncVisualToJson();
+          };
+          renderSourcesRowsUI(epSourcesBox, epSourcesArr, syncEpSources);
+
+          row.querySelector(".add-ep-src-btn").addEventListener("click", () => {
+            const nextNum = epSourcesArr.length + 1;
+            const defaults = ["1080p", "720p", "480p", "4K"];
+            epSourcesArr.push({
+              quality: defaults[(nextNum - 1) % defaults.length],
+              label: `سيرفر ${nextNum}`,
+              url: ""
+            });
+            syncEpSources();
+            renderSourcesRowsUI(epSourcesBox, epSourcesArr, syncEpSources);
+          });
+
           row.querySelector(".del-ep-btn").addEventListener("click", () => {
             season.episodes.splice(eIdx, 1);
             syncVisualToJson();
@@ -5154,7 +5563,27 @@
     }
 
     function syncVisualToJson() {
-      $("newSeasonsJson").value = JSON.stringify(visualSeasonsData, null, 2);
+      const normalized = visualSeasonsData.map((s, sIdx) => ({
+        ...s,
+        seasonNumber: sIdx + 1,
+        episodes: (s.episodes || []).map((ep, eIdx) => {
+          const cleanSources = (Array.isArray(ep.sources) ? ep.sources : normalizeSourcesList(ep))
+            .map((src, idx) => ({
+              quality: String(src.quality || "1080p").trim(),
+              label: String(src.label || `سيرفر ${idx + 1}`).trim(),
+              url: String(src.url || "").trim()
+            }))
+            .filter((src) => src.url);
+          return {
+            ...ep,
+            ep: eIdx + 1,
+            sources: cleanSources,
+            video: cleanSources[0]?.url || "",
+            backupVideo: cleanSources[1]?.url || ""
+          };
+        })
+      }));
+      $("newSeasonsJson").value = JSON.stringify(normalized, null, 2);
     }
 
     $("addVisualSeasonBtn").addEventListener("click", () => {
@@ -5163,7 +5592,15 @@
         seasonNumber: nextS,
         title: `الموسم ${nextS}`,
         title_en: `Season ${nextS}`,
-        episodes: [{ ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "45 د", video: "", backupVideo: "" }]
+        episodes: [{
+          ep: 1,
+          name: "الحلقة 1",
+          name_en: "Episode 1",
+          duration: "45 د",
+          sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
+          video: "",
+          backupVideo: ""
+        }]
       });
       renderVisualSeasonsBuilder();
     });
@@ -5185,7 +5622,12 @@
       const movie = $("newType").value === "movie";
       $("movieVideoField").style.display = movie ? "block" : "none";
       $("seasonsJsonField").style.display = movie ? "none" : "flex";
-      if (!movie) renderVisualSeasonsBuilder();
+      if (movie) {
+        renderMovieSourcesBuilder();
+      } else {
+        populateSeriesLinkingControls();
+        renderVisualSeasonsBuilder();
+      }
     }
 
     function openAddModal() {
@@ -5194,11 +5636,13 @@
       editingItemId = null;
       isRawJsonMode = false;
       visualSeasonsData = [];
+      movieSourcesDraft = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
       $("formModalTitle").textContent = "إضافة عمل جديد إلى Firestore";
       $("submitFormBtn").textContent = "حفظ في Firestore";
       $("addItemForm").reset();
       $("newYear").value = "2026";
       $("newRating").value = "4.8";
+      $("newSeasonOrder").value = "1";
       renderGenresPickerUI(["أكشن"]);
       renderLabelsPickerUI(null);
       toggleFormFieldsByType();
@@ -5222,10 +5666,14 @@
       $("newTitleEn").value = item.title_en || "";
       $("newRibbon").value = item.ribbon || "";
       $("newPoster").value = item.poster || "";
-      $("newVideo").value = item.video || "";
-      $("newBackupVideo").value = item.backupVideo || "";
+      movieSourcesDraft = normalizeSourcesList(item);
+      if (!movieSourcesDraft.length) {
+        movieSourcesDraft = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
+      }
       $("newSubAr").value = item.subAr || "";
       $("newSubEn").value = item.subEn || "";
+      $("newSeriesGroup").value = item.seriesGroup || "";
+      $("newSeasonOrder").value = item.seasonOrder || "1";
       $("newDesc").value = item.desc || "";
       $("newDescEn").value = item.desc_en || "";
       visualSeasonsData = Array.isArray(item.seasons) ? JSON.parse(JSON.stringify(item.seasons)) : [];
@@ -5280,14 +5728,28 @@
       };
 
       if (type === "movie") {
-        payload.video = $("newVideo").value.trim();
-        payload.backupVideo = $("newBackupVideo").value.trim();
+        const cleanMovieSources = movieSourcesDraft
+          .map((s, idx) => ({
+            quality: String(s.quality || "1080p").trim(),
+            label: String(s.label || `سيرفر ${idx + 1}`).trim(),
+            url: String(s.url || "").trim()
+          }))
+          .filter((s) => s.url);
+
+        payload.sources = cleanMovieSources;
+        payload.video = cleanMovieSources[0]?.url || "";
+        payload.backupVideo = cleanMovieSources[1]?.url || "";
         payload.subAr = $("newSubAr").value.trim();
         payload.subEn = $("newSubEn").value.trim();
+        payload.seriesGroup = "";
+        payload.seasonOrder = 1;
         payload.seasons = [];
       } else {
         try {
+          if (!isRawJsonMode) syncVisualToJson();
           payload.seasons = JSON.parse($("newSeasonsJson").value);
+          payload.seriesGroup = $("newSeriesGroup").value.trim();
+          payload.seasonOrder = Math.max(1, parseInt($("newSeasonOrder").value, 10) || 1);
         } catch (_) {
           showToast(isEn() ? "Invalid Seasons JSON" : "صيغة JSON غير صحيحة", "error");
           return;
@@ -5444,19 +5906,43 @@
     $("seasonSelect").addEventListener("change", () => {
       currentSeasonIdx = Number($("seasonSelect").value) || 0;
       currentEpIdx = 0;
+      activeSourceIdx = 0;
       pendingResumeSeconds = 0;
       renderSeasonsAndEpisodes();
     });
 
-    $("serverSelect").addEventListener("change", () => {
-      playerPrefs.server = $("serverSelect").value;
-      savePlayerPrefs();
+    $("sourceQualitySelect").addEventListener("change", () => {
       if (!currentItem) return;
+      const sources = getActivePlaybackSources(currentItem, currentSeasonIdx, currentEpIdx);
+      activeSourceIdx = Number($("sourceQualitySelect").value) || 0;
+      const chosen = sources[activeSourceIdx];
+      if (!chosen) return;
+
       const vp = $("videoPlayer");
-      const curSec = vp.currentTime || 0;
-      const season = currentItem.seasons?.[currentSeasonIdx];
-      const ep = season?.episodes?.[currentEpIdx];
-      playVideoSource(ep ? ep.video : currentItem.video, ep ? ep.backupVideo : currentItem.backupVideo, $("modalTitle").textContent, curSec, false);
+      const curSec = !$("embedPlayer").classList.contains("active") ? (vp.currentTime || 0) : 0;
+      const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
+      let baseTitle = `${locText(currentItem, "title")} (${currentItem.year})`;
+      if (hasEpisodes) {
+        const s = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
+        const ep = s?.episodes?.[currentEpIdx] || s?.episodes?.[0];
+        if (s && ep) {
+          baseTitle = `${locText(currentItem, "title")} — ${isEn() ? (s.title_en || s.title) : s.title} / ${isEn() ? (ep.name_en || ep.name) : ep.name}`;
+        }
+      }
+
+      playVideoSource(
+        chosen.url,
+        "",
+        `${baseTitle} [${chosen.quality}]`,
+        curSec,
+        false
+      );
+      showToast(
+        isEn()
+          ? `Switched to ${chosen.quality} (${chosen.label})`
+          : `تم التبديل إلى جودة ${chosen.quality} (${chosen.label})`,
+        "info"
+      );
     });
 
     $("speedSelect").addEventListener("change", () => {
