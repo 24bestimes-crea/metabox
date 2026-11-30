@@ -67,6 +67,7 @@
       transition: background-image 0.45s ease;
     }
 
+    /* طبقة خلفية الصورة المختارة للمحتوى */
     .content-backdrop-layer {
       position: fixed;
       inset: 0;
@@ -246,11 +247,10 @@
       grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
       gap: 12px;
       transform: rotate(-4deg) scale(1.06);
-      opacity: 0.34;
-      filter: saturate(1.18) contrast(1.06);
+      opacity: 0.3;
+      filter: saturate(1.15) contrast(1.06);
       animation: cinemaDrift 30s ease-in-out infinite alternate;
       pointer-events: none;
-      z-index: 0;
     }
 
     @keyframes cinemaDrift {
@@ -263,7 +263,7 @@
       aspect-ratio: 2 / 3;
       border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       background: #12151e;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
     }
@@ -274,10 +274,9 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 45%, rgba(229, 9, 20, 0.14), rgba(7, 8, 13, 0.88) 74%, #050609 100%),
-        linear-gradient(to bottom, rgba(6, 7, 11, 0.72), rgba(6, 7, 11, 0.9));
+        radial-gradient(circle at 50% 45%, rgba(229, 9, 20, 0.12), rgba(7, 8, 13, 0.92) 72%, #050609 100%),
+        linear-gradient(to bottom, rgba(6, 7, 11, 0.76), rgba(6, 7, 11, 0.92));
       pointer-events: none;
-      z-index: 1;
     }
 
     .auth-card {
@@ -1546,6 +1545,7 @@
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
 
+    /* خلفية صفحة الفيلم المخصصة لعرض صورة البوستر بوضوح */
     #playerModal .modal {
       position: relative;
       background-color: #0b0e15;
@@ -2476,9 +2476,7 @@
         <button type="submit" class="btn btn-green" id="submitFormBtn">حفظ في Firestore</button>
       </form>
     </div>
-  </div>
-
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
       getFirestore,
@@ -3303,28 +3301,13 @@
       $("authGate").classList.toggle("open", visible);
       $("authGate").style.display = visible ? "flex" : "none";
       document.body.classList.toggle("gate-active", visible);
-      if (visible) renderCinemaBackground();
     }
 
     function renderCinemaBackground() {
-      const layer = $("cinemaBgLayer");
-      if (!layer) return;
-      const validPosters = catalog
-        .map((i) => i.poster)
-        .filter((p) => Boolean(p) && p !== FALLBACK_POSTER);
-      const sourceList = validPosters.length ? validPosters : catalog.map((i) => i.poster).filter(Boolean);
-      const tiles = [];
-      for (let i = 0; i < 18 && sourceList.length > 0; i++) {
-        tiles.push(sourceList[i % sourceList.length]);
-      }
-      layer.innerHTML = tiles.map((src) =>
-        `<div class="cinema-tile"><img src="${src}" alt="" loading="eager" decoding="async" /></div>`
+      const posters = catalog.map((i) => i.poster).filter(Boolean);
+      $("cinemaBgLayer").innerHTML = posters.slice(0, 12).map((src) =>
+        `<div class="cinema-tile"><img src="${src}" alt="" loading="lazy" /></div>`
       ).join("");
-      layer.querySelectorAll("img").forEach((img) => {
-        img.addEventListener("error", () => {
-          img.src = FALLBACK_POSTER;
-        });
-      });
     }
 
     function applyLanguageUI() {
@@ -3562,7 +3545,7 @@
     }
 
     function escapeXml(str) {
-      return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """).replace(/'/g, "'");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
     }
 
     function triggerFileDownload(filename, content, mimeType) {
@@ -5260,3 +5243,5 @@
   </script>
 </body>
 </html>
+
+  </div>
