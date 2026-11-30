@@ -67,7 +67,6 @@
       transition: background-image 0.45s ease;
     }
 
-    /* طبقة خلفية الصورة المختارة للمحتوى */
     .content-backdrop-layer {
       position: fixed;
       inset: 0;
@@ -226,6 +225,7 @@
       height: 250px;
     }
 
+    /* خلفية بوابة الدخول الديناميكية المتحركة */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -242,20 +242,21 @@
 
     .cinema-bg-layer {
       position: absolute;
-      inset: -14%;
+      inset: -20%;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
       gap: 12px;
-      transform: rotate(-4deg) scale(1.06);
-      opacity: 0.3;
-      filter: saturate(1.15) contrast(1.06);
-      animation: cinemaDrift 30s ease-in-out infinite alternate;
+      transform: rotate(-4deg) scale(1.05);
+      opacity: 0.36;
+      filter: saturate(1.22) contrast(1.08);
+      animation: cinemaDrift 24s ease-in-out infinite alternate;
       pointer-events: none;
     }
 
     @keyframes cinemaDrift {
-      0% { transform: rotate(-4deg) scale(1.05) translate3d(0, 0, 0); }
-      100% { transform: rotate(-2deg) scale(1.12) translate3d(-22px, -16px, 0); }
+      0% { transform: rotate(-4deg) scale(1.04) translate3d(0, 0, 0); }
+      50% { transform: rotate(-2.5deg) scale(1.1) translate3d(-26px, -14px, 0); }
+      100% { transform: rotate(-4.5deg) scale(1.08) translate3d(20px, -22px, 0); }
     }
 
     .cinema-tile {
@@ -263,19 +264,30 @@
       aspect-ratio: 2 / 3;
       border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       background: #12151e;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
-    .cinema-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cinema-tile.tile-swap {
+      opacity: 0.35;
+      transform: scale(0.96);
+    }
+
+    .cinema-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .cinema-vignette {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 45%, rgba(229, 9, 20, 0.12), rgba(7, 8, 13, 0.92) 72%, #050609 100%),
-        linear-gradient(to bottom, rgba(6, 7, 11, 0.76), rgba(6, 7, 11, 0.92));
+        radial-gradient(circle at 50% 45%, rgba(229, 9, 20, 0.14), rgba(7, 8, 13, 0.9) 72%, #050609 100%),
+        linear-gradient(to bottom, rgba(6, 7, 11, 0.72), rgba(6, 7, 11, 0.92));
       pointer-events: none;
     }
 
@@ -286,7 +298,7 @@
       max-width: 456px;
       max-height: 94vh;
       overflow-y: auto;
-      background: rgba(16, 20, 30, 0.95);
+      background: rgba(16, 20, 30, 0.94);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 12px;
@@ -330,9 +342,10 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       min-width: 0;
       flex-shrink: 0;
+      position: relative;
     }
 
     .brand {
@@ -356,6 +369,92 @@
       border-radius: 4px;
       font-weight: 800;
       letter-spacing: 0.5px;
+    }
+
+    /* القائمة الجانبية المنسدلة بجانب الشعار */
+    .brand-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .brand-menu-toggle {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .brand-menu-toggle:hover,
+    .brand-menu-toggle[aria-expanded="true"] {
+      background: rgba(229, 9, 20, 0.22);
+      border-color: rgba(229, 9, 20, 0.55);
+    }
+
+    .brand-dropdown-menu {
+      position: fixed;
+      top: calc(var(--header-h) + 6px);
+      inset-inline-start: 4%;
+      width: min(295px, 90vw);
+      max-height: calc(100vh - var(--header-h) - 24px);
+      overflow-y: auto;
+      background: #131824;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 110;
+    }
+
+    .brand-dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-section-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 2px 6px;
+      text-transform: uppercase;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .brand-dropdown-menu .btn,
+    .brand-dropdown-menu .profile-pill,
+    .brand-dropdown-menu .user-pill,
+    .brand-dropdown-menu .notif-wrap,
+    .brand-dropdown-menu .notif-wrap > .btn {
+      width: 100%;
+      max-width: 100%;
+      justify-content: flex-start;
+    }
+
+    .brand-dropdown-menu .notif-panel {
+      position: static;
+      width: 100%;
+      margin-top: 6px;
+      box-shadow: none;
+      background: rgba(9, 12, 19, 0.85);
     }
 
     .nav-tabs {
@@ -392,7 +491,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       flex: 1;
       min-width: 0;
     }
@@ -401,13 +500,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: nowrap;
-    }
-
-    .action-group {
-      display: flex;
-      align-items: center;
-      gap: 7px;
       flex-wrap: nowrap;
     }
 
@@ -437,9 +529,9 @@
       padding: 8px 11px;
     }
 
-    .controls input#searchInput { width: 185px; }
-    .controls select#genreSelect { width: 145px; }
-    .controls select#countrySelect { width: 126px; }
+    .controls input#searchInput { width: 195px; }
+    .controls select#genreSelect { width: 150px; }
+    .controls select#countrySelect { width: 132px; }
 
     .controls input:focus,
     .controls select:focus,
@@ -515,7 +607,6 @@
       border: 1px solid transparent;
       font-family: inherit;
       white-space: nowrap;
-      max-width: 175px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -597,8 +688,12 @@
       }
 
       .header-left {
-        justify-content: space-between;
+        justify-content: flex-start;
         width: 100%;
+      }
+
+      .brand-dropdown-menu {
+        top: 56px;
       }
 
       .controls {
@@ -617,27 +712,6 @@
         height: 36px;
         font-size: 0.78rem;
       }
-
-      .action-group {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-        gap: 6px;
-        width: 100%;
-      }
-
-      .action-group .btn,
-      .action-group .profile-pill,
-      .action-group .user-pill,
-      .action-group .notif-wrap,
-      .action-group .notif-wrap .btn {
-        width: 100%;
-        max-width: 100%;
-        justify-content: center;
-        height: 34px;
-        padding: 0 6px;
-        font-size: 0.73rem;
-      }
     }
 
     @media (max-width: 600px) {
@@ -647,7 +721,7 @@
     .page-flow-start { margin-top: var(--header-h); }
 
     @media (max-width: 820px) {
-      .page-flow-start { margin-top: 132px; }
+      .page-flow-start { margin-top: 104px; }
     }
 
     .top-utility {
@@ -1545,7 +1619,6 @@
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
 
-    /* خلفية صفحة الفيلم المخصصة لعرض صورة البوستر بوضوح */
     #playerModal .modal {
       position: relative;
       background-color: #0b0e15;
@@ -1966,6 +2039,40 @@
     <div class="header-left">
       <a href="#" class="brand" id="homeBrandLink">STREAMFLIX <span>PRO</span></a>
 
+      <div class="brand-menu-wrap" id="brandMenuWrap">
+        <button type="button" class="brand-menu-toggle" id="brandMenuToggle" aria-expanded="false" aria-controls="brandDropdownMenu">
+          ☰ <span id="brandMenuLabel">القائمة</span> ▾
+        </button>
+
+        <div class="brand-dropdown-menu" id="brandDropdownMenu" role="menu">
+          <div class="dropdown-section-label" id="menuQuickSection">اكتشاف وحساب</div>
+          <button type="button" class="btn btn-secondary" id="shufflePickBtn" title="اختر لي عملاً عشوائياً">🎲 اختر لي</button>
+
+          <div class="notif-wrap">
+            <button type="button" class="btn btn-secondary" id="notifBtn" aria-label="الإشعارات">
+              🔔 <span id="notifBtnLabel">الإشعارات</span> <span class="notif-dot" id="notifDot"></span>
+            </button>
+            <div class="notif-panel" id="notifPanel"></div>
+          </div>
+
+          <button type="button" class="profile-pill" id="openProfilesBtn" title="البروفايلات">
+            👤 <span id="activeProfileName">الرئيسي</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="toggleLangBtn">EN</button>
+
+          <div class="dropdown-divider"></div>
+          <span class="user-pill" id="userBadge" style="display:none;"></span>
+          <button type="button" class="btn btn-red" id="switchAccountBtn">الحساب</button>
+          <button type="button" class="btn btn-secondary" id="logoutBtn" style="display:none;">خروج</button>
+
+          <div class="dropdown-divider" id="adminMenuDivider" style="display:none;"></div>
+          <button type="button" class="btn btn-gold" id="openAdsModalBtn" style="display:none;">📣 الإعلانات</button>
+          <button type="button" class="btn btn-ai" id="aiOrganizeBtn" style="display:none;">✦ تنظيم ذكي بالـ AI</button>
+          <button type="button" class="btn btn-accent" id="openAddModalBtn" style="display:none;">+ إضافة</button>
+        </div>
+      </div>
+
       <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
         <button class="tab-btn active" data-type="all">الكل</button>
         <button class="tab-btn" data-type="movie">أفلام</button>
@@ -1995,29 +2102,6 @@
           <option value="فرنسا">فرنسا</option>
           <option value="مصر">مصر</option>
         </select>
-      </div>
-
-      <div class="action-group">
-        <button type="button" class="btn btn-secondary" id="shufflePickBtn" title="اختر لي عملاً عشوائياً">🎲 اختر لي</button>
-
-        <div class="notif-wrap">
-          <button type="button" class="btn btn-secondary" id="notifBtn" aria-label="الإشعارات">
-            🔔 <span class="notif-dot" id="notifDot"></span>
-          </button>
-          <div class="notif-panel" id="notifPanel"></div>
-        </div>
-
-        <button type="button" class="profile-pill" id="openProfilesBtn" title="البروفايلات">
-          👤 <span id="activeProfileName">الرئيسي</span>
-        </button>
-
-        <button class="btn btn-gold" id="openAdsModalBtn" style="display:none;">📣 الإعلانات</button>
-        <button class="btn btn-ai" id="aiOrganizeBtn" style="display:none;">✦ تنظيم ذكي بالـ AI</button>
-        <button class="btn btn-accent" id="openAddModalBtn" style="display:none;">+ إضافة</button>
-        <button class="btn btn-secondary" id="toggleLangBtn">EN</button>
-        <span class="user-pill" id="userBadge" style="display:none;"></span>
-        <button class="btn btn-red" id="switchAccountBtn">الحساب</button>
-        <button class="btn btn-secondary" id="logoutBtn" style="display:none;">خروج</button>
       </div>
     </div>
   </header>
@@ -2477,7 +2561,8 @@
       </form>
     </div>
   </div>
-    <script type="module">
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
       getFirestore,
@@ -2633,6 +2718,7 @@
     let hlsInstance = null;
     let visualSeasonsData = [];
     let isRawJsonMode = false;
+    let cinemaBgTimer = null;
 
     let uiLang = "ar";
     let activeTab = "all";
@@ -2656,6 +2742,25 @@
     let dismissedForCurrentEp = false;
 
     const $ = (id) => document.getElementById(id);
+
+    function setBrandDropdownOpen(open) {
+      const menu = $("brandDropdownMenu");
+      const btn = $("brandMenuToggle");
+      if (!menu || !btn) return;
+      menu.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (!open) $("notifPanel").classList.remove("open");
+    }
+
+    $("brandMenuToggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = $("brandDropdownMenu").classList.contains("open");
+      setBrandDropdownOpen(!isOpen);
+    });
+
+    $("brandDropdownMenu").addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
 
     function savePlayerPrefs() {
       localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(playerPrefs));
@@ -2895,6 +3000,7 @@
       $("adminTopUtility").classList.toggle("admin-visible", allowed);
 
       const disp = allowed ? "inline-flex" : "none";
+      $("adminMenuDivider").style.display = allowed ? "block" : "none";
       $("openAddModalBtn").style.display = disp;
       $("aiOrganizeBtn").style.display = disp;
       $("modalEditItemBtn").style.display = disp;
@@ -2932,6 +3038,7 @@
 
     $("homeBrandLink").addEventListener("click", (e) => {
       e.preventDefault();
+      setBrandDropdownOpen(false);
       openSectionPage(null);
     });
 
@@ -2940,6 +3047,7 @@
     });
 
     $("shufflePickBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
       const prof = getActiveProfile();
       const pool = prof?.isKids
         ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime")
@@ -3052,6 +3160,7 @@
     }
 
     $("openAdsModalBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
       if (!canManageCatalog()) return;
       $("adsFeedback").textContent = "";
       $("adsFeedback").className = "auth-feedback";
@@ -3131,6 +3240,7 @@
     }
 
     $("openProfilesBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
       renderProfilesModal();
       $("profilesModal").classList.add("open");
     });
@@ -3175,6 +3285,7 @@
         el.addEventListener("click", () => {
           const found = catalog.find((c) => c.id === el.dataset.id);
           $("notifPanel").classList.remove("open");
+          setBrandDropdownOpen(false);
           if (found) openItemModal(found);
         });
       });
@@ -3185,7 +3296,11 @@
       renderNotifications();
       $("notifPanel").classList.toggle("open");
     });
-    document.addEventListener("click", () => $("notifPanel").classList.remove("open"));
+
+    document.addEventListener("click", () => {
+      $("notifPanel").classList.remove("open");
+      setBrandDropdownOpen(false);
+    });
 
     async function syncUserProfileAndLists(user, extraMeta = {}) {
       if (!user?.uid) return;
@@ -3302,13 +3417,63 @@
       $("authGate").classList.toggle("open", visible);
       $("authGate").style.display = visible ? "flex" : "none";
       document.body.classList.toggle("gate-active", visible);
+      if (visible) renderCinemaBackground();
     }
 
     function renderCinemaBackground() {
-      const posters = catalog.map((i) => i.poster).filter(Boolean);
-      $("cinemaBgLayer").innerHTML = posters.slice(0, 12).map((src) =>
+      const bgLayer = $("cinemaBgLayer");
+      if (!bgLayer) return;
+
+      const posters = catalog
+        .map((i) => i.poster)
+        .filter((p) => p && p !== FALLBACK_POSTER);
+
+      const pool = posters.length
+        ? posters
+        : [
+            "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=400&q=70",
+            "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=400&q=70",
+            "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=70",
+            "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&q=70",
+            "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=400&q=70",
+            "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=400&q=70"
+          ];
+
+      const tileCount = 24;
+      const rotated = [];
+      const offset = Math.floor(Math.random() * pool.length);
+      for (let i = 0; i < tileCount; i++) {
+        rotated.push(pool[(offset + i) % pool.length]);
+      }
+
+      bgLayer.innerHTML = rotated.map((src) =>
         `<div class="cinema-tile"><img src="${src}" alt="" loading="lazy" /></div>`
       ).join("");
+
+      bgLayer.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("error", () => {
+          img.src = FALLBACK_POSTER;
+        });
+      });
+
+      if (!cinemaBgTimer) {
+        cinemaBgTimer = setInterval(() => {
+          if (!$("authGate").classList.contains("open")) return;
+          const tiles = Array.from(bgLayer.querySelectorAll(".cinema-tile img"));
+          if (!tiles.length || !pool.length) return;
+          const swapCount = Math.max(1, Math.min(4, Math.floor(tiles.length / 6)));
+          for (let k = 0; k < swapCount; k++) {
+            const tIdx = Math.floor(Math.random() * tiles.length);
+            const pIdx = Math.floor(Math.random() * pool.length);
+            const tileEl = tiles[tIdx].parentElement;
+            tileEl?.classList.add("tile-swap");
+            setTimeout(() => {
+              tiles[tIdx].src = pool[pIdx];
+              tileEl?.classList.remove("tile-swap");
+            }, 260);
+          }
+        }, 4200);
+      }
     }
 
     function applyLanguageUI() {
@@ -3317,6 +3482,9 @@
       document.documentElement.dir = en ? "ltr" : "rtl";
       $("toggleLangBtn").textContent = en ? "AR" : "EN";
       $("gateLangBtn").textContent = en ? "AR" : "EN";
+      $("brandMenuLabel").textContent = en ? "Menu" : "القائمة";
+      $("menuQuickSection").textContent = en ? "DISCOVER & ACCOUNT" : "اكتشاف وحساب";
+      $("notifBtnLabel").textContent = en ? "Notifications" : "الإشعارات";
 
       const tabLabels = en
         ? ["All", "Movies", "TV Shows", "Anime", "My List"]
@@ -3435,7 +3603,11 @@
     $("toggleLangBtn").addEventListener("click", () => { uiLang = isEn() ? "ar" : "en"; applyLanguageUI(); });
     $("gateLoginTab").addEventListener("click", () => setGateMode("login"));
     $("gateSignupTab").addEventListener("click", () => setGateMode("signup"));
-    $("switchAccountBtn").addEventListener("click", () => { clearGateFeedback(); setGateVisible(true); });
+    $("switchAccountBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
+      clearGateFeedback();
+      setGateVisible(true);
+    });
 
     $("gateGoogleBtn").addEventListener("click", async () => {
       if (isAuthActionInFlight) return;
@@ -3493,6 +3665,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
+      setBrandDropdownOpen(false);
       demoUser = null;
       currentFirebaseUser = null;
       userSyncStateText = "";
@@ -4849,6 +5022,7 @@
     }
 
     function openAddModal() {
+      setBrandDropdownOpen(false);
       if (!canManageCatalog()) return;
       editingItemId = null;
       isRawJsonMode = false;
@@ -5041,6 +5215,7 @@
     });
 
     $("aiOrganizeBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
       if (canManageCatalog()) organizeWithAI(true);
     });
     $("newType").addEventListener("change", toggleFormFieldsByType);
@@ -5213,6 +5388,7 @@
       const typing = tag === "input" || tag === "textarea" || tag === "select";
 
       if (e.key === "Escape") {
+        setBrandDropdownOpen(false);
         if ($("playerModal").classList.contains("open")) closePlayer();
         $("addModal").classList.remove("open");
         $("adsModal").classList.remove("open");
@@ -5244,5 +5420,3 @@
   </script>
 </body>
 </html>
-
-  </div>
