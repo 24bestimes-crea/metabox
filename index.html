@@ -33,15 +33,8 @@
       --modal-poster-bg: none;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -56,6 +49,8 @@
       position: relative;
       transition: background 0.35s ease;
     }
+
+    body.drawer-open { overflow: hidden; }
 
     .content-backdrop-layer {
       position: fixed;
@@ -72,9 +67,7 @@
       transform: scale(1.08);
     }
 
-    .content-backdrop-layer.has-poster {
-      opacity: 0.42;
-    }
+    .content-backdrop-layer.has-poster { opacity: 0.42; }
 
     .content-backdrop-layer::after {
       content: "";
@@ -85,25 +78,19 @@
         radial-gradient(circle at 75% 18%, var(--ambient-color), transparent 55%);
     }
 
-    body > *:not(.content-backdrop-layer):not(#authGate):not(#adblockWall):not(#toastContainer) {
+    body > *:not(.content-backdrop-layer):not(#authGate):not(#adblockWall):not(#toastContainer):not(.side-drawer-backdrop):not(.side-drawer) {
       position: relative;
       z-index: 1;
     }
 
-    body.adblock-locked {
-      overflow: hidden !important;
-    }
-
+    body.adblock-locked { overflow: hidden !important; }
     body.adblock-locked > *:not(#adblockWall):not(#toastContainer) {
       filter: blur(8px) brightness(0.35);
       pointer-events: none !important;
       user-select: none !important;
     }
 
-    body.gate-active {
-      overflow: hidden;
-    }
-
+    body.gate-active { overflow: hidden; }
     body.gate-active > *:not(#authGate):not(#adblockWall):not(#toastContainer) {
       filter: blur(7px) brightness(0.45);
       pointer-events: none;
@@ -179,15 +166,7 @@
 
     .offline-banner.active { display: block; }
 
-    .ad-bait-zone {
-      position: fixed;
-      left: -9999px;
-      top: -9999px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      pointer-events: none;
-    }
+    .ad-bait-zone { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
 
     .adblock-wall {
       position: fixed;
@@ -221,7 +200,8 @@
       border-radius: 14px;
       display: grid;
       place-items: center;
-      font-size: 1.6rem;
+      font-size: 1.4rem;
+      font-weight: 900;
       background: rgba(229, 9, 20, 0.16);
       border: 1px solid rgba(229, 9, 20, 0.4);
       color: #ff6b72;
@@ -420,15 +400,16 @@
     .notif-panel {
       display: none;
       position: absolute;
-      top: 40px;
-      inset-inline-end: 0;
-      width: 280px;
+      top: 42px;
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+      width: 270px;
       background: #141926;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 10px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
-      z-index: 2500;
+      z-index: 10010;
     }
 
     .notif-panel.open { display: block; }
@@ -442,12 +423,12 @@
 
     /* القائمة الجانبية المنسدلة */
     .side-menu-trigger {
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 7px 13px;
+      font-size: 0.83rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -456,44 +437,58 @@
     }
 
     .side-menu-trigger:hover {
-      background: rgba(229, 9, 20, 0.22);
+      background: rgba(229, 9, 20, 0.25);
       border-color: var(--accent);
     }
 
     .side-drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
       z-index: 9990;
-      display: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .side-drawer-backdrop.open {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .side-drawer {
       position: fixed;
       top: 0;
-      inset-inline-end: -340px;
+      inset-inline-end: 0;
       width: 310px;
       max-width: 88vw;
       height: 100vh;
       background: #111520;
-      border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.16);
       z-index: 9995;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       overflow-y: auto;
-      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.75);
-      transition: inset-inline-end 0.25s ease;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.8);
+      transform: translateX(100%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    html[dir="ltr"] .side-drawer {
+      transform: translateX(-100%);
     }
 
     .side-drawer.open {
-      inset-inline-end: 0;
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .side-drawer-header {
@@ -501,7 +496,7 @@
       align-items: center;
       justify-content: space-between;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .side-drawer-title {
@@ -511,9 +506,9 @@
     }
 
     .side-drawer-close {
-      background: rgba(255, 255, 255, 0.06);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 6px;
       width: 30px;
       height: 30px;
@@ -779,10 +774,7 @@
       opacity: 0.45;
     }
 
-    .modal > * {
-      position: relative;
-      z-index: 1;
-    }
+    .modal > * { position: relative; z-index: 1; }
 
     .player-cinema-backdrop {
       position: absolute;
@@ -885,18 +877,18 @@
 </head>
 <body>
   <div class="content-backdrop-layer" id="contentBackdropLayer" aria-hidden="true"></div>
-  <div id="offlineBanner" class="offline-banner">⚠ أنت تتصفح في وضع عدم الاتصال — يتم عرض البيانات المحفوظة محلياً</div>
+  <div id="offlineBanner" class="offline-banner">أنت تتصفح في وضع عدم الاتصال — يتم عرض البيانات المحفوظة محلياً</div>
   <div id="adBaitZone" class="ad-bait-zone" aria-hidden="true"></div>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <div id="adblockWall" class="adblock-wall" role="dialog" aria-modal="true" aria-labelledby="adblockTitle">
     <div class="adblock-card">
-      <div class="adblock-icon">🛡</div>
+      <div class="adblock-icon">AD</div>
       <h2 id="adblockTitle">تم اكتشاف مانع إعلانات (Ad Blocker)</h2>
       <p>يرجى إيقاف مانع الإعلانات أو استثناء هذا الموقع للمتابعة في تصفح مكتبة الأفلام والمسلسلات والأنمي.</p>
       <div class="adblock-actions">
-        <button type="button" id="recheckAdblockBtn" class="btn btn-primary" style="height:42px;">✓ لقد قمت بإيقاف مانع الإعلانات</button>
-        <button type="button" id="reloadPageAdblockBtn" class="btn btn-secondary" style="height:40px;">↻ إعادة تحميل الصفحة</button>
+        <button type="button" id="recheckAdblockBtn" class="btn btn-primary" style="height:42px;">لقد قمت بإيقاف مانع الإعلانات</button>
+        <button type="button" id="reloadPageAdblockBtn" class="btn btn-secondary" style="height:40px;">إعادة تحميل الصفحة</button>
       </div>
     </div>
   </div>
@@ -934,7 +926,7 @@
         <button id="gateSubmitBtn" type="submit" class="auth-submit-btn">تسجيل الدخول</button>
       </form>
       <div id="gateDemoDiv" class="auth-divider">تجربة فورية</div>
-      <button type="button" id="gateDemoBtn" class="demo-access-btn">⚡ دخول تجريبي فوري</button>
+      <button type="button" id="gateDemoBtn" class="demo-access-btn">دخول تجريبي فوري</button>
       <div id="gateFeedback" class="auth-feedback"></div>
     </div>
   </div>
@@ -975,15 +967,15 @@
         <option value="مصر">مصر</option>
       </select>
 
-      <button type="button" id="openSideMenuBtn" class="side-menu-trigger" aria-label="فتح القائمة الجانبية">☰ القائمة</button>
+      <button type="button" id="openSideMenuBtn" class="side-menu-trigger" aria-label="فتح القائمة الجانبية" aria-controls="sideDrawer" aria-expanded="false">☰ القائمة</button>
 
       <div id="drawerStagedControls" style="display:none;">
-        <button type="button" id="shufflePickBtn" class="btn btn-accent">🎲 اختر لي</button>
+        <button type="button" id="shufflePickBtn" class="btn btn-accent">اختر لي</button>
         <div class="notif-wrap" id="notifWrapBox">
-          <button type="button" id="notifBtn" class="btn btn-secondary" aria-label="الإشعارات">🔔</button>
+          <button type="button" id="notifBtn" class="btn btn-secondary" aria-label="الإشعارات">الإشعارات</button>
           <div id="notifPanel" class="notif-panel"></div>
         </div>
-        <button type="button" id="openProfilesBtn" class="profile-pill" title="البروفايلات">👤 <span id="activeProfileName">الرئيسي</span></button>
+        <button type="button" id="openProfilesBtn" class="profile-pill" title="البروفايلات"><span id="activeProfileName">الرئيسي</span></button>
         <button type="button" id="toggleLangBtn" class="btn btn-secondary">EN</button>
         <span id="userBadge" class="user-badge" style="display:none;"></span>
         <button type="button" id="switchAccountBtn" class="btn btn-secondary">الحساب</button>
@@ -1004,9 +996,9 @@
   <div class="admin-top-utility" id="adminTopUtility">
     <div class="stats-row" id="statsBadges"></div>
     <div class="btn-row">
-      <button type="button" id="installPwaBtn" class="btn btn-accent admin-only-control" style="display:none;">📲 تثبيت التطبيق</button>
-      <button type="button" id="openAdsModalBtn" class="btn btn-accent admin-only-control">📣 الإعلانات</button>
-      <button type="button" id="aiOrganizeBtn" class="btn btn-accent admin-only-control">✦ تنظيم ذكي بالـ AI</button>
+      <button type="button" id="installPwaBtn" class="btn btn-accent admin-only-control" style="display:none;">تثبيت التطبيق</button>
+      <button type="button" id="openAdsModalBtn" class="btn btn-accent admin-only-control">الإعلانات</button>
+      <button type="button" id="aiOrganizeBtn" class="btn btn-accent admin-only-control">تنظيم ذكي بالـ AI</button>
       <button type="button" id="openAddModalBtn" class="btn btn-primary admin-only-control">+ إضافة</button>
     </div>
   </div>
@@ -1018,13 +1010,13 @@
       <button type="button" class="qchip" data-qfilter="inprogress">قيد المشاهدة</button>
       <button type="button" class="qchip" data-qfilter="highrated">تقييم 4.8+</button>
       <button type="button" class="qchip" data-qfilter="2026">إصدارات 2026</button>
-      <button type="button" class="qchip special-link" id="openSuspenseSectionChip">⚡ قسم أفلام مشوقة</button>
+      <button type="button" class="qchip special-link" id="openSuspenseSectionChip">قسم أفلام مشوقة</button>
     </div>
     <span class="stat-chip" id="dbStatus">Firestore (metaverse-metabox)</span>
   </div>
 
   <div id="guestSyncNudge" class="guest-sync-nudge">
-    <span>💾 تقدم المشاهدة محفوظ حالياً على هذا الجهاز فقط. سجّل دخولك لحفظه في حسابك عبر جميع الأجهزة.</span>
+    <span>تقدم المشاهدة محفوظ حالياً على هذا الجهاز فقط. سجّل دخولك لحفظه في حسابك عبر جميع الأجهزة.</span>
     <button type="button" id="nudgeLoginBtn" class="btn btn-primary">تسجيل الدخول للمزامنة</button>
   </div>
 
@@ -1051,7 +1043,7 @@
       <h1 class="hero-title" id="heroTitle">جاري تحميل المكتبة...</h1>
       <p class="hero-desc" id="heroDesc"></p>
       <div class="hero-actions">
-        <button type="button" class="btn btn-primary" id="heroPlayBtn">▶ تشغيل الآن</button>
+        <button type="button" class="btn btn-primary" id="heroPlayBtn">تشغيل الآن</button>
       </div>
     </div>
     <div class="hero-slider-controls" id="heroSliderControls"></div>
@@ -1082,11 +1074,11 @@
   </div>
 
   <nav class="mobile-bottom-nav" aria-label="التنقل السفلي">
-    <button type="button" class="mnav-btn active" data-type="all"><span>🏠</span><span class="mnav-lbl">الرئيسية</span></button>
-    <button type="button" class="mnav-btn" data-type="movie"><span>🎬</span><span class="mnav-lbl">أفلام</span></button>
-    <button type="button" class="mnav-btn" data-type="series"><span>📺</span><span class="mnav-lbl">مسلسلات</span></button>
-    <button type="button" class="mnav-btn" data-type="anime"><span>⛩</span><span class="mnav-lbl">أنمي</span></button>
-    <button type="button" class="mnav-btn" data-type="mylist"><span>📌</span><span class="mnav-lbl">قائمتي</span></button>
+    <button type="button" class="mnav-btn active" data-type="all"><span class="mnav-lbl">الرئيسية</span></button>
+    <button type="button" class="mnav-btn" data-type="movie"><span class="mnav-lbl">أفلام</span></button>
+    <button type="button" class="mnav-btn" data-type="series"><span class="mnav-lbl">مسلسلات</span></button>
+    <button type="button" class="mnav-btn" data-type="anime"><span class="mnav-lbl">أنمي</span></button>
+    <button type="button" class="mnav-btn" data-type="mylist"><span class="mnav-lbl">قائمتي</span></button>
   </nav>
 
   <div class="modal-backdrop" id="playerModal" role="dialog" aria-modal="true">
@@ -1095,8 +1087,8 @@
       <div class="modal-header">
         <h3 class="modal-title" id="modalTitle">المشغل</h3>
         <div class="btn-row">
-          <button type="button" class="btn btn-secondary admin-only-control" id="modalEditItemBtn">✎ تعديل</button>
-          <button type="button" class="btn btn-red admin-only-control" id="modalDeleteItemBtn">🗑 حذف</button>
+          <button type="button" class="btn btn-secondary admin-only-control" id="modalEditItemBtn">تعديل</button>
+          <button type="button" class="btn btn-red admin-only-control" id="modalDeleteItemBtn">حذف</button>
           <button type="button" class="close-btn" id="closePlayerBtn" aria-label="إغلاق">✕</button>
         </div>
       </div>
@@ -1105,13 +1097,13 @@
         <div class="player-col">
           <div class="video-wrap">
             <video id="videoPlayer" controls playsinline preload="metadata"></video>
-            <button type="button" class="skip-intro-btn" id="skipIntroBtn">⏭ تخطي المقدمة</button>
+            <button type="button" class="skip-intro-btn" id="skipIntroBtn">تخطي المقدمة</button>
           </div>
 
           <div id="nextEpBanner" class="next-ep-banner">
             <div><strong id="nextEpName"></strong> — <span id="nextEpCountdown">5</span>s</div>
             <div class="btn-row">
-              <button type="button" id="playNextNowBtn" class="btn btn-primary">▶ تشغيل الآن</button>
+              <button type="button" id="playNextNowBtn" class="btn btn-primary">تشغيل الآن</button>
               <button type="button" id="cancelAutoNextBtn" class="btn btn-secondary">إلغاء</button>
             </div>
           </div>
@@ -1123,12 +1115,12 @@
 
           <div class="player-controls-bar">
             <div class="btn-row">
-              <button type="button" id="modalDownloadBtn" class="btn btn-accent">⬇ تحميل</button>
-              <button type="button" id="restartFromZeroBtn" class="btn btn-secondary">↺ من البداية</button>
+              <button type="button" id="modalDownloadBtn" class="btn btn-accent">تحميل</button>
+              <button type="button" id="restartFromZeroBtn" class="btn btn-secondary">من البداية</button>
               <button type="button" id="seekBack10Btn" class="btn btn-secondary">-10s</button>
               <button type="button" id="seekFwd10Btn" class="btn btn-secondary">+10s</button>
-              <button type="button" id="modalShareBtn" class="btn btn-secondary">🔗 نسخ الرابط</button>
-              <button type="button" id="theaterModeBtn" class="btn btn-secondary">🎬 سينما</button>
+              <button type="button" id="modalShareBtn" class="btn btn-secondary">نسخ الرابط</button>
+              <button type="button" id="theaterModeBtn" class="btn btn-secondary">سينما</button>
             </div>
             <div class="btn-row">
               <label for="serverSelect">السيرفر:</label>
@@ -1569,14 +1561,25 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function setDrawerOpen(open) {
+      const openBtn = $("openSideMenuBtn");
+      const drawer = $("sideDrawer");
+      const backdrop = $("sideDrawerBackdrop");
+      const isOpen = Boolean(open);
+      if (drawer) drawer.classList.toggle("open", isOpen);
+      if (backdrop) backdrop.classList.toggle("open", isOpen);
+      if (openBtn) openBtn.setAttribute("aria-expanded", String(isOpen));
+      document.body.classList.toggle("drawer-open", isOpen);
+      if (!isOpen) $("notifPanel")?.classList.remove("open");
+    }
+
     function initSideDrawer() {
       const openBtn = $("openSideMenuBtn");
       const closeBtn = $("closeSideMenuBtn");
-      const drawer = $("sideDrawer");
       const backdrop = $("sideDrawerBackdrop");
       const targetContainer = $("sideDrawerItems");
 
-      if (!openBtn || !closeBtn || !drawer || !backdrop || !targetContainer) return;
+      if (!openBtn || !closeBtn || !backdrop || !targetContainer) return;
 
       const idsToMove = [
         "shufflePickBtn",
@@ -1596,14 +1599,19 @@
       const staged = $("drawerStagedControls");
       if (staged) staged.remove();
 
-      const setOpen = (open) => {
-        drawer.classList.toggle("open", open);
-        backdrop.classList.toggle("open", open);
-      };
+      openBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrawerOpen(true);
+      });
 
-      openBtn.addEventListener("click", () => setOpen(true));
-      closeBtn.addEventListener("click", () => setOpen(false));
-      backdrop.addEventListener("click", () => setOpen(false));
+      closeBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrawerOpen(false);
+      });
+
+      backdrop.addEventListener("click", () => setDrawerOpen(false));
     }
 
     initSideDrawer();
@@ -1891,6 +1899,7 @@
     });
 
     $("shufflePickBtn").addEventListener("click", () => {
+      setDrawerOpen(false);
       const prof = getActiveProfile();
       const pool = prof?.isKids
         ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime")
@@ -2082,6 +2091,7 @@
     }
 
     $("openProfilesBtn").addEventListener("click", () => {
+      setDrawerOpen(false);
       renderProfilesModal();
       $("profilesModal").classList.add("open");
     });
@@ -2126,6 +2136,7 @@
         el.addEventListener("click", () => {
           const found = catalog.find((c) => c.id === el.dataset.id);
           $("notifPanel").classList.remove("open");
+          setDrawerOpen(false);
           if (found) openItemModal(found);
         });
       });
@@ -2136,7 +2147,11 @@
       renderNotifications();
       $("notifPanel").classList.toggle("open");
     });
-    document.addEventListener("click", () => $("notifPanel").classList.remove("open"));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#notifWrapBox")) {
+        $("notifPanel").classList.remove("open");
+      }
+    });
 
     async function syncUserProfileAndLists(user, extraMeta = {}) {
       if (!user?.uid) return;
@@ -2268,7 +2283,8 @@
       document.documentElement.dir = en ? "ltr" : "rtl";
       $("toggleLangBtn").textContent = en ? "AR" : "EN";
       $("gateLangBtn").textContent = en ? "AR" : "EN";
-      $("openSideMenuBtn").textContent = en ? "☰ Menu" : "☰ القائمة";
+      $("openSideMenuBtn").textContent = en ? "Menu" : "القائمة";
+      $("notifBtn").textContent = en ? "Notifications" : "الإشعارات";
       if ($("sideDrawer") && $("sideDrawer").querySelector(".side-drawer-title")) {
         $("sideDrawer").querySelector(".side-drawer-title").textContent = en ? "Account & Navigation" : "خيارات الحساب والتصفح";
       }
@@ -2294,21 +2310,21 @@
         if (qLabels[idx]) chip.textContent = qLabels[idx];
       });
 
-      $("openSuspenseSectionChip").textContent = en ? "⚡ Suspenseful Movies Page" : "⚡ قسم أفلام مشوقة";
+      $("openSuspenseSectionChip").textContent = en ? "Suspenseful Movies Page" : "قسم أفلام مشوقة";
       $("searchInput").placeholder = en ? "Search movie or show..." : "ابحث عن فيلم أو مسلسل...";
-      $("shufflePickBtn").textContent = en ? "🎲 Play Something" : "🎲 اختر لي";
-      $("installPwaBtn").textContent = en ? "📲 Install App" : "📲 تثبيت التطبيق";
-      $("openAdsModalBtn").textContent = en ? "📣 Ads" : "📣 الإعلانات";
-      $("aiOrganizeBtn").textContent = en ? "✦ AI Auto-Curate" : "✦ تنظيم ذكي بالـ AI";
+      $("shufflePickBtn").textContent = en ? "Play Something" : "اختر لي";
+      $("installPwaBtn").textContent = en ? "Install App" : "تثبيت التطبيق";
+      $("openAdsModalBtn").textContent = en ? "Ads" : "الإعلانات";
+      $("aiOrganizeBtn").textContent = en ? "AI Auto-Curate" : "تنظيم ذكي بالـ AI";
       $("openAddModalBtn").textContent = en ? "+ Add" : "+ إضافة";
       $("switchAccountBtn").textContent = en ? "Account" : "الحساب";
       $("logoutBtn").textContent = en ? "Sign Out" : "خروج";
-      $("heroPlayBtn").innerHTML = en ? "▶ Play Now" : "▶ تشغيل الآن";
-      $("modalDownloadBtn").textContent = en ? "⬇ Download" : "⬇ تحميل";
-      $("restartFromZeroBtn").textContent = en ? "↺ Restart" : "↺ من البداية";
-      $("modalShareBtn").textContent = en ? "🔗 Copy Link" : "🔗 نسخ الرابط";
-      $("skipIntroBtn").textContent = en ? "⏭ Skip Intro" : "⏭ تخطي المقدمة";
-      $("theaterModeBtn").textContent = en ? "🎬 Theater" : "🎬 سينما";
+      $("heroPlayBtn").innerHTML = en ? "Play Now" : "تشغيل الآن";
+      $("modalDownloadBtn").textContent = en ? "Download" : "تحميل";
+      $("restartFromZeroBtn").textContent = en ? "Restart" : "من البداية";
+      $("modalShareBtn").textContent = en ? "Copy Link" : "نسخ الرابط";
+      $("skipIntroBtn").textContent = en ? "Skip Intro" : "تخطي المقدمة";
+      $("theaterModeBtn").textContent = en ? "Theater" : "سينما";
       $("seasonsHeading").textContent = en ? "Seasons & Episodes" : "المواسم والحلقات";
       $("similarHeading").textContent = en ? "More Like This" : "أعمال مشابهة قد تعجبك";
 
@@ -2326,7 +2342,7 @@
         ? (en ? "Create Account" : "إنشاء الحساب")
         : (en ? "Sign In" : "تسجيل الدخول");
       $("gateDemoDiv").textContent = en ? "INSTANT TRY" : "تجربة فورية";
-      $("gateDemoBtn").textContent = en ? "⚡ Instant Demo Access" : "⚡ دخول تجريبي فوري";
+      $("gateDemoBtn").textContent = en ? "Instant Demo Access" : "دخول تجريبي فوري";
 
       updateProfileBadge();
       if (heroSlides.length) renderHeroSlide(heroIndex);
@@ -2387,10 +2403,10 @@
     }
 
     $("gateLangBtn").addEventListener("click", () => { uiLang = isEn() ? "ar" : "en"; applyLanguageUI(); });
-    $("toggleLangBtn").addEventListener("click", () => { uiLang = isEn() ? "ar" : "en"; applyLanguageUI(); });
+    $("toggleLangBtn").addEventListener("click", () => { uiLang = isEn() ? "ar" : "en"; setDrawerOpen(false); applyLanguageUI(); });
     $("gateLoginTab").addEventListener("click", () => setGateMode("login"));
     $("gateSignupTab").addEventListener("click", () => setGateMode("signup"));
-    $("switchAccountBtn").addEventListener("click", () => { clearGateFeedback(); setGateVisible(true); });
+    $("switchAccountBtn").addEventListener("click", () => { setDrawerOpen(false); clearGateFeedback(); setGateVisible(true); });
 
     $("gateGoogleBtn").addEventListener("click", async () => {
       if (isAuthActionInFlight) return;
@@ -2448,6 +2464,7 @@
     });
 
     $("logoutBtn").addEventListener("click", async () => {
+      setDrawerOpen(false);
       demoUser = null;
       currentFirebaseUser = null;
       userSyncStateText = "";
@@ -2685,7 +2702,7 @@
       const listLen = getActiveMyList().length;
       const adsCount = [adsConfig.cardPopUrl, adsConfig.bottomBannerUrl, adsConfig.thirdSlotUrl].filter((u) => Boolean((u || "").trim())).length;
       const syncChip = userSyncStateText ? `<span class="stat-chip sync-ok">✓ ${userSyncStateText}</span>` : "";
-      const aiChip = `<span class="stat-chip ai-chip">✦ ${isEn() ? "AI Auto Active" : "AI نشط تلقائياً"}</span>`;
+      const aiChip = `<span class="stat-chip ai-chip">${isEn() ? "AI Auto Active" : "AI نشط تلقائياً"}</span>`;
 
       $("statsBadges").innerHTML = isEn()
         ? `<span class="stat-chip">Movies: ${m}</span><span class="stat-chip">Series: ${s}</span><span class="stat-chip">Anime: ${a}</span><span class="stat-chip">My List: ${listLen}</span><span class="stat-chip">Ads: ${adsCount}/3</span>${aiChip}${syncChip}`
@@ -2954,8 +2971,8 @@
               : (progressPct > 0 ? `<span class="poster-progress-label">▶ ${progressPct}%</span>` : `<span>${country}</span>`)}
           </div>
           <div class="poster-mini-actions" style="display:${showAdminActions ? "flex" : "none"};">
-            <button type="button" class="mini-act edit">✎ ${isEn() ? "Edit" : "تعديل"}</button>
-            <button type="button" class="mini-act del">🗑 ${isEn() ? "Del" : "حذف"}</button>
+            <button type="button" class="mini-act edit">${isEn() ? "Edit" : "تعديل"}</button>
+            <button type="button" class="mini-act del">${isEn() ? "Del" : "حذف"}</button>
           </div>
         </div>
       `;
@@ -3187,8 +3204,8 @@
           <p class="section-page-sub">${isEn() ? "Dedicated section catalog page." : "صفحة القسم المستقلة لجميع الأعمال المتاحة."}</p>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-secondary" id="copySectionUrlBtn">🔗 ${isEn() ? "Copy Section Link" : "نسخ رابط القسم"}</button>
-          <button type="button" class="btn btn-red" id="backFromSectionBtn">← ${isEn() ? "Back to Home" : "العودة للرئيسية"}</button>
+          <button type="button" class="btn btn-secondary" id="copySectionUrlBtn">${isEn() ? "Copy Section Link" : "نسخ رابط القسم"}</button>
+          <button type="button" class="btn btn-red" id="backFromSectionBtn">${isEn() ? "← Back to Home" : "← العودة للرئيسية"}</button>
         </div>
       `;
 
@@ -4168,13 +4185,15 @@
       const typing = tag === "input" || tag === "textarea" || tag === "select";
 
       if (e.key === "Escape") {
+        if ($("sideDrawer")?.classList.contains("open")) {
+          setDrawerOpen(false);
+          return;
+        }
         if ($("playerModal").classList.contains("open")) closePlayer();
         $("addModal").classList.remove("open");
         $("adsModal").classList.remove("open");
         $("legalModal").classList.remove("open");
         $("profilesModal").classList.remove("open");
-        $("sideDrawer")?.classList.remove("open");
-        $("sideDrawerBackdrop")?.classList.remove("open");
         return;
       }
 
