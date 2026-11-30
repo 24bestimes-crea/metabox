@@ -45,7 +45,6 @@
       --radius: 8px;
       --bottom-nav-h: 0px;
       --header-h: 62px;
-      --drawer-w: 296px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,6 +67,7 @@
       transition: background-image 0.45s ease;
     }
 
+    /* طبقة خلفية الصورة المختارة للمحتوى */
     .content-backdrop-layer {
       position: fixed;
       inset: 0;
@@ -82,7 +82,9 @@
       transition: opacity 0.45s ease, background-image 0.45s ease;
     }
 
-    .content-backdrop-layer.has-poster { opacity: 0.78; }
+    .content-backdrop-layer.has-poster {
+      opacity: 0.78;
+    }
 
     .content-backdrop-layer::after {
       content: "";
@@ -93,13 +95,18 @@
         linear-gradient(180deg, rgba(9, 10, 14, 0.42) 0%, rgba(9, 10, 14, 0.88) 65%, #090a0e 100%);
     }
 
-    html[dir="ltr"] body { font-family: "Plus Jakarta Sans", "Cairo", "Segoe UI", sans-serif; }
+    html[dir="ltr"] body {
+      font-family: "Plus Jakarta Sans", "Cairo", "Segoe UI", sans-serif;
+    }
 
     body.gate-active,
-    body.adblock-locked,
-    body.drawer-open { overflow: hidden; }
+    body.adblock-locked {
+      overflow: hidden;
+    }
 
-    body.theater-mode .modal-backdrop.open { background: rgba(2, 3, 6, 0.98); }
+    body.theater-mode .modal-backdrop.open {
+      background: rgba(2, 3, 6, 0.98);
+    }
 
     body.theater-mode .modal-info,
     body.theater-mode .player-toolbar {
@@ -108,7 +115,9 @@
     }
 
     body.theater-mode .modal-info:hover,
-    body.theater-mode .player-toolbar:hover { opacity: 1; }
+    body.theater-mode .player-toolbar:hover {
+      opacity: 1;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -118,7 +127,10 @@
       }
     }
 
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     .toast-container {
       position: fixed;
@@ -214,7 +226,6 @@
       height: 250px;
     }
 
-    /* خلفية صفحة تسجيل الدخول الاحترافية بصور البطاقات */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -224,61 +235,47 @@
       justify-content: center;
       padding: 16px;
       overflow: hidden;
-      background: #050609;
+      background: #06070b;
     }
 
     .auth-gate.open { display: flex; }
 
     .cinema-bg-layer {
       position: absolute;
-      inset: -18%;
+      inset: -14%;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-      gap: 14px;
-      transform: rotate(-5deg) scale(1.08);
-      opacity: 0.58;
-      filter: saturate(1.25) contrast(1.08) brightness(0.76);
-      animation: cinemaDrift 34s ease-in-out infinite alternate;
+      grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+      gap: 12px;
+      transform: rotate(-4deg) scale(1.06);
+      opacity: 0.3;
+      filter: saturate(1.15) contrast(1.06);
+      animation: cinemaDrift 30s ease-in-out infinite alternate;
       pointer-events: none;
     }
 
     @keyframes cinemaDrift {
-      0% { transform: rotate(-5deg) scale(1.06) translate3d(0, 0, 0); }
-      50% { transform: rotate(-3.5deg) scale(1.12) translate3d(-18px, -12px, 0); }
-      100% { transform: rotate(-5.5deg) scale(1.1) translate3d(14px, -18px, 0); }
+      0% { transform: rotate(-4deg) scale(1.05) translate3d(0, 0, 0); }
+      100% { transform: rotate(-2deg) scale(1.12) translate3d(-22px, -16px, 0); }
     }
 
     .cinema-tile {
       position: relative;
       aspect-ratio: 2 / 3;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       background: #12151e;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .cinema-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .cinema-tile::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 52%, rgba(5, 6, 10, 0.72) 100%);
-      pointer-events: none;
-    }
+    .cinema-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .cinema-vignette {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 48%, rgba(229, 9, 20, 0.16), rgba(6, 7, 12, 0.78) 64%, rgba(4, 5, 8, 0.96) 100%),
-        linear-gradient(180deg, rgba(6, 7, 11, 0.65) 0%, rgba(6, 7, 11, 0.52) 50%, rgba(6, 7, 11, 0.88) 100%);
+        radial-gradient(circle at 50% 45%, rgba(229, 9, 20, 0.12), rgba(7, 8, 13, 0.92) 72%, #050609 100%),
+        linear-gradient(to bottom, rgba(6, 7, 11, 0.76), rgba(6, 7, 11, 0.92));
       pointer-events: none;
     }
 
@@ -289,11 +286,11 @@
       max-width: 456px;
       max-height: 94vh;
       overflow-y: auto;
-      background: rgba(14, 18, 28, 0.9);
-      backdrop-filter: blur(22px) saturate(1.3);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
-      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.9), 0 0 48px rgba(229, 9, 20, 0.18);
+      background: rgba(16, 20, 30, 0.95);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(229, 9, 20, 0.14);
       padding: 22px 20px 24px;
     }
 
@@ -304,142 +301,7 @@
       margin-bottom: 12px;
     }
 
-    .auth-subtitle { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 14px; }
-
-    /* القائمة الجانبية المنزلقة (RTL + LTR) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 140;
-      background: rgba(3, 4, 8, 0.76);
-      backdrop-filter: blur(6px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
-    }
-
-    .drawer-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .side-drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      inset-inline-start: 0;
-      width: min(var(--drawer-w), 86vw);
-      z-index: 150;
-      background: rgba(12, 15, 23, 0.98);
-      backdrop-filter: blur(18px);
-      border-inline-end: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
-      display: flex;
-      flex-direction: column;
-      transform: translateX(-100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      overflow-y: auto;
-    }
-
-    html[dir="rtl"] .side-drawer { transform: translateX(100%); }
-    html[dir="ltr"] .side-drawer { transform: translateX(-100%); }
-
-    .side-drawer.open { transform: translateX(0) !important; }
-
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(16, 20, 31, 0.95);
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
-    .drawer-body {
-      padding: 14px 14px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      flex: 1;
-    }
-
-    .drawer-group-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 8px;
-      padding-inline: 6px;
-    }
-
-    .drawer-nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .drawer-link-btn {
-      width: 100%;
-      background: transparent;
-      color: #e5e7eb;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: start;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-    }
-
-    .drawer-link-btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
-    }
-
-    .drawer-link-btn.active {
-      background: rgba(229, 9, 20, 0.2);
-      border-color: rgba(229, 9, 20, 0.45);
-      color: #ffffff;
-      font-weight: 800;
-    }
-
-    .drawer-tag-pill {
-      font-size: 0.68rem;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-
-    .drawer-footer-box {
-      margin-top: auto;
-      padding: 12px 14px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(10, 13, 20, 0.9);
-    }
-
-    .drawer-toggle-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0 !important;
-      font-size: 1.05rem !important;
-      flex-shrink: 0;
-    }
+    .auth-subtitle { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; }
 
     header#navbar {
       position: fixed;
@@ -468,7 +330,7 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 18px;
       min-width: 0;
       flex-shrink: 0;
     }
@@ -500,7 +362,6 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      margin-inline-start: 6px;
     }
 
     .tab-btn {
@@ -736,7 +597,7 @@
       }
 
       .header-left {
-        justify-content: flex-start;
+        justify-content: space-between;
         width: 100%;
       }
 
@@ -779,11 +640,15 @@
       }
     }
 
-    @media (max-width: 600px) { :root { --bottom-nav-h: 58px; } }
+    @media (max-width: 600px) {
+      :root { --bottom-nav-h: 58px; }
+    }
 
     .page-flow-start { margin-top: var(--header-h); }
 
-    @media (max-width: 820px) { .page-flow-start { margin-top: 132px; } }
+    @media (max-width: 820px) {
+      .page-flow-start { margin-top: 132px; }
+    }
 
     .top-utility {
       padding: 7px 4%;
@@ -967,7 +832,9 @@
       padding: 0 6px;
     }
 
-    @media (max-width: 600px) { .mobile-bottom-nav { display: flex; } }
+    @media (max-width: 600px) {
+      .mobile-bottom-nav { display: flex; }
+    }
 
     .mnav-btn {
       background: transparent;
@@ -1174,7 +1041,10 @@
       .section-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
     }
 
-    .section-grid .poster-card { flex: initial; width: 100%; }
+    .section-grid .poster-card {
+      flex: initial;
+      width: 100%;
+    }
 
     .netflix-open-btn {
       background: transparent;
@@ -1191,7 +1061,11 @@
       transition: color 0.16s ease, transform 0.16s ease;
     }
 
-    .netflix-open-btn:hover { color: #ffffff; transform: translateX(-2px); }
+    .netflix-open-btn:hover {
+      color: #ffffff;
+      transform: translateX(-2px);
+    }
+
     html[dir="ltr"] .netflix-open-btn:hover { transform: translateX(2px); }
 
     .shelf-section { margin-bottom: 24px; }
@@ -1289,8 +1163,13 @@
       position: relative;
     }
 
-    @media (min-width: 600px) { .poster-card { flex: 0 0 162px; width: 162px; } }
-    @media (min-width: 1024px) { .poster-card { flex: 0 0 184px; width: 184px; } }
+    @media (min-width: 600px) {
+      .poster-card { flex: 0 0 162px; width: 162px; }
+    }
+
+    @media (min-width: 1024px) {
+      .poster-card { flex: 0 0 184px; width: 184px; }
+    }
 
     .poster-card:hover { transform: translateY(-4px) scale(1.02); z-index: 8; }
 
@@ -1326,7 +1205,9 @@
     }
 
     .poster-card:hover .hover-preview-overlay,
-    .poster-card:focus-within .hover-preview-overlay { opacity: 1; }
+    .poster-card:focus-within .hover-preview-overlay {
+      opacity: 1;
+    }
 
     .hover-actions-row {
       display: flex;
@@ -1385,7 +1266,10 @@
       z-index: 6;
     }
 
-    .remove-continue-btn:hover { background: var(--red); border-color: var(--red); }
+    .remove-continue-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
 
     .corner-n {
       position: absolute;
@@ -1661,6 +1545,7 @@
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
 
+    /* خلفية صفحة الفيلم المخصصة لعرض صورة البوستر بوضوح */
     #playerModal .modal {
       position: relative;
       background-color: #0b0e15;
@@ -1956,7 +1841,10 @@
       user-select: none;
     }
     .labels-picker input:checked + span,
-    .genres-picker input:checked + span { color: #fff; font-weight: 800; }
+    .genres-picker input:checked + span {
+      color: #fff;
+      font-weight: 800;
+    }
 
     .visual-seasons-builder {
       background: #0d111a;
@@ -1991,7 +1879,9 @@
       align-items: center;
     }
 
-    @media (max-width: 720px) { .ep-builder-row { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .ep-builder-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="gate-active">
@@ -2072,70 +1962,8 @@
     </div>
   </section>
 
-  <!-- طبقة التعتيم والقائمة الجانبية المنزلقة -->
-  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
-  <aside class="side-drawer" id="sideDrawer" aria-label="القائمة الجانبية" aria-hidden="true">
-    <div class="drawer-header">
-      <a href="#" class="brand" id="drawerBrandLink">STREAMFLIX <span>MENU</span></a>
-      <button type="button" class="close-btn" id="closeDrawerBtn" aria-label="إغلاق القائمة الجانبية">✕</button>
-    </div>
-
-    <div class="drawer-body">
-      <div>
-        <div class="drawer-group-title" id="drawerSectionsTitle">الأقسام الرئيسية</div>
-        <div class="drawer-nav-list" id="drawerSectionsList">
-          <button type="button" class="drawer-link-btn active" data-drawer-type="all">
-            <span>🏠 الرئيسية / الكل</span>
-            <span class="drawer-tag-pill" id="drawerCountAll">0</span>
-          </button>
-          <button type="button" class="drawer-link-btn" data-drawer-type="movie">
-            <span>🎬 أفلام</span>
-            <span class="drawer-tag-pill" id="drawerCountMovie">0</span>
-          </button>
-          <button type="button" class="drawer-link-btn" data-drawer-type="series">
-            <span>📺 مسلسلات</span>
-            <span class="drawer-tag-pill" id="drawerCountSeries">0</span>
-          </button>
-          <button type="button" class="drawer-link-btn" data-drawer-type="anime">
-            <span>✨ أنمي</span>
-            <span class="drawer-tag-pill" id="drawerCountAnime">0</span>
-          </button>
-          <button type="button" class="drawer-link-btn" data-drawer-type="mylist">
-            <span>📌 قائمتي</span>
-            <span class="drawer-tag-pill" id="drawerCountList">0</span>
-          </button>
-        </div>
-      </div>
-
-      <div>
-        <div class="drawer-group-title" id="drawerGenresTitle">التصنيفات والأنواع</div>
-        <div class="drawer-nav-list" id="drawerGenresList"></div>
-      </div>
-
-      <div>
-        <div class="drawer-group-title" id="drawerPagesTitle">صفحات سريعة</div>
-        <div class="drawer-nav-list">
-          <button type="button" class="drawer-link-btn" id="drawerSuspensePageBtn">
-            <span>⚡ صفحة أفلام مشوقة</span>
-          </button>
-          <button type="button" class="drawer-link-btn" id="drawerShuffleBtn">
-            <span>🎲 اختر لي عملاً عشوائياً</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="drawer-footer-box">
-      <button type="button" class="btn btn-secondary" id="drawerLangBtn" style="width:100%;">🌐 English / العربية</button>
-      <button type="button" class="btn btn-red" id="drawerCloseActionBtn" style="width:100%;">إغلاق القائمة</button>
-    </div>
-  </aside>
-
   <header id="navbar">
     <div class="header-left">
-      <button type="button" class="btn btn-secondary drawer-toggle-btn" id="openDrawerBtn" aria-label="فتح القائمة الجانبية" aria-expanded="false" aria-controls="sideDrawer">
-        ☰
-      </button>
       <a href="#" class="brand" id="homeBrandLink">STREAMFLIX <span>PRO</span></a>
 
       <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
@@ -2648,8 +2476,7 @@
         <button type="submit" class="btn btn-green" id="submitFormBtn">حفظ في Firestore</button>
       </form>
     </div>
-  </div>
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
       getFirestore,
@@ -2829,129 +2656,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    /* إدارة القائمة الجانبية المنزلقة */
-    function openSideDrawer() {
-      renderSideDrawerContent();
-      $("sideDrawer").classList.add("open");
-      $("drawerBackdrop").classList.add("open");
-      $("sideDrawer").setAttribute("aria-hidden", "false");
-      $("drawerBackdrop").setAttribute("aria-hidden", "false");
-      $("openDrawerBtn")?.setAttribute("aria-expanded", "true");
-      document.body.classList.add("drawer-open");
-    }
-
-    function closeSideDrawer() {
-      $("sideDrawer").classList.remove("open");
-      $("drawerBackdrop").classList.remove("open");
-      $("sideDrawer").setAttribute("aria-hidden", "true");
-      $("drawerBackdrop").setAttribute("aria-hidden", "true");
-      $("openDrawerBtn")?.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("drawer-open");
-    }
-
-    function renderSideDrawerContent() {
-      const en = isEn();
-      const prof = getActiveProfile();
-      const visibleCatalog = prof?.isKids
-        ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime")
-        : catalog;
-
-      $("drawerSectionsTitle").textContent = en ? "MAIN SECTIONS" : "الأقسام الرئيسية";
-      $("drawerGenresTitle").textContent = en ? "CATEGORIES & GENRES" : "التصنيفات والأنواع";
-      $("drawerPagesTitle").textContent = en ? "QUICK PAGES" : "صفحات سريعة";
-      $("drawerSuspensePageBtn").innerHTML = en ? "<span>⚡ Suspenseful Movies</span>" : "<span>⚡ صفحة أفلام مشوقة</span>";
-      $("drawerShuffleBtn").innerHTML = en ? "<span>🎲 Play Something Random</span>" : "<span>🎲 اختر لي عملاً عشوائياً</span>";
-      $("drawerCloseActionBtn").textContent = en ? "Close Menu" : "إغلاق القائمة";
-
-      const secLabels = en
-        ? ["🏠 Home / All", "🎬 Movies", "📺 TV Shows", "✨ Anime", "📌 My List"]
-        : ["🏠 الرئيسية / الكل", "🎬 أفلام", "📺 مسلسلات", "✨ أنمي", "📌 قائمتي"];
-
-      document.querySelectorAll("#drawerSectionsList .drawer-link-btn").forEach((btn, idx) => {
-        const type = btn.dataset.drawerType;
-        btn.classList.toggle("active", !activeSectionPageId && activeTab === type);
-        const spanLabel = btn.querySelector("span:first-child");
-        if (spanLabel && secLabels[idx]) spanLabel.textContent = secLabels[idx];
-      });
-
-      $("drawerCountAll").textContent = String(visibleCatalog.length);
-      $("drawerCountMovie").textContent = String(visibleCatalog.filter((i) => i.type === "movie").length);
-      $("drawerCountSeries").textContent = String(visibleCatalog.filter((i) => i.type === "series").length);
-      $("drawerCountAnime").textContent = String(visibleCatalog.filter((i) => i.type === "anime").length);
-      $("drawerCountList").textContent = String(getActiveMyList().length);
-
-      const currentGenre = $("genreSelect").value;
-      const genresContainer = $("drawerGenresList");
-      genresContainer.innerHTML = "";
-
-      const allGenBtn = document.createElement("button");
-      allGenBtn.type = "button";
-      allGenBtn.className = "drawer-link-btn" + (currentGenre === "all" && !activeSectionPageId ? " active" : "");
-      allGenBtn.innerHTML = `<span>🎞 ${en ? "All Genres" : "كل التصنيفات"}</span>`;
-      allGenBtn.addEventListener("click", () => {
-        $("genreSelect").value = "all";
-        applyAmbientBackdrop("all");
-        activeSectionPageId = null;
-        renderShelves();
-        renderSideDrawerContent();
-        closeSideDrawer();
-      });
-      genresContainer.appendChild(allGenBtn);
-
-      GENRES_LIST.forEach((gnr) => {
-        const count = visibleCatalog.filter((i) => getItemGenres(i).includes(gnr)).length;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isCurrent = currentGenre === gnr || activeSectionPageId === `genre_${gnr}`;
-        btn.className = "drawer-link-btn" + (isCurrent ? " active" : "");
-        btn.innerHTML = `<span>🏷 ${locGenre(gnr)}</span><span class="drawer-tag-pill">${count}</span>`;
-        btn.addEventListener("click", () => {
-          $("genreSelect").value = gnr;
-          applyAmbientBackdrop(gnr);
-          openSectionPage(`genre_${gnr}`);
-          closeSideDrawer();
-        });
-        genresContainer.appendChild(btn);
-      });
-    }
-
-    $("openDrawerBtn").addEventListener("click", openSideDrawer);
-    $("closeDrawerBtn").addEventListener("click", closeSideDrawer);
-    $("drawerBackdrop").addEventListener("click", closeSideDrawer);
-    $("drawerCloseActionBtn").addEventListener("click", closeSideDrawer);
-    $("drawerBrandLink").addEventListener("click", (e) => {
-      e.preventDefault();
-      closeSideDrawer();
-      openSectionPage(null);
-    });
-
-    document.querySelectorAll("#drawerSectionsList .drawer-link-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const t = btn.dataset.drawerType;
-        if (t) {
-          setActiveTab(t);
-          renderSideDrawerContent();
-          closeSideDrawer();
-        }
-      });
-    });
-
-    $("drawerSuspensePageBtn").addEventListener("click", () => {
-      closeSideDrawer();
-      openSectionPage("genre_إثارة وتشويق");
-    });
-
-    $("drawerShuffleBtn").addEventListener("click", () => {
-      closeSideDrawer();
-      $("shufflePickBtn").click();
-    });
-
-    $("drawerLangBtn").addEventListener("click", () => {
-      uiLang = isEn() ? "ar" : "en";
-      applyLanguageUI();
-      renderSideDrawerContent();
-    });
-
     function savePlayerPrefs() {
       localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(playerPrefs));
     }
@@ -3030,7 +2734,9 @@
       return [];
     }
 
-    function getPrimaryGenre(item) { return getItemGenres(item)[0] || "أكشن"; }
+    function getPrimaryGenre(item) {
+      return getItemGenres(item)[0] || "أكشن";
+    }
 
     function typeLabel(type) {
       if (type === "movie") return isEn() ? "Movie" : "فيلم";
@@ -3040,7 +2746,9 @@
     }
 
     function applyAmbientBackdrop(itemOrGenre) {
-      const genre = typeof itemOrGenre === "string" ? itemOrGenre : getPrimaryGenre(itemOrGenre);
+      const genre = typeof itemOrGenre === "string"
+        ? itemOrGenre
+        : getPrimaryGenre(itemOrGenre);
       const ambient = GENRE_AMBIENT_MAP[genre] || "rgba(229, 9, 20, 0.18)";
       document.documentElement.style.setProperty("--ambient-color", ambient);
     }
@@ -3060,19 +2768,25 @@
       if (!layer) return;
 
       const posterUrl = typeof item === "string" ? item : (item?.poster || "");
-      if (item && typeof item === "object") applyAmbientBackdrop(item);
+      if (item && typeof item === "object") {
+        applyAmbientBackdrop(item);
+      }
 
       if (posterUrl && posterUrl !== FALLBACK_POSTER) {
         const safeUrl = String(posterUrl).replace(/'/g, "%27");
         document.documentElement.style.setProperty("--page-poster-bg", `url('${safeUrl}')`);
         document.documentElement.style.setProperty("--modal-poster-bg", `url('${safeUrl}')`);
         layer.classList.add("has-poster");
-        if ($("playerCinemaBackdrop")) $("playerCinemaBackdrop").style.backgroundImage = `url('${safeUrl}')`;
+        if ($("playerCinemaBackdrop")) {
+          $("playerCinemaBackdrop").style.backgroundImage = `url('${safeUrl}')`;
+        }
       } else {
         document.documentElement.style.setProperty("--page-poster-bg", "none");
         document.documentElement.style.setProperty("--modal-poster-bg", "none");
         layer.classList.remove("has-poster");
-        if ($("playerCinemaBackdrop")) $("playerCinemaBackdrop").style.backgroundImage = "none";
+        if ($("playerCinemaBackdrop")) {
+          $("playerCinemaBackdrop").style.backgroundImage = "none";
+        }
       }
       syncPlayerModalBackdropHeight();
     }
@@ -3083,8 +2797,11 @@
         return;
       }
       const activeHero = heroSlides[heroIndex];
-      if (activeHero?.poster) applyPosterBackdrop(activeHero);
-      else applyPosterBackdrop(null);
+      if (activeHero?.poster) {
+        applyPosterBackdrop(activeHero);
+      } else {
+        applyPosterBackdrop(null);
+      }
     }
 
     function getActiveProfile() {
@@ -3115,7 +2832,9 @@
 
     function getScopedProgressStore() {
       const scope = getProfileScopeKey();
-      if (!progressMap[scope] || typeof progressMap[scope] !== "object") progressMap[scope] = {};
+      if (!progressMap[scope] || typeof progressMap[scope] !== "object") {
+        progressMap[scope] = {};
+      }
       return progressMap[scope];
     }
 
@@ -3138,7 +2857,9 @@
           const item = catalog.find((c) => c.id === itemId);
           if (!item) continue;
           const ts = Number(entry.updatedAt || 0);
-          if (!latest || ts >= latest.ts) latest = { itemId, item, entry, pct, ts };
+          if (!latest || ts >= latest.ts) {
+            latest = { itemId, item, entry, pct, ts };
+          }
         }
       }
       return latest;
@@ -3197,26 +2918,40 @@
       activeSectionPageId = sectionId || null;
       if (pushUrl) {
         const url = new URL(window.location.href);
-        if (activeSectionPageId) url.searchParams.set("section", activeSectionPageId);
-        else url.searchParams.delete("section");
+        if (activeSectionPageId) {
+          url.searchParams.set("section", activeSectionPageId);
+        } else {
+          url.searchParams.delete("section");
+        }
         window.history.pushState({ sectionId: activeSectionPageId }, "", url);
       }
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    $("homeBrandLink").addEventListener("click", (e) => { e.preventDefault(); openSectionPage(null); });
-    $("openSuspenseSectionChip").addEventListener("click", () => { openSectionPage("genre_إثارة وتشويق"); });
+    $("homeBrandLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      openSectionPage(null);
+    });
+
+    $("openSuspenseSectionChip").addEventListener("click", () => {
+      openSectionPage("genre_إثارة وتشويق");
+    });
 
     $("shufflePickBtn").addEventListener("click", () => {
       const prof = getActiveProfile();
-      const pool = prof?.isKids ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime") : catalog;
+      const pool = prof?.isKids
+        ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime")
+        : catalog;
       if (!pool.length) {
         showToast(isEn() ? "No titles available to shuffle" : "لا توجد أعمال متاحة للاختيار حالياً", "warn");
         return;
       }
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      showToast(isEn() ? `Picked for you: ${locText(pick, "title")}` : `اخترنا لك: ${locText(pick, "title")}`, "success");
+      showToast(
+        isEn() ? `Picked for you: ${locText(pick, "title")}` : `اخترنا لك: ${locText(pick, "title")}`,
+        "success"
+      );
       openItemModal(pick);
     });
 
@@ -3243,7 +2978,9 @@
         bait.offsetWidth === 0 ||
         rect.height === 0 ||
         rect.width === 0
-      ) return true;
+      ) {
+        return true;
+      }
       const probe = document.createElement("div");
       probe.className = "ad-banner adsbygoogle";
       probe.style.cssText = "position:fixed;left:-9999px;width:120px;height:60px;";
@@ -3564,23 +3301,13 @@
       $("authGate").classList.toggle("open", visible);
       $("authGate").style.display = visible ? "flex" : "none";
       document.body.classList.toggle("gate-active", visible);
-      if (visible) renderCinemaBackground();
     }
 
     function renderCinemaBackground() {
-      const uniquePosters = Array.from(new Set(catalog.map((i) => i.poster).filter((p) => p && p !== FALLBACK_POSTER)));
-      const sourceList = uniquePosters.length ? uniquePosters : catalog.map((i) => i.poster).filter(Boolean);
-      const tiledList = [];
-      for (let idx = 0; idx < 24; idx++) {
-        if (!sourceList.length) break;
-        tiledList.push(sourceList[idx % sourceList.length]);
-      }
-      $("cinemaBgLayer").innerHTML = tiledList.map((src, i) =>
-        `<div class="cinema-tile"><img src="${src}" alt="" loading="${i < 10 ? "eager" : "lazy"}" decoding="async" /></div>`
+      const posters = catalog.map((i) => i.poster).filter(Boolean);
+      $("cinemaBgLayer").innerHTML = posters.slice(0, 12).map((src) =>
+        `<div class="cinema-tile"><img src="${src}" alt="" loading="lazy" /></div>`
       ).join("");
-      $("cinemaBgLayer").querySelectorAll("img").forEach((img) => {
-        img.addEventListener("error", () => { img.src = FALLBACK_POSTER; });
-      });
     }
 
     function applyLanguageUI() {
@@ -3646,7 +3373,6 @@
       $("gateDemoBtn").textContent = en ? "⚡ Instant Demo Access" : "⚡ دخول تجريبي فوري";
 
       updateProfileBadge();
-      renderSideDrawerContent();
       if (heroSlides.length) renderHeroSlide(heroIndex);
       renderAll();
     }
@@ -3819,7 +3545,7 @@
     }
 
     function escapeXml(str) {
-      return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """).replace(/'/g, "'");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
     }
 
     function triggerFileDownload(filename, content, mimeType) {
@@ -4020,7 +3746,6 @@
       await persistUserListsToFirestore(true);
       renderShelves();
       renderStatsBadges();
-      renderSideDrawerContent();
       updateModalListBtn();
       showToast(isEn() ? "Updated My List" : "تم تحديث قائمتي", "success");
     }
@@ -4030,7 +3755,9 @@
       if (!latest) return;
       const { entry, pct } = latest;
       const savedSec = Number(entry?.seconds || 0);
-      if (savedSec > 0) updatePlayerProgressReadout(pct, savedSec);
+      if (savedSec > 0) {
+        updatePlayerProgressReadout(pct, savedSec);
+      }
     }
 
     function restartHeroAutoTimer() {
@@ -4070,7 +3797,9 @@
       heroIndex = (idx + heroSlides.length) % heroSlides.length;
       const item = heroSlides[heroIndex];
       $("hero").style.backgroundImage = item.poster ? `url('${item.poster}')` : "none";
-      if (!currentItem) applyPosterBackdrop(item);
+      if (!currentItem) {
+        applyPosterBackdrop(item);
+      }
 
       const badgeText = item.ribbon || locLabel(item.labels?.[0] || "حصري");
       const genresJoined = getItemGenres(item).map(locGenre).join(" • ");
@@ -4090,7 +3819,9 @@
 
     function setupHeroSlider(items) {
       const prof = getActiveProfile();
-      const pool = prof?.isKids ? items.filter((i) => i.ageRating === "G" || i.type === "anime") : items;
+      const pool = prof?.isKids
+        ? items.filter((i) => i.ageRating === "G" || i.type === "anime")
+        : items;
       heroSlides = (pool.length ? pool : items).slice(0, 5);
       $("heroSliderControls").innerHTML = "";
       heroSlides.forEach((_, idx) => {
@@ -4184,7 +3915,9 @@
         return;
       }
 
-      const cleanTitle = (locText(currentItem, "title") || "media").replace(/[\\/:*?"<>|]+/g, "_").trim();
+      const cleanTitle = (locText(currentItem, "title") || "media")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .trim();
       const epSuffix = Array.isArray(currentItem?.seasons) && currentItem.seasons.length
         ? `_S${currentSeasonIdx + 1}E${currentEpIdx + 1}`
         : "";
@@ -4213,7 +3946,10 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast(isEn() ? "Opened video link for browser download" : "تم فتح رابط الفيديو للتحميل عبر المتصفح", "info");
+        showToast(
+          isEn() ? "Opened video link for browser download" : "تم فتح رابط الفيديو للتحميل عبر المتصفح",
+          "info"
+        );
       }
     }
 
@@ -4474,7 +4210,11 @@
       if (!targetSection && activeSectionPageId?.startsWith("genre_")) {
         const gName = activeSectionPageId.replace("genre_", "");
         const items = allFiltered.filter((i) => getItemGenres(i).includes(gName));
-        targetSection = { sectionId: activeSectionPageId, title: locGenre(gName), items };
+        targetSection = {
+          sectionId: activeSectionPageId,
+          title: locGenre(gName),
+          items
+        };
       }
 
       if (!targetSection) {
@@ -4546,7 +4286,9 @@
 
       const filtered = catalog
         .filter((item) => {
-          if (prof?.isKids && item.ageRating && item.ageRating !== "G" && item.type !== "anime") return false;
+          if (prof?.isKids && item.ageRating && item.ageRating !== "G" && item.type !== "anime") {
+            return false;
+          }
           const matchesTab =
             activeTab === "all" ||
             (activeTab === "mylist" && isInList(item.id)) ||
@@ -4741,8 +4483,11 @@
       const sec = Math.max(0, Number(targetSec) || 0);
       if (sec <= 0) return;
       try {
-        if (typeof vp.fastSeek === "function") vp.fastSeek(sec);
-        else vp.currentTime = sec;
+        if (typeof vp.fastSeek === "function") {
+          vp.fastSeek(sec);
+        } else {
+          vp.currentTime = sec;
+        }
       } catch (_) {
         try { vp.currentTime = sec; } catch (__) {}
       }
@@ -4774,7 +4519,9 @@
           seekToExactSecond(vp, targetSec);
           if (announceResume) {
             showToast(
-              isEn() ? `Resuming at ${formatTimecode(targetSec)}` : `تم الاستئناف عند الدقيقة/الثانية ${formatTimecode(targetSec)}`,
+              isEn()
+                ? `Resuming at ${formatTimecode(targetSec)}`
+                : `تم الاستئناف عند الدقيقة/الثانية ${formatTimecode(targetSec)}`,
               "info"
             );
           }
@@ -4816,7 +4563,9 @@
     }
 
     $("qualitySelect").addEventListener("change", () => {
-      if (hlsInstance) hlsInstance.currentLevel = Number($("qualitySelect").value);
+      if (hlsInstance) {
+        hlsInstance.currentLevel = Number($("qualitySelect").value);
+      }
     });
 
     function renderSeasonsAndEpisodes() {
@@ -4835,7 +4584,13 @@
       if (!hasEpisodes) {
         $("episodesBox").style.display = "none";
         saveDetailedProgress(currentItem.id, 0, 0, resumeSec, saved.duration || 0, true);
-        playVideoSource(currentItem.video, currentItem.backupVideo, `${locText(currentItem, "title")} (${currentItem.year})`, resumeSec, shouldAnnounce);
+        playVideoSource(
+          currentItem.video,
+          currentItem.backupVideo,
+          `${locText(currentItem, "title")} (${currentItem.year})`,
+          resumeSec,
+          shouldAnnounce
+        );
         syncPlayerModalBackdropHeight();
         return;
       }
@@ -4857,14 +4612,22 @@
       const sName = isEn() ? (season.title_en || season.title) : season.title;
 
       saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, resumeSec, saved.duration || 0, true);
-      playVideoSource(ep.video, ep.backupVideo, `${locText(currentItem, "title")} — ${sName} / ${epName}`, resumeSec, shouldAnnounce);
+      playVideoSource(
+        ep.video,
+        ep.backupVideo,
+        `${locText(currentItem, "title")} — ${sName} / ${epName}`,
+        resumeSec,
+        shouldAnnounce
+      );
 
       $("episodesList").innerHTML = "";
       season.episodes.forEach((episode, eIdx) => {
         const card = document.createElement("div");
         card.className = "ep-card" + (eIdx === currentEpIdx ? " active" : "");
         const eTitle = isEn() ? (episode.name_en || episode.name) : episode.name;
-        const epBadge = (sameEp && Number(saved.seconds) > 0 && eIdx === currentEpIdx) ? ` • ▶ ${formatTimecode(saved.seconds)}` : "";
+        const epBadge = (sameEp && Number(saved.seconds) > 0 && eIdx === currentEpIdx)
+          ? ` • ▶ ${formatTimecode(saved.seconds)}`
+          : "";
         card.innerHTML = `<strong>${eTitle}</strong><span>${isEn() ? "Duration" : "المدة"}: ${episode.duration || "—"}${epBadge}</span>`;
         card.addEventListener("click", () => {
           currentEpIdx = eIdx;
@@ -4914,7 +4677,9 @@
         : 0;
 
       const genresList = getItemGenres(item);
-      $("infoGenresRow").innerHTML = genresList.map((g) => `<span class="genre-pill">${locGenre(g)}</span>`).join("");
+      $("infoGenresRow").innerHTML = genresList
+        .map((g) => `<span class="genre-pill">${locGenre(g)}</span>`)
+        .join("");
 
       $("infoTitle").textContent = `${locText(item, "title")} (${item.year}) • ${item.ageRating || "+13"} • ${formatStarRating(item.rating)}`;
       $("infoDesc").textContent = `${locText(item, "desc")} (${typeLabel(item.type)} • ${locCountry(item.country)})`;
@@ -5047,7 +4812,9 @@
       syncVisualToJson();
     }
 
-    function syncVisualToJson() { $("newSeasonsJson").value = JSON.stringify(visualSeasonsData, null, 2); }
+    function syncVisualToJson() {
+      $("newSeasonsJson").value = JSON.stringify(visualSeasonsData, null, 2);
+    }
 
     $("addVisualSeasonBtn").addEventListener("click", () => {
       const nextS = visualSeasonsData.length + 1;
@@ -5186,8 +4953,11 @@
       }
 
       try {
-        if (editingItemId) await withTimeout(updateDoc(doc(db, "catalog", editingItemId), payload), 6000);
-        else await withTimeout(addDoc(collection(db, "catalog"), payload), 6000);
+        if (editingItemId) {
+          await withTimeout(updateDoc(doc(db, "catalog", editingItemId), payload), 6000);
+        } else {
+          await withTimeout(addDoc(collection(db, "catalog"), payload), 6000);
+        }
         editingItemId = null;
         $("addModal").classList.remove("open");
         await loadCatalogFromFirebase();
@@ -5248,7 +5018,6 @@
       renderShelves();
       renderStatsBadges();
       renderConfiguredAds();
-      renderSideDrawerContent();
       applyAdminControlsVisibility();
       updateContinueWatchingState();
       updateGuestNudgeBanner();
@@ -5266,10 +5035,13 @@
     $("seedDataBtn").addEventListener("click", async () => {
       if (!canManageCatalog() || !DEFAULT_ITEMS.length) {
         showToast("لا توجد بيانات افتراضية مدمجة؛ أضف أعمالك من زر (+ إضافة).", "info");
+        return;
       }
     });
 
-    $("aiOrganizeBtn").addEventListener("click", () => { if (canManageCatalog()) organizeWithAI(true); });
+    $("aiOrganizeBtn").addEventListener("click", () => {
+      if (canManageCatalog()) organizeWithAI(true);
+    });
     $("newType").addEventListener("change", toggleFormFieldsByType);
     $("openAddModalBtn").addEventListener("click", openAddModal);
     $("closeAddBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
@@ -5351,7 +5123,9 @@
 
     $("skipIntroBtn").addEventListener("click", () => {
       const vp = $("videoPlayer");
-      if (Number.isFinite(vp.duration) && vp.currentTime + 45 < vp.duration) vp.currentTime += 45;
+      if (Number.isFinite(vp.duration) && vp.currentTime + 45 < vp.duration) {
+        vp.currentTime += 45;
+      }
       $("skipIntroBtn").classList.remove("show");
     });
 
@@ -5389,7 +5163,6 @@
       document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
       document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
       renderShelves();
-      renderSideDrawerContent();
     }
 
     document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
@@ -5427,7 +5200,6 @@
     $("genreSelect").addEventListener("change", () => {
       applyAmbientBackdrop($("genreSelect").value);
       renderShelves();
-      renderSideDrawerContent();
     });
     $("countrySelect").addEventListener("change", () => { renderShelves(); applyAutoSEO(currentItem); });
 
@@ -5440,7 +5212,6 @@
       const typing = tag === "input" || tag === "textarea" || tag === "select";
 
       if (e.key === "Escape") {
-        if ($("sideDrawer").classList.contains("open")) { closeSideDrawer(); return; }
         if ($("playerModal").classList.contains("open")) closePlayer();
         $("addModal").classList.remove("open");
         $("adsModal").classList.remove("open");
@@ -5473,8 +5244,4 @@
 </body>
 </html>
 
-
-
-
-
-  
+  </div>
