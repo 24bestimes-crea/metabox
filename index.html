@@ -1,3 +1,11 @@
+تم دمج جميع الإضافات السبع في النسخة الأخيرة من الكود مع الحفاظ على جميع الميزات السابقة:
+ * دعم روابط البث المباشر (HLS / .m3u8) مع اختيار الجودة: دمج مكتبة hls.js لتشغيل روابط .m3u8 على جميع المتصفحات مع قائمة لاختيار الدقة (تلقائي / 1080p / 720p / 480p).
+ * نموذج مرئي لإضافة المواسم والحلقات: أزرار تفاعلية (+ إضافة موسم و + إضافة حلقة) لإدخال بيانات كل حلقة (الاسم، المدة، الرابط الأساسي، السيرفر الاحتياطي، وروابط الترجمة) مع إمكانية التبديل إلى محرر JSON المتقدم عند الحاجة.
+ * دعم ملفات الترجمة الحقيقية (.vtt و .srt): إمكانية إضافة روابط ترجمة عربية وإنجليزية لكل فيلم أو حلقة، مع محوّل تلقائي لملفات .srt إلى .vtt داخل المتصفح.
+ * إعادة المشاهدة من البداية (↺ من البداية) وإزالة من "متابعة المشاهدة" (✕): زر داخل المشغّل لتصفير التقدم والبدء من 00:00، وزر على بطاقات صف "متابعة المشاهدة" لحذف العمل من القائمة.
+ * المعاينة السريعة بأسلوب Netflix (Hover Preview): عند تمرير الماوس على أي بوستر، تظهر بطاقة معاينة علوية سريعة تعرض زر التشغيل، زر + قائمتي، التصنيفات، وسنة الإنتاج.
+ * زر "اختر لي عشوائياً" (🎲 اختر لي): في الشريط العلوي لاختيار عمل عشوائي مناسب لبروفايل المستخدم (بما في ذلك وضع الأطفال) وتشغيله فوراً.
+ * حفظ تفضيلات المشغّل تلقائياً: تذكّر آخر سرعة تشغيل، السيرفر المفضل، ولغة الترجمة المختارة وتطبيقها تلقائياً عند فتح أي عمل أو حلقة جديدة.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -22,6 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
   <style>
     :root {
@@ -32,14 +41,14 @@
       --text: #ffffff;
       --muted: #9ca3af;
       --red: #e50914;
-      --red-glow: rgba(229, 9, 20, 0.38);
+      --red-glow: rgba(229, 9, 20, 0.35);
       --accent: #38bdf8;
       --gold: #fbbf24;
       --green: #10b981;
       --border: rgba(255, 255, 255, 0.1);
-      --glass: rgba(15, 19, 29, 0.78);
-      --ambient-color: rgba(229, 9, 20, 0.22);
-      --radius: 12px;
+      --glass: rgba(15, 19, 29, 0.82);
+      --ambient-color: rgba(229, 9, 20, 0.18);
+      --radius: 8px;
       --bottom-nav-h: 0px;
     }
 
@@ -54,14 +63,13 @@
       font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% 0%, var(--ambient-color), transparent 70%),
-        radial-gradient(circle at 15% 65%, rgba(56, 189, 248, 0.06), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(229, 9, 20, 0.06), transparent 45%);
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--ambient-color), transparent 72%),
+        linear-gradient(180deg, #090a0e 0%, #07080b 100%);
       color: var(--text);
       overflow-x: hidden;
       line-height: 1.55;
       padding-bottom: calc(72px + var(--bottom-nav-h));
-      transition: background-image 0.55s ease;
+      transition: background-image 0.45s ease;
     }
 
     html[dir="ltr"] body {
@@ -109,7 +117,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: min(360px, 92vw);
+      max-width: min(380px, 92vw);
       pointer-events: none;
     }
 
@@ -120,7 +128,7 @@
       border-inline-start: 4px solid var(--accent);
       color: #f9fafb;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
@@ -156,7 +164,7 @@
       max-width: 470px;
       background: #141822;
       border: 1px solid rgba(229, 9, 20, 0.45);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 24px 20px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
@@ -216,8 +224,8 @@
       grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
       gap: 12px;
       transform: rotate(-4deg) scale(1.06);
-      opacity: 0.32;
-      filter: saturate(1.2) contrast(1.08);
+      opacity: 0.3;
+      filter: saturate(1.15) contrast(1.06);
       animation: cinemaDrift 30s ease-in-out infinite alternate;
       pointer-events: none;
     }
@@ -230,7 +238,7 @@
     .cinema-tile {
       position: relative;
       aspect-ratio: 2 / 3;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: #12151e;
@@ -255,10 +263,10 @@
       max-width: 456px;
       max-height: 94vh;
       overflow-y: auto;
-      background: rgba(16, 20, 30, 0.94);
+      background: rgba(16, 20, 30, 0.95);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 16px;
+      border-radius: 12px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(229, 9, 20, 0.14);
       padding: 22px 20px 24px;
     }
@@ -281,21 +289,21 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 4%;
-      background: linear-gradient(to bottom, rgba(9, 10, 14, 0.96), rgba(9, 10, 14, 0.72));
+      background: linear-gradient(to bottom, rgba(9, 10, 14, 0.95), rgba(9, 10, 14, 0.72));
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
       flex-wrap: wrap;
     }
 
     header.scrolled {
-      background: rgba(10, 12, 18, 0.97);
+      background: rgba(9, 11, 16, 0.98);
       border-bottom-color: var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
     .brand {
-      font-size: clamp(1.12rem, 2.4vw, 1.44rem);
+      font-size: clamp(1.12rem, 2.4vw, 1.45rem);
       font-weight: 900;
       color: var(--red);
       text-decoration: none;
@@ -307,13 +315,14 @@
     }
 
     .brand span {
-      font-size: 0.62rem;
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.25), rgba(56, 189, 248, 0.2));
+      font-size: 0.6rem;
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f9fafb;
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 4px;
       font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
     .nav-tabs, .controls {
@@ -323,32 +332,26 @@
       flex-wrap: wrap;
     }
 
-    .nav-tabs {
-      background: rgba(255, 255, 255, 0.04);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
     .tab-btn {
       background: transparent;
       color: #d1d5db;
       border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 5px 13px;
-      font-size: 0.8rem;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 
     .tab-btn.active {
-      background: var(--red);
       color: #fff;
-      box-shadow: 0 0 18px var(--red-glow);
+      font-weight: 800;
+      background: rgba(229, 9, 20, 0.18);
+      border-bottom: 2px solid var(--red);
     }
 
     .controls input,
@@ -360,7 +363,7 @@
       background: #10141e;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 6px;
       padding: 7px 10px;
       font-size: 0.82rem;
       outline: none;
@@ -369,7 +372,7 @@
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .controls input { width: 175px; }
+    .controls input { width: 170px; }
 
     .controls input:focus,
     .controls select:focus,
@@ -378,14 +381,14 @@
     .modal select:focus,
     .auth-card input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
     }
 
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.8rem;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -400,8 +403,8 @@
     .btn:hover { filter: brightness(1.08); }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-    .btn-play { background: #ffffff; color: #090a0d; box-shadow: 0 8px 20px rgba(255, 255, 255, 0.16); }
-    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid var(--border); }
+    .btn-play { background: #ffffff; color: #090a0d; box-shadow: 0 8px 20px rgba(255, 255, 255, 0.14); font-weight: 800; }
+    .btn-secondary { background: rgba(109, 109, 110, 0.45); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14); }
     .btn-accent { background: var(--accent); color: #05111a; }
     .btn-ai { background: linear-gradient(135deg, #6366f1, #38bdf8); color: #fff; }
     .btn-green { background: var(--green); color: #052e16; }
@@ -414,8 +417,8 @@
       align-items: center;
       gap: 6px;
       padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
@@ -429,9 +432,9 @@
     }
 
     .profile-pill {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border);
+      color: #f3f4f6;
     }
 
     .profile-pill.kids-active {
@@ -457,7 +460,7 @@
       width: min(320px, 90vw);
       background: #141924;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 10px;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(14px);
@@ -469,7 +472,7 @@
 
     .notif-item {
       padding: 8px 10px;
-      border-radius: 8px;
+      border-radius: 6px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       margin-bottom: 6px;
@@ -483,17 +486,21 @@
     .notif-item span { font-size: 0.7rem; color: var(--muted); }
 
     .top-utility {
-      margin-top: 64px;
-      padding: 8px 4%;
-      background: rgba(13, 16, 23, 0.85);
+      margin-top: 62px;
+      padding: 7px 4%;
+      background: rgba(12, 15, 22, 0.88);
       border-bottom: 1px solid var(--border);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
       font-size: 0.76rem;
       color: var(--muted);
+    }
+
+    .top-utility.admin-visible {
+      display: flex;
     }
 
     .offline-banner {
@@ -509,15 +516,31 @@
 
     .offline-banner.active { display: block; }
 
+    body:not(.admin-mode) .top-utility {
+      margin-top: 62px;
+    }
+
     @media (max-width: 900px) {
-      .top-utility { margin-top: 108px; }
+      .top-utility.admin-visible,
+      body:not(.admin-mode) .hero {
+        margin-top: 104px;
+      }
+      .top-utility.admin-visible + .hero {
+        margin-top: 0;
+      }
       .nav-tabs { display: none; }
     }
 
     @media (max-width: 600px) {
       :root { --bottom-nav-h: 58px; }
-      .top-utility { margin-top: 98px; }
-      .controls input { width: 124px; }
+      .top-utility.admin-visible,
+      body:not(.admin-mode) .hero {
+        margin-top: 96px;
+      }
+      .top-utility.admin-visible + .hero {
+        margin-top: 0;
+      }
+      .controls input { width: 120px; }
     }
 
     .stats-badges {
@@ -554,7 +577,7 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
-      background: rgba(16, 20, 29, 0.68);
+      background: rgba(14, 17, 25, 0.75);
       border-bottom: 1px solid var(--border);
     }
 
@@ -562,8 +585,8 @@
       background: rgba(255, 255, 255, 0.05);
       color: #d1d5db;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 12px;
+      border-radius: 6px;
+      padding: 4px 11px;
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
@@ -574,16 +597,16 @@
     .qchip:hover { border-color: rgba(255, 255, 255, 0.25); color: #fff; }
 
     .qchip.active {
-      background: var(--accent);
-      color: #05111a;
-      border-color: var(--accent);
+      background: #ffffff;
+      color: #090a0d;
+      border-color: #ffffff;
     }
 
     .guest-sync-nudge {
       display: none;
       margin: 10px 4% 0;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 8px;
       background: rgba(229, 9, 20, 0.12);
       border: 1px solid rgba(229, 9, 20, 0.35);
       align-items: center;
@@ -599,7 +622,7 @@
       display: none;
       margin: 12px 4%;
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: 8px;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(56, 189, 248, 0.1));
       border: 1px solid rgba(251, 191, 36, 0.35);
       align-items: center;
@@ -691,7 +714,7 @@
       font-weight: 700;
       cursor: pointer;
       padding: 4px 8px;
-      border-radius: 8px;
+      border-radius: 6px;
       font-family: inherit;
     }
 
@@ -700,13 +723,13 @@
 
     .hero {
       position: relative;
-      min-height: clamp(290px, 46vh, 480px);
+      min-height: clamp(320px, 52vh, 520px);
       display: flex;
       align-items: flex-end;
-      padding: 32px 4% 48px;
+      padding: 36px 4% 52px;
       background-size: cover;
       background-position: center;
-      background-color: #111520;
+      background-color: #0d1018;
       border-bottom: 1px solid var(--border);
       transition: background-image 0.45s ease;
       overflow: hidden;
@@ -720,7 +743,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 75% 30%, var(--ambient-color), transparent 60%);
+      background: radial-gradient(circle at 75% 30%, var(--ambient-color), transparent 62%);
       z-index: 1;
       pointer-events: none;
     }
@@ -731,28 +754,27 @@
       inset: 0;
       z-index: 1;
       background:
-        linear-gradient(to top, var(--bg) 5%, rgba(9, 10, 14, 0.42) 55%, rgba(9, 10, 14, 0.74) 100%),
-        linear-gradient(to left, rgba(9, 10, 14, 0.92) 0%, rgba(9, 10, 14, 0.24) 68%);
+        linear-gradient(to top, var(--bg) 4%, rgba(9, 10, 14, 0.35) 55%, rgba(9, 10, 14, 0.72) 100%),
+        linear-gradient(to left, rgba(9, 10, 14, 0.94) 0%, rgba(9, 10, 14, 0.25) 68%);
     }
 
     html[dir="ltr"] .hero::after {
       background:
-        linear-gradient(to top, var(--bg) 5%, rgba(9, 10, 14, 0.42) 55%, rgba(9, 10, 14, 0.74) 100%),
-        linear-gradient(to right, rgba(9, 10, 14, 0.92) 0%, rgba(9, 10, 14, 0.24) 68%);
+        linear-gradient(to top, var(--bg) 4%, rgba(9, 10, 14, 0.35) 55%, rgba(9, 10, 14, 0.72) 100%),
+        linear-gradient(to right, rgba(9, 10, 14, 0.94) 0%, rgba(9, 10, 14, 0.25) 68%);
     }
 
     .hero-content { position: relative; z-index: 3; max-width: 680px; }
 
     .hero-badge {
       display: inline-block;
-      background: linear-gradient(135deg, var(--red), #b91c1c);
+      background: var(--red);
       color: #fff;
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
+      padding: 3px 10px;
+      border-radius: 4px;
       margin-bottom: 10px;
-      box-shadow: 0 6px 18px var(--red-glow);
     }
 
     .hero-meta-line {
@@ -768,21 +790,21 @@
 
     .age-chip {
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
-      padding: 2px 8px;
-      border-radius: 5px;
+      padding: 1px 7px;
+      border-radius: 4px;
       font-size: 0.72rem;
     }
 
     .hero h1 {
-      font-size: clamp(1.5rem, 3.6vw, 2.55rem);
+      font-size: clamp(1.6rem, 3.8vw, 2.7rem);
       font-weight: 900;
       margin-bottom: 8px;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
     }
 
-    .hero p { color: #e5e7eb; font-size: clamp(0.85rem, 1.45vw, 0.96rem); margin-bottom: 16px; }
+    .hero p { color: #e5e7eb; font-size: clamp(0.86rem, 1.45vw, 0.98rem); margin-bottom: 16px; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .hero-arrow-btn {
@@ -831,7 +853,7 @@
     }
 
     .hero-dot.active {
-      width: 24px;
+      width: 22px;
       border-radius: 999px;
       background: var(--red);
     }
@@ -842,23 +864,23 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
       z-index: 4;
     }
 
     .hero-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--red), var(--accent));
+      background: var(--red);
       transition: width 0.25s linear;
     }
 
     main { padding: 20px 4% 38px; min-height: 280px; }
 
     .section-page-banner {
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.16), rgba(56, 189, 248, 0.12));
+      background: rgba(20, 24, 34, 0.92);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 10px;
       padding: 18px 20px;
       margin-bottom: 18px;
       display: flex;
@@ -898,33 +920,30 @@
 
     .netflix-open-btn {
       background: transparent;
-      color: #e5e7eb;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 6px;
-      padding: 3px 10px;
-      font-size: 0.72rem;
+      color: #d1d5db;
+      border: none;
+      padding: 2px 6px;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       font-family: inherit;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.18s ease;
+      transition: color 0.16s ease, transform 0.16s ease;
     }
 
     .netflix-open-btn:hover {
-      background: var(--red);
-      border-color: var(--red);
       color: #ffffff;
+      transform: translateX(-2px);
+    }
+
+    html[dir="ltr"] .netflix-open-btn:hover {
+      transform: translateX(2px);
     }
 
     .shelf-section {
       margin-bottom: 24px;
-      background: linear-gradient(180deg, rgba(18, 22, 32, 0.82) 0%, rgba(11, 13, 19, 0.42) 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 15px 13px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
     .shelf-header {
@@ -933,7 +952,7 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .shelf-title-group {
@@ -956,7 +975,7 @@
 
     .shelf-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       overflow-x: auto;
       scroll-behavior: smooth;
       scroll-snap-type: x proximity;
@@ -972,11 +991,11 @@
       top: 0;
       inset-inline-start: 0;
       height: calc(100% - 34px);
-      width: 36px;
-      background: rgba(10, 12, 18, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      width: 34px;
+      background: rgba(9, 11, 16, 0.72);
+      border: none;
       color: #fff;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -984,10 +1003,10 @@
       justify-content: center;
       z-index: 6;
       border-radius: var(--radius);
-      transition: background 0.18s ease;
+      transition: background 0.18s ease, opacity 0.18s ease;
     }
 
-    .scroll-next-btn:hover { background: var(--red); }
+    .scroll-next-btn:hover { background: rgba(229, 9, 20, 0.9); }
 
     .top10-item {
       flex: 0 0 auto;
@@ -998,11 +1017,11 @@
     }
 
     .rank-big-num {
-      font-size: clamp(3.1rem, 5.5vw, 4.7rem);
+      font-size: clamp(3.2rem, 5.6vw, 4.9rem);
       font-weight: 900;
       line-height: 0.85;
-      color: #0d1017;
-      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.7);
+      color: #090a0e;
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.68);
       margin-inline-end: -10px;
       z-index: 2;
       pointer-events: none;
@@ -1015,8 +1034,9 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s ease;
+      transition: transform 0.22s ease;
       scroll-snap-align: start;
+      position: relative;
     }
 
     @media (min-width: 600px) {
@@ -1027,7 +1047,7 @@
       .poster-card { flex: 0 0 184px; width: 184px; }
     }
 
-    .poster-card:hover { transform: translateY(-4px); }
+    .poster-card:hover { transform: translateY(-4px) scale(1.02); z-index: 8; }
 
     .poster-frame {
       position: relative;
@@ -1045,6 +1065,86 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .hover-preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 10, 14, 0.96) 15%, rgba(9, 10, 14, 0.45) 65%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 10px;
+      z-index: 4;
+    }
+
+    .poster-card:hover .hover-preview-overlay,
+    .poster-card:focus-within .hover-preview-overlay {
+      opacity: 1;
+    }
+
+    .hover-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .hover-circle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 19, 29, 0.85);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .hover-circle-btn.play-primary {
+      background: #ffffff;
+      color: #090a0d;
+      border-color: #ffffff;
+    }
+
+    .hover-circle-btn:hover { transform: scale(1.1); }
+
+    .hover-meta-tags {
+      font-size: 0.66rem;
+      color: #e5e7eb;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .remove-continue-btn {
+      position: absolute;
+      top: 6px;
+      inset-inline-start: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(9, 10, 14, 0.85);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+
+    .remove-continue-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
     }
 
     .corner-n {
@@ -1070,8 +1170,8 @@
       font-size: 0.6rem;
       font-weight: 900;
       padding: 3px 5px;
-      border-bottom-left-radius: 5px;
-      border-bottom-right-radius: 5px;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
       text-align: center;
       line-height: 1.05;
       z-index: 3;
@@ -1096,7 +1196,7 @@
       font-size: 0.66rem;
       font-weight: 800;
       padding: 2px 8px;
-      border-radius: 4px;
+      border-radius: 3px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
     }
 
@@ -1106,7 +1206,7 @@
       font-size: 0.64rem;
       font-weight: 800;
       padding: 2px 8px;
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
     .watch-progress-track {
@@ -1114,7 +1214,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 4px;
+      height: 3.5px;
       background: rgba(255, 255, 255, 0.22);
       z-index: 5;
       overflow: hidden;
@@ -1124,13 +1224,12 @@
       height: 100%;
       width: 0%;
       background: var(--red);
-      box-shadow: 0 0 8px rgba(229, 9, 20, 0.85);
       transition: width 0.25s ease;
     }
 
     .poster-caption {
       padding: 7px 2px 0;
-      min-height: 46px;
+      min-height: 44px;
       opacity: 1 !important;
       visibility: visible !important;
     }
@@ -1162,7 +1261,8 @@
     .poster-stars { color: var(--gold); font-weight: 800; white-space: nowrap; }
     .poster-progress-label { color: #fca5a5; font-weight: 700; white-space: nowrap; }
 
-    .poster-mini-actions { display: flex; gap: 4px; margin-top: 2px; }
+    .poster-mini-actions { display: none; gap: 4px; margin-top: 2px; }
+    body.admin-mode .poster-mini-actions { display: flex; }
 
     .mini-act {
       flex: 1;
@@ -1183,7 +1283,7 @@
     .empty-box {
       background: rgba(17, 21, 32, 0.85);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 10px;
       padding: 24px 20px;
       text-align: center;
       color: var(--muted);
@@ -1237,7 +1337,7 @@
       gap: 8px;
       background: #0c0f16;
       padding: 5px;
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
@@ -1316,7 +1416,7 @@
       max-height: 92vh;
       overflow-y: auto;
       background: #131722;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
@@ -1326,8 +1426,8 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      filter: blur(28px) saturate(1.35) brightness(0.32);
-      opacity: 0.55;
+      filter: blur(28px) saturate(1.3) brightness(0.32);
+      opacity: 0.52;
       pointer-events: none;
       z-index: 0;
     }
@@ -1342,7 +1442,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
-      background: rgba(12, 15, 23, 0.9);
+      background: rgba(12, 15, 23, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -1379,7 +1479,7 @@
       background: rgba(10, 12, 18, 0.9);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 7px 14px;
       font-size: 0.8rem;
       font-weight: 800;
@@ -1437,8 +1537,25 @@
     .next-ep-text span { color: var(--accent); font-weight: 800; }
 
     .modal-info { padding: 16px 18px 22px; }
-    .modal-info h3 { margin-bottom: 6px; font-size: 1.15rem; }
+    .modal-info h3 { margin-bottom: 6px; font-size: 1.18rem; font-weight: 900; }
     .modal-info p { color: #d1d5db; font-size: 0.88rem; line-height: 1.65; margin-bottom: 14px; }
+
+    .modal-genres-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .genre-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
 
     .episodes-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
     .episodes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -1447,7 +1564,7 @@
     .ep-card {
       background: rgba(23, 28, 40, 0.92);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 10px 12px;
       cursor: pointer;
       transition: border-color 0.16s ease, transform 0.16s ease;
@@ -1474,7 +1591,7 @@
     .similar-card {
       background: rgba(23, 28, 40, 0.92);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 8px;
       overflow: hidden;
       cursor: pointer;
       transition: transform 0.16s ease;
@@ -1508,7 +1625,7 @@
     .profile-tile {
       background: var(--bg-card);
       border: 2px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 14px 10px;
       text-align: center;
       cursor: pointer;
@@ -1521,7 +1638,7 @@
     .profile-avatar {
       width: 54px;
       height: 54px;
-      border-radius: 14px;
+      border-radius: 10px;
       margin: 0 auto 8px;
       display: flex;
       align-items: center;
@@ -1535,17 +1652,64 @@
     .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     .form-field label { font-size: 0.8rem; color: var(--muted); }
 
-    .labels-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .labels-picker label {
+    .labels-picker,
+    .genres-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .labels-picker label,
+    .genres-picker label {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 7px;
+      padding: 6px 11px;
+      border-radius: 6px;
       font-size: 0.8rem;
       cursor: pointer;
+      user-select: none;
+    }
+    .labels-picker input:checked + span,
+    .genres-picker input:checked + span {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .visual-seasons-builder {
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .season-block {
+      background: #141925;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .season-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ep-builder-row {
+      display: grid;
+      grid-template-columns: 1fr 0.7fr 1.4fr 1.2fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .ep-builder-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -1657,6 +1821,8 @@
         <option value="مصر">مصر</option>
       </select>
 
+      <button type="button" class="btn btn-secondary" id="shufflePickBtn" title="اختر لي عملاً عشوائياً">🎲 اختر لي</button>
+
       <div class="notif-wrap">
         <button type="button" class="btn btn-secondary" id="notifBtn" aria-label="الإشعارات">
           🔔 <span class="notif-dot" id="notifDot"></span>
@@ -1669,7 +1835,7 @@
       </button>
 
       <button class="btn btn-gold" id="openAdsModalBtn" style="display:none;">📣 الإعلانات</button>
-      <button class="btn btn-ai" id="aiOrganizeBtn">✦ تنظيم ذكي بالـ AI</button>
+      <button class="btn btn-ai" id="aiOrganizeBtn" style="display:none;">✦ تنظيم ذكي بالـ AI</button>
       <button class="btn btn-accent" id="openAddModalBtn" style="display:none;">+ إضافة</button>
       <button class="btn btn-secondary" id="toggleLangBtn">EN</button>
       <span class="user-pill" id="userBadge" style="display:none;"></span>
@@ -1678,7 +1844,7 @@
     </div>
   </header>
 
-  <div class="top-utility">
+  <div class="top-utility" id="adminTopUtility">
     <span id="dbStatus">حالة Firebase: جاري الاتصال بمشروع metaverse-metabox...</span>
     <div class="stats-badges" id="statsBadges"></div>
     <div class="utility-actions">
@@ -1773,7 +1939,7 @@
       <div class="footer-col">
         <h3 id="footerCopyTitle">© حقوق النشر والملكية الفكرية (Copyright)</h3>
         <p id="footerCopyDesc">
-          جميع الحقوق محفوظة © 2026 لمنصة <strong>StreamFlix AI</strong> (مشروع Firebase: <code>metaverse-metabox</code>). تصميم الواجهة وبرمجة المنصة محفوظة لصاحب المشروع، بينما تعود حقوق العلامات التجارية والبوسترات والمواد المرئية المضافة إلى أصحابها الأصليين أو الجهات المرخّصة لها.
+          جميع الحقوق محفوظة © 2026 لمنصة <strong>StreamFlix AI</strong>. تصميم الواجهة وبرمجة المنصة محفوظة لصاحب المشروع، بينما تعود حقوق العلامات التجارية والبوسترات والمواد المرئية المضافة إلى أصحابها الأصليين أو الجهات المرخّصة لها.
         </p>
       </div>
 
@@ -1927,9 +2093,15 @@
       <div class="player-toolbar">
         <span id="playerProgressText">نقطة التوقف: 0%</span>
         <div class="player-controls-group">
+          <button type="button" class="btn btn-secondary" id="restartFromZeroBtn" style="padding:4px 8px;font-size:0.74rem;" title="إعادة من 00:00">↺ من البداية</button>
           <button type="button" class="btn btn-secondary" id="seekBack10Btn" style="padding:4px 8px;font-size:0.74rem;">-10s</button>
           <button type="button" class="btn btn-secondary" id="seekFwd10Btn" style="padding:4px 8px;font-size:0.74rem;">+10s</button>
           <button type="button" class="btn btn-secondary" id="theaterModeBtn" style="padding:4px 8px;font-size:0.74rem;">🎬 سينما</button>
+
+          <label for="qualitySelect" id="qualitySelectLabel" style="color:var(--muted);display:none;">الجودة:</label>
+          <select id="qualitySelect" style="display:none;">
+            <option value="-1">تلقائي (Auto)</option>
+          </select>
 
           <label for="sleepTimerSelect" style="color:var(--muted);">مؤقت:</label>
           <select id="sleepTimerSelect">
@@ -1975,9 +2147,11 @@
 
       <div class="modal-info">
         <h3 id="infoTitle"></h3>
+        <div class="modal-genres-row" id="infoGenresRow"></div>
         <p id="infoDesc"></p>
         <div class="btn-row">
           <button class="btn btn-secondary" id="modalToggleListBtn"></button>
+          <button class="btn btn-accent" id="modalDownloadBtn">⬇ تحميل</button>
           <button class="btn btn-secondary" id="modalShareBtn">🔗 نسخ الرابط</button>
           <button class="btn btn-accent" id="modalEditItemBtn" style="display:none;">✎ تعديل العمل</button>
           <button class="btn btn-red" id="modalDeleteItemBtn" style="display:none;">🗑 حذف العمل</button>
@@ -2016,16 +2190,6 @@
             </select>
           </div>
           <div class="form-field">
-            <label>التصنيف</label>
-            <select id="newGenre">
-              <option value="إثارة وتشويق">إثارة وتشويق (Suspense)</option>
-              <option value="خيال علمي">خيال علمي</option>
-              <option value="مغامرة">مغامرة</option>
-              <option value="أنمي">أنمي</option>
-              <option value="أكشن">أكشن</option>
-            </select>
-          </div>
-          <div class="form-field">
             <label>الدولة / المنشأ</label>
             <select id="newCountry">
               <option value="الولايات المتحدة">الولايات المتحدة</option>
@@ -2054,6 +2218,11 @@
           </div>
         </div>
 
+        <div class="form-field">
+          <label>التصنيفات / الأنواع (يمكن اختيار أكثر من نوع)</label>
+          <div class="genres-picker" id="newGenresPicker"></div>
+        </div>
+
         <div class="form-grid">
           <div class="form-field">
             <label>العنوان (عربي)</label>
@@ -2080,29 +2249,40 @@
           <div class="labels-picker" id="newLabelsPicker"></div>
         </div>
 
-        <div class="form-grid" id="movieVideoField">
-          <div class="form-field">
-            <label>رابط الفيلم الأساسي (MP4)</label>
-            <input type="url" id="newVideo" placeholder="https://..." />
+        <div id="movieVideoField">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>رابط الفيلم الأساسي (MP4 أو HLS .m3u8)</label>
+              <input type="url" id="newVideo" placeholder="https://.../video.mp4 أو index.m3u8" />
+            </div>
+            <div class="form-field">
+              <label>رابط السيرفر الاحتياطي (اختياري)</label>
+              <input type="url" id="newBackupVideo" placeholder="https://..." />
+            </div>
           </div>
-          <div class="form-field">
-            <label>رابط السيرفر الاحتياطي (اختياري)</label>
-            <input type="url" id="newBackupVideo" placeholder="https://..." />
+          <div class="form-grid">
+            <div class="form-field">
+              <label>رابط ملف الترجمة العربية (.vtt أو .srt - اختياري)</label>
+              <input type="url" id="newSubAr" placeholder="https://.../sub-ar.vtt" />
+            </div>
+            <div class="form-field">
+              <label>رابط ملف الترجمة الإنجليزية (.vtt أو .srt - اختياري)</label>
+              <input type="url" id="newSubEn" placeholder="https://.../sub-en.vtt" />
+            </div>
           </div>
         </div>
 
         <div class="form-field" id="seasonsJsonField" style="display:none;">
-          <label>المواسم والحلقات (JSON)</label>
-          <textarea id="newSeasonsJson" rows="5">[
-  {
-    "seasonNumber": 1,
-    "title": "الموسم الأول",
-    "title_en": "Season 1",
-    "episodes": [
-      { "ep": 1, "name": "الحلقة 1", "name_en": "Episode 1", "duration": "45 د", "video": "https://..." }
-    ]
-  }
-]</textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <label style="margin:0;">المواسم والحلقات (بناء مرئي سهل + دعم .m3u8 و .mp4)</label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-accent" id="addVisualSeasonBtn" style="padding:4px 10px;font-size:0.75rem;">+ إضافة موسم</button>
+              <button type="button" class="btn btn-secondary" id="toggleJsonEditorBtn" style="padding:4px 10px;font-size:0.75rem;">{ } محرر JSON</button>
+            </div>
+          </div>
+
+          <div class="visual-seasons-builder" id="visualSeasonsBuilder"></div>
+          <textarea id="newSeasonsJson" rows="6" style="display:none;"></textarea>
         </div>
 
         <div class="form-grid">
@@ -2209,8 +2389,9 @@
       "مصر": "Egypt"
     };
 
+    const GENRES_LIST = ["إثارة وتشويق", "خيال علمي", "مغامرة", "أنمي", "أكشن"];
     const GENRE_EN_MAP = {
-      "إثارة وتشويق": "Suspenseful Movies",
+      "إثارة وتشويق": "Suspenseful",
       "خيال علمي": "Sci-Fi",
       "مغامرة": "Adventure",
       "أنمي": "Anime",
@@ -2218,14 +2399,13 @@
     };
 
     const GENRE_AMBIENT_MAP = {
-      "إثارة وتشويق": "rgba(239, 68, 68, 0.24)",
-      "خيال علمي": "rgba(56, 189, 248, 0.22)",
-      "مغامرة": "rgba(16, 185, 129, 0.2)",
-      "أنمي": "rgba(168, 85, 247, 0.22)",
-      "أكشن": "rgba(229, 9, 20, 0.24)"
+      "إثارة وتشويق": "rgba(239, 68, 68, 0.2)",
+      "خيال علمي": "rgba(56, 189, 248, 0.18)",
+      "مغامرة": "rgba(16, 185, 129, 0.16)",
+      "أنمي": "rgba(168, 85, 247, 0.18)",
+      "أكشن": "rgba(229, 9, 20, 0.2)"
     };
 
-    // بدون أي أفلام أو مسلسلات أو أنمي افتراضية
     const DEFAULT_ITEMS = [];
 
     const CATALOG_CACHE_KEY = "streamflix_catalog_cache_v1";
@@ -2235,6 +2415,7 @@
     const AI_SORT_KEY = "streamflix_ai_sorted_v1";
     const DEMO_SESSION_KEY = "streamflix_demo_user_v1";
     const ADS_CONFIG_KEY = "streamflix_ads_config_v1";
+    const PLAYER_PREFS_KEY = "streamflix_player_prefs_v1";
 
     let catalog = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "[]");
     if (!Array.isArray(catalog)) catalog = [];
@@ -2259,6 +2440,11 @@
       thirdSlotUrl: "",
       thirdSlotLabel: "إعلان مميز"
     };
+    let playerPrefs = JSON.parse(localStorage.getItem(PLAYER_PREFS_KEY) || "null") || {
+      speed: "1",
+      server: "0",
+      subtitle: "off"
+    };
 
     let currentFirebaseUser = null;
     let userSyncStateText = "";
@@ -2268,6 +2454,9 @@
     let cardClickCounter = 0;
     let deferredPwaPrompt = null;
     let sleepTimerId = null;
+    let hlsInstance = null;
+    let visualSeasonsData = [];
+    let isRawJsonMode = false;
 
     let uiLang = "ar";
     let activeTab = "all";
@@ -2283,6 +2472,7 @@
     let editingItemId = null;
     let currentSeasonIdx = 0;
     let currentEpIdx = 0;
+    let pendingResumeSeconds = 0;
 
     const PRE_END_SECONDS = 25;
     let autoNextTimer = null;
@@ -2290,6 +2480,19 @@
     let dismissedForCurrentEp = false;
 
     const $ = (id) => document.getElementById(id);
+
+    function savePlayerPrefs() {
+      localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(playerPrefs));
+    }
+
+    function formatTimecode(sec) {
+      const total = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
 
     function showToast(message, type = "info") {
       const el = document.createElement("div");
@@ -2299,7 +2502,7 @@
       setTimeout(() => {
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 220);
-      }, 3200);
+      }, 3400);
     }
 
     function withTimeout(promise, ms = 6000) {
@@ -2345,6 +2548,21 @@
     function locCountry(cty) { return isEn() ? (COUNTRY_EN_MAP[cty] || cty) : cty; }
     function locGenre(gnr) { return isEn() ? (GENRE_EN_MAP[gnr] || gnr) : gnr; }
 
+    function getItemGenres(item) {
+      if (!item) return [];
+      if (Array.isArray(item.genres) && item.genres.length) {
+        return Array.from(new Set(item.genres.map((g) => String(g).trim()).filter(Boolean)));
+      }
+      if (typeof item.genre === "string" && item.genre.trim()) {
+        return item.genre.split(/[،,]/).map((g) => g.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
+    function getPrimaryGenre(item) {
+      return getItemGenres(item)[0] || "أكشن";
+    }
+
     function typeLabel(type) {
       if (type === "movie") return isEn() ? "Movie" : "فيلم";
       if (type === "series") return isEn() ? "TV Show" : "مسلسل";
@@ -2353,8 +2571,10 @@
     }
 
     function applyAmbientBackdrop(itemOrGenre) {
-      const genre = typeof itemOrGenre === "string" ? itemOrGenre : itemOrGenre?.genre;
-      const ambient = GENRE_AMBIENT_MAP[genre] || "rgba(229, 9, 20, 0.22)";
+      const genre = typeof itemOrGenre === "string"
+        ? itemOrGenre
+        : getPrimaryGenre(itemOrGenre);
+      const ambient = GENRE_AMBIENT_MAP[genre] || "rgba(229, 9, 20, 0.18)";
       document.documentElement.style.setProperty("--ambient-color", ambient);
     }
 
@@ -2401,6 +2621,34 @@
       return entry.completed ? 100 : 0;
     }
 
+    function getLatestInProgressEntry() {
+      const scoped = getScopedProgressStore();
+      let latest = null;
+      for (const [itemId, entry] of Object.entries(scoped)) {
+        if (!entry) continue;
+        const pct = getItemProgressPercent(itemId);
+        if (pct > 0 && pct < 100) {
+          const item = catalog.find((c) => c.id === itemId);
+          if (!item) continue;
+          const ts = Number(entry.updatedAt || 0);
+          if (!latest || ts >= latest.ts) {
+            latest = { itemId, item, entry, pct, ts };
+          }
+        }
+      }
+      return latest;
+    }
+
+    async function removeFromContinueWatching(itemId) {
+      if (!itemId) return;
+      const scoped = getScopedProgressStore();
+      delete scoped[itemId];
+      await persistUserListsToFirestore(true);
+      renderShelves();
+      updateContinueWatchingBtn();
+      showToast(isEn() ? "Removed from Continue Watching" : "تمت الإزالة من متابعة المشاهدة", "info");
+    }
+
     function formatStarRating(ratingVal) {
       const num = Math.max(1, Math.min(5, Number(ratingVal) || 4.7));
       const fullStars = Math.round(num);
@@ -2416,8 +2664,12 @@
 
     function applyAdminControlsVisibility() {
       const allowed = canManageCatalog();
+      document.body.classList.toggle("admin-mode", allowed);
+      $("adminTopUtility").classList.toggle("admin-visible", allowed);
+
       const disp = allowed ? "inline-flex" : "none";
       $("openAddModalBtn").style.display = disp;
+      $("aiOrganizeBtn").style.display = disp;
       $("modalEditItemBtn").style.display = disp;
       $("modalDeleteItemBtn").style.display = disp;
       $("openAdsModalBtn").style.display = disp;
@@ -2458,6 +2710,23 @@
 
     $("openSuspenseSectionChip").addEventListener("click", () => {
       openSectionPage("genre_إثارة وتشويق");
+    });
+
+    $("shufflePickBtn").addEventListener("click", () => {
+      const prof = getActiveProfile();
+      const pool = prof?.isKids
+        ? catalog.filter((i) => i.ageRating === "G" || i.type === "anime")
+        : catalog;
+      if (!pool.length) {
+        showToast(isEn() ? "No titles available to shuffle" : "لا توجد أعمال متاحة للاختيار حالياً", "warn");
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      showToast(
+        isEn() ? `Picked for you: ${locText(pick, "title")}` : `اخترنا لك: ${locText(pick, "title")}`,
+        "success"
+      );
+      openItemModal(pick);
     });
 
     window.addEventListener("popstate", () => {
@@ -2845,12 +3114,15 @@
 
       $("openSuspenseSectionChip").textContent = en ? "⚡ Suspenseful Movies Page" : "⚡ قسم أفلام مشوقة";
       $("searchInput").placeholder = en ? "Search movie or show..." : "ابحث عن فيلم أو مسلسل...";
+      $("shufflePickBtn").textContent = en ? "🎲 Play Something" : "🎲 اختر لي";
       $("installPwaBtn").textContent = en ? "📲 Install App" : "📲 تثبيت التطبيق";
       $("openAdsModalBtn").textContent = en ? "📣 Ads" : "📣 الإعلانات";
       $("aiOrganizeBtn").textContent = en ? "✦ AI Auto-Curate" : "✦ تنظيم ذكي بالـ AI";
       $("openAddModalBtn").textContent = en ? "+ Add" : "+ إضافة";
       $("switchAccountBtn").textContent = en ? "Account" : "الحساب";
       $("logoutBtn").textContent = en ? "Sign Out" : "خروج";
+      $("modalDownloadBtn").textContent = en ? "⬇ Download" : "⬇ تحميل";
+      $("restartFromZeroBtn").textContent = en ? "↺ Restart" : "↺ من البداية";
       $("heroShareBtn").textContent = en ? "🔗 Share" : "🔗 مشاركة";
       $("modalShareBtn").textContent = en ? "🔗 Copy Link" : "🔗 نسخ الرابط";
       $("skipIntroBtn").textContent = en ? "⏭ Skip Intro" : "⏭ تخطي المقدمة";
@@ -3028,7 +3300,7 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPwaPrompt = e;
-      $("installPwaBtn").style.display = "inline-flex";
+      if (canManageCatalog()) $("installPwaBtn").style.display = "inline-flex";
     });
 
     $("installPwaBtn").addEventListener("click", async () => {
@@ -3093,7 +3365,7 @@
       const itemKeywords = catalog.flatMap((item) => [
         item.title,
         item.title_en,
-        item.genre,
+        ...getItemGenres(item),
         item.country,
         item.year
       ]).filter(Boolean);
@@ -3106,8 +3378,9 @@
       $("seoKeywords").setAttribute("content", dynamicKw);
 
       if (focusItem) {
+        const genresText = getItemGenres(focusItem).map(locGenre).join("، ");
         const title = `${locText(focusItem, "title")} (${focusItem.year || ""}) — ${focusItem.rating || 4.8}★ | StreamFlix AI`;
-        const desc = `${locText(focusItem, "desc")} | ${typeLabel(focusItem.type)} • ${locGenre(focusItem.genre)} • ${locCountry(focusItem.country)}`;
+        const desc = `${locText(focusItem, "desc")} | ${typeLabel(focusItem.type)} • ${genresText} • ${locCountry(focusItem.country)}`;
         $("seoTitle").textContent = title;
         $("seoDesc").setAttribute("content", desc);
         $("ogTitle").setAttribute("content", title);
@@ -3120,7 +3393,7 @@
           "name": locText(focusItem, "title"),
           "description": locText(focusItem, "desc"),
           "datePublished": String(focusItem.year || ""),
-          "genre": locGenre(focusItem.genre),
+          "genre": getItemGenres(focusItem).map(locGenre),
           "image": focusItem.poster || undefined,
           "aggregateRating": {
             "@type": "AggregateRating",
@@ -3143,7 +3416,7 @@
         : "StreamFlix AI — مشاهدة أفلام، مسلسلات، وأنمي أونلاين";
       const defaultDesc = catalog.length
         ? `تصفح وشاهد ${catalog.length} عمل من الأفلام والمسلسلات والأنمي مع بحث فوري ودعم كامل للشبكات الضعيفة.`
-        : "منصة عرض سينمائية سريعة للأفلام والمسلسلات والأنمي مع بحث فوري ودعم للشبكات الضعيفة.";
+        : "منصة عرض سينمائية سريعة للأفلام والمسلسلات والأنمي مع بحث فوري ودعم كامل للشبكات الضعيفة.";
 
       $("seoTitle").textContent = defaultTitle;
       $("seoDesc").setAttribute("content", defaultDesc);
@@ -3173,6 +3446,9 @@
         else if (yearNum <= 2014) labels.push("كلاسيكي", "مترجم");
         else labels.push("الأعلى تقييماً", "حصري");
       }
+      const genres = getItemGenres(item);
+      const validGenres = genres.filter((g) => GENRES_LIST.includes(g));
+      const finalGenres = validGenres.length ? validGenres : (item.type === "anime" ? ["أنمي", "مغامرة"] : ["أكشن"]);
       const country = item.country && COUNTRIES_LIST.includes(item.country) ? item.country : COUNTRIES_LIST[index % COUNTRIES_LIST.length];
       const rating = Math.max(1, Math.min(5, Number(item.rating) || 4.7));
       const inProgressBonus = getItemProgressPercent(item.id) > 0 && getItemProgressPercent(item.id) < 100 ? 40 : 0;
@@ -3187,6 +3463,8 @@
 
       return {
         ...item,
+        genres: finalGenres,
+        genre: finalGenres[0],
         poster: item.poster || FALLBACK_POSTER,
         ageRating: item.ageRating || (item.type === "anime" ? "G" : "+13"),
         country,
@@ -3215,6 +3493,10 @@
     }, 45000);
 
     function renderStatsBadges() {
+      if (!canManageCatalog()) {
+        $("statsBadges").innerHTML = "";
+        return;
+      }
       const m = catalog.filter((i) => i.type === "movie").length;
       const s = catalog.filter((i) => i.type === "series").length;
       const a = catalog.filter((i) => i.type === "anime").length;
@@ -3244,27 +3526,18 @@
     }
 
     function updateContinueWatchingBtn() {
-      const scoped = getScopedProgressStore();
-      const keys = Object.keys(scoped).filter((k) => {
-        const pct = getItemProgressPercent(k);
-        return pct > 0 && pct < 100;
-      });
-      if (!keys.length) {
+      const latest = getLatestInProgressEntry();
+      if (!latest) {
         $("continueWatchingBtn").style.display = "none";
         return;
       }
-      const lastId = keys[keys.length - 1];
-      const found = catalog.find((i) => i.id === lastId);
-      if (found) {
-        const pct = getItemProgressPercent(found.id);
-        $("continueWatchingBtn").style.display = "inline-flex";
-        $("continueWatchingBtn").textContent = isEn()
-          ? `↻ Resume: ${locText(found, "title")} (${pct}%)`
-          : `↻ استئناف: ${locText(found, "title")} (${pct}%)`;
-        $("continueWatchingBtn").onclick = () => openItemModal(found);
-      } else {
-        $("continueWatchingBtn").style.display = "none";
-      }
+      const { item, entry, pct } = latest;
+      const timeLbl = entry.seconds > 0 ? ` • ${formatTimecode(entry.seconds)}` : "";
+      $("continueWatchingBtn").style.display = "inline-flex";
+      $("continueWatchingBtn").textContent = isEn()
+        ? `↻ Resume: ${locText(item, "title")} (${pct}%${timeLbl})`
+        : `↻ متابعة المشاهدة: ${locText(item, "title")} (${pct}%${timeLbl})`;
+      $("continueWatchingBtn").onclick = () => openItemModal(item, { forceResume: true });
     }
 
     function restartHeroAutoTimer() {
@@ -3308,7 +3581,8 @@
       applyAmbientBackdrop(item);
 
       const badgeText = item.ribbon || locLabel(item.labels?.[0] || "حصري");
-      $("heroBadge").textContent = `${badgeText} • ${typeLabel(item.type)} • ${locGenre(item.genre)} • ${locCountry(item.country)}`;
+      const genresJoined = getItemGenres(item).map(locGenre).join(" • ");
+      $("heroBadge").textContent = `${badgeText} • ${typeLabel(item.type)} • ${genresJoined} • ${locCountry(item.country)}`;
       $("heroRatingLine").textContent = `${isEn() ? "Rating" : "التقييم"}: ${formatStarRating(item.rating)}`;
       $("heroAgeChip").textContent = item.ageRating || "+13";
       $("heroTitle").textContent = locText(item, "title");
@@ -3377,7 +3651,93 @@
       showToast(isEn() ? "Direct link copied" : "تم نسخ رابط العمل المباشر", "success");
     }
 
-    function createPosterCard(item, showAdminActions = false) {
+    function getCurrentActiveVideoUrl() {
+      if (!currentItem) return "";
+      const srvIdx = Number($("serverSelect").value) || 0;
+      const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
+      if (hasEpisodes) {
+        const season = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
+        const ep = season?.episodes?.[currentEpIdx] || season?.episodes?.[0];
+        if (!ep) return "";
+        return (srvIdx === 1 && ep.backupVideo) ? ep.backupVideo : (ep.video || ep.backupVideo || "");
+      }
+      return (srvIdx === 1 && currentItem.backupVideo) ? currentItem.backupVideo : (currentItem.video || currentItem.backupVideo || "");
+    }
+
+    function getCurrentActiveSubtitles() {
+      if (!currentItem) return { ar: "", en: "" };
+      const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
+      if (hasEpisodes) {
+        const season = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
+        const ep = season?.episodes?.[currentEpIdx] || season?.episodes?.[0];
+        return {
+          ar: ep?.subAr || currentItem.subAr || "",
+          en: ep?.subEn || currentItem.subEn || ""
+        };
+      }
+      return {
+        ar: currentItem.subAr || "",
+        en: currentItem.subEn || ""
+      };
+    }
+
+    async function downloadCurrentMedia() {
+      const url = getCurrentActiveVideoUrl().trim();
+      if (!url) {
+        showToast(isEn() ? "No downloadable video link available" : "لا يوجد رابط تحميل متاح لهذا العمل أو الحلقة", "warn");
+        return;
+      }
+
+      if (url.toLowerCase().includes(".m3u8")) {
+        showToast(
+          isEn() ? "HLS stream (.m3u8) opened in new tab" : "رابط البث المباشر (.m3u8) غير قابل للتنزيل كملف واحد — تم فتحه في تبويب",
+          "info"
+        );
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const cleanTitle = (locText(currentItem, "title") || "media")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .trim();
+      const epSuffix = Array.isArray(currentItem?.seasons) && currentItem.seasons.length
+        ? `_S${currentSeasonIdx + 1}E${currentEpIdx + 1}`
+        : "";
+      const fileName = `${cleanTitle}${epSuffix}.mp4`;
+
+      try {
+        showToast(isEn() ? "Preparing download..." : "جاري تجهيز التحميل...", "info");
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("Fetch failed");
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        showToast(isEn() ? "Download started" : "بدأ تحميل الملف", "success");
+      } catch (_) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(
+          isEn() ? "Opened video link for browser download" : "تم فتح رابط الفيديو للتحميل عبر المتصفح",
+          "info"
+        );
+      }
+    }
+
+    $("modalDownloadBtn").addEventListener("click", downloadCurrentMedia);
+
+    function createPosterCard(item, showAdminActions = false, isContinueShelf = false) {
       const card = document.createElement("article");
       card.className = "poster-card";
       card.tabIndex = 0;
@@ -3385,12 +3745,24 @@
       const title = locText(item, "title");
       const country = locCountry(item.country);
       const progressPct = getItemProgressPercent(item.id);
+      const savedEntry = getScopedProgressStore()[item.id];
+      const hasSavedSec = progressPct > 0 && progressPct < 100 && Number(savedEntry?.seconds) > 0;
+      const inListNow = isInList(item.id);
+      const genresTag = getItemGenres(item).slice(0, 2).map(locGenre).join(" • ");
 
       card.innerHTML = `
         <div class="poster-frame">
+          ${isContinueShelf ? `<button type="button" class="remove-continue-btn" title="${isEn() ? "Remove from Continue Watching" : "إزالة من متابعة المشاهدة"}">✕</button>` : ""}
           <span class="corner-n">N</span>
           ${item.top10 ? `<div class="top10-badge">TOP<br/>10</div>` : ""}
           <img src="${item.poster || FALLBACK_POSTER}" alt="${title}" loading="lazy" decoding="async" />
+          <div class="hover-preview-overlay">
+            <div class="hover-actions-row">
+              <button type="button" class="hover-circle-btn play-primary" title="${isEn() ? "Play" : "تشغيل"}">▶</button>
+              <button type="button" class="hover-circle-btn hover-list-btn" title="${isEn() ? "My List" : "قائمتي"}">${inListNow ? "✓" : "+"}</button>
+            </div>
+            <div class="hover-meta-tags">${item.year || ""} • ${item.ageRating || "+13"}<br/>${genresTag}</div>
+          </div>
           <div class="status-ribbon-wrap">
             ${item.ribbon ? `<span class="ribbon-tag">${item.ribbon}</span>` : ""}
             ${item.showWatchNow ? `<span class="ribbon-watch">Watch Now</span>` : ""}
@@ -3403,7 +3775,9 @@
           <div class="poster-name" title="${title}">${title}</div>
           <div class="poster-meta-sub">
             <span class="poster-stars">${formatStarRating(item.rating)}</span>
-            ${progressPct > 0 ? `<span class="poster-progress-label">▶ ${progressPct}%</span>` : `<span>${country}</span>`}
+            ${hasSavedSec
+              ? `<span class="poster-progress-label">▶ ${formatTimecode(savedEntry.seconds)}</span>`
+              : (progressPct > 0 ? `<span class="poster-progress-label">▶ ${progressPct}%</span>` : `<span>${country}</span>`)}
           </div>
           <div class="poster-mini-actions" style="display:${showAdminActions ? "flex" : "none"};">
             <button type="button" class="mini-act edit">✎ ${isEn() ? "Edit" : "تعديل"}</button>
@@ -3414,6 +3788,19 @@
 
       const imgEl = card.querySelector("img");
       imgEl.addEventListener("error", () => { imgEl.src = FALLBACK_POSTER; });
+
+      const removeContBtn = card.querySelector(".remove-continue-btn");
+      if (removeContBtn) {
+        removeContBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeFromContinueWatching(item.id);
+        });
+      }
+
+      card.querySelector(".hover-list-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleList(item.id);
+      });
 
       card.querySelector(".mini-act.edit").addEventListener("click", (e) => {
         e.stopPropagation();
@@ -3427,13 +3814,13 @@
 
       card.addEventListener("click", () => {
         maybeTriggerCardAd();
-        openItemModal(item);
+        openItemModal(item, { forceResume: hasSavedSec });
       });
 
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          openItemModal(item);
+          openItemModal(item, { forceResume: hasSavedSec });
         }
       });
 
@@ -3461,7 +3848,7 @@
       header.innerHTML = `
         <div class="shelf-title-group">
           <h2 class="shelf-title">${shelfDef.title}</h2>
-          <button type="button" class="netflix-open-btn">${isEn() ? "Explore All ›" : "فتح القسم ›"}</button>
+          <button type="button" class="netflix-open-btn">${isEn() ? "Explore All ›" : "استعراض الكل ›"}</button>
         </div>
       `;
 
@@ -3476,16 +3863,17 @@
 
       const row = document.createElement("div");
       row.className = "shelf-row";
+      const isContinueShelf = shelfDef.sectionId === "continue_watching";
 
       items.forEach((item, idx) => {
         if (shelfDef.isTop10) {
           const wrap = document.createElement("div");
           wrap.className = "top10-item";
           wrap.innerHTML = `<span class="rank-big-num">${idx + 1}</span>`;
-          wrap.appendChild(createPosterCard(item, showAdminActions));
+          wrap.appendChild(createPosterCard(item, showAdminActions, false));
           row.appendChild(wrap);
         } else {
-          row.appendChild(createPosterCard(item, showAdminActions));
+          row.appendChild(createPosterCard(item, showAdminActions, isContinueShelf));
         }
       });
 
@@ -3520,10 +3908,17 @@
         return shelves;
       }
 
-      const continueItems = filtered.filter((i) => {
-        const pct = getItemProgressPercent(i.id);
-        return pct > 0 && pct < 100;
-      });
+      const continueItems = filtered
+        .filter((i) => {
+          const pct = getItemProgressPercent(i.id);
+          return pct > 0 && pct < 100;
+        })
+        .sort((a, b) => {
+          const tsA = Number(getScopedProgressStore()[a.id]?.updatedAt || 0);
+          const tsB = Number(getScopedProgressStore()[b.id]?.updatedAt || 0);
+          return tsB - tsA;
+        });
+
       if (continueItems.length) {
         shelves.push({
           sectionId: "continue_watching",
@@ -3544,9 +3939,9 @@
         });
       }
 
-      const genresPresent = Array.from(new Set(filtered.map((i) => i.genre).filter(Boolean)));
+      const genresPresent = Array.from(new Set(filtered.flatMap((i) => getItemGenres(i)).filter(Boolean)));
       genresPresent.forEach((gnr) => {
-        const matched = filtered.filter((i) => i.genre === gnr);
+        const matched = filtered.filter((i) => getItemGenres(i).includes(gnr));
         if (matched.length) {
           shelves.push({
             sectionId: `genre_${gnr}`,
@@ -3589,7 +3984,7 @@
 
       if (!targetSection && activeSectionPageId?.startsWith("genre_")) {
         const gName = activeSectionPageId.replace("genre_", "");
-        const items = allFiltered.filter((i) => i.genre === gName);
+        const items = allFiltered.filter((i) => getItemGenres(i).includes(gName));
         targetSection = {
           sectionId: activeSectionPageId,
           title: locGenre(gName),
@@ -3645,7 +4040,7 @@
       const tEn = normalizeSearchText(item.title_en);
       const dAr = normalizeSearchText(item.desc);
       const dEn = normalizeSearchText(item.desc_en);
-      const g = normalizeSearchText(item.genre);
+      const g = normalizeSearchText(getItemGenres(item).join(" "));
       const c = normalizeSearchText(item.country);
       const y = normalizeSearchText(item.year);
 
@@ -3673,7 +4068,8 @@
             activeTab === "all" ||
             (activeTab === "mylist" && isInList(item.id)) ||
             item.type === activeTab;
-          const matchesGenre = g === "all" || item.genre === g;
+          const itemGenres = getItemGenres(item);
+          const matchesGenre = g === "all" || itemGenres.includes(g);
           const matchesCountry = cty === "all" || item.country === cty;
 
           const pct = getItemProgressPercent(item.id);
@@ -3745,6 +4141,7 @@
       clearAutoNext(false);
       currentSeasonIdx = target.sIdx;
       currentEpIdx = target.eIdx;
+      pendingResumeSeconds = 0;
       renderSeasonsAndEpisodes();
     }
 
@@ -3766,8 +4163,11 @@
 
     function updatePlayerProgressReadout(pct, secondsVal) {
       const safePct = Math.max(0, Math.min(100, Math.round(pct || 0)));
-      const secText = secondsVal > 0 ? ` (${Math.floor(secondsVal)}s)` : "";
-      $("playerProgressText").textContent = isEn() ? `Saved Progress: ${safePct}%${secText}` : `نقطة التوقف المحفوظة: ${safePct}%${secText}`;
+      const secNum = Math.max(0, Math.floor(Number(secondsVal) || 0));
+      const timeLbl = secNum > 0 ? ` • ${formatTimecode(secNum)}` : "";
+      $("playerProgressText").textContent = isEn()
+        ? `Saved Progress: ${safePct}%${timeLbl}`
+        : `نقطة التوقف: ${safePct}%${timeLbl}`;
       $("playerSyncHint").textContent = currentFirebaseUser?.uid
         ? (isEn() ? "✓ Cloud synced" : "✓ محفوظ سحابياً")
         : (isEn() ? "Sign in to sync across devices" : "سجّل دخولك لمزامنة التقدم");
@@ -3777,12 +4177,17 @@
       if (!id) return;
       const scoped = getScopedProgressStore();
       const prev = scoped[id] || {};
-      const pct = durSec > 0 ? Math.max(0, Math.min(100, Math.round((curSec / durSec) * 100))) : (prev.percent || 5);
+      const validCur = Number.isFinite(curSec) && curSec > 0 ? Math.floor(curSec) : Number(prev.seconds || 0);
+      const validDur = Number.isFinite(durSec) && durSec > 0 ? Math.floor(durSec) : Number(prev.duration || 0);
+      const pct = validDur > 0
+        ? Math.max(0, Math.min(100, Math.round((validCur / validDur) * 100)))
+        : (prev.percent || 1);
+
       scoped[id] = {
         sIdx,
         eIdx,
-        seconds: Math.max(0, Math.floor(curSec || prev.seconds || 0)),
-        duration: Math.max(0, Math.floor(durSec || prev.duration || 0)),
+        seconds: validCur,
+        duration: validDur,
         percent: pct,
         completed: pct >= 98,
         updatedAt: Date.now()
@@ -3792,56 +4197,173 @@
       await persistUserListsToFirestore(forceCloud);
     }
 
-    function applySubtitleTrack(mode) {
+    function srtToVtt(srtText) {
+      const vttBody = String(srtText || "")
+        .replace(/\r+/g, "")
+        .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+      return "WEBVTT\n\n" + vttBody;
+    }
+
+    async function applySubtitleTrack(mode) {
       const vp = $("videoPlayer");
       vp.querySelectorAll("track").forEach((t) => t.remove());
       if (mode === "off") return;
-      const vtt = mode === "ar"
-        ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0Aترجمة عربية مفعّلة — StreamFlix AI"
-        : "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0AEnglish subtitles active — StreamFlix AI";
+
+      const subs = getCurrentActiveSubtitles();
+      const rawUrl = (mode === "ar" ? subs.ar : subs.en).trim();
+
+      let trackSrc = "";
+      if (rawUrl) {
+        if (rawUrl.toLowerCase().endsWith(".srt")) {
+          try {
+            const res = await fetch(rawUrl);
+            const srtTxt = await res.text();
+            const vttBlob = new Blob([srtToVtt(srtTxt)], { type: "text/vtt" });
+            trackSrc = URL.createObjectURL(vttBlob);
+          } catch (_) {
+            trackSrc = rawUrl;
+          }
+        } else {
+          trackSrc = rawUrl;
+        }
+      } else {
+        trackSrc = mode === "ar"
+          ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0Aترجمة عربية مفعّلة — StreamFlix AI"
+          : "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0AEnglish subtitles active — StreamFlix AI";
+      }
+
       const track = document.createElement("track");
       track.kind = "subtitles";
       track.label = mode === "ar" ? "العربية" : "English";
       track.srclang = mode;
-      track.src = vtt;
+      track.src = trackSrc;
       track.default = true;
       vp.appendChild(track);
       if (vp.textTracks[0]) vp.textTracks[0].mode = "showing";
     }
 
-    function playVideoSource(primarySrc, backupSrc, titleLabel, resumeSeconds = 0) {
+    function destroyHlsInstance() {
+      if (hlsInstance) {
+        try { hlsInstance.destroy(); } catch (_) {}
+        hlsInstance = null;
+      }
+      $("qualitySelect").style.display = "none";
+      $("qualitySelectLabel").style.display = "none";
+      $("qualitySelect").innerHTML = `<option value="-1">تلقائي (Auto)</option>`;
+    }
+
+    function seekToExactSecond(vp, targetSec) {
+      const sec = Math.max(0, Number(targetSec) || 0);
+      if (sec <= 0) return;
+      try {
+        if (typeof vp.fastSeek === "function") {
+          vp.fastSeek(sec);
+        } else {
+          vp.currentTime = sec;
+        }
+      } catch (_) {
+        try { vp.currentTime = sec; } catch (__) {}
+      }
+    }
+
+    function playVideoSource(primarySrc, backupSrc, titleLabel, resumeSeconds = 0, announceResume = false) {
       clearAutoNext(false);
       dismissedForCurrentEp = false;
+      destroyHlsInstance();
+
       $("modalTitle").textContent = titleLabel;
+      $("serverSelect").value = playerPrefs.server || "0";
+      $("speedSelect").value = playerPrefs.speed || "1";
+      $("subtitleSelect").value = playerPrefs.subtitle || "off";
+
       const srvIdx = Number($("serverSelect").value) || 0;
       const chosenSrc = (srvIdx === 1 && backupSrc) ? backupSrc : primarySrc;
       const vp = $("videoPlayer");
       if (!chosenSrc) return;
-      vp.src = chosenSrc;
-      vp.playbackRate = Number($("speedSelect").value) || 1;
-      applySubtitleTrack($("subtitleSelect").value);
 
-      const onMeta = () => {
-        if (resumeSeconds > 2 && Number.isFinite(vp.duration) && resumeSeconds < vp.duration - 5) {
-          try { vp.currentTime = resumeSeconds; } catch (_) {}
+      const targetSec = Math.max(0, Number(resumeSeconds) || 0);
+      let didSeek = false;
+
+      const applyResumePosition = () => {
+        if (didSeek || targetSec <= 0) return;
+        const hasDur = Number.isFinite(vp.duration) && vp.duration > 0;
+        if (!hasDur || targetSec < vp.duration - 2) {
+          didSeek = true;
+          seekToExactSecond(vp, targetSec);
+          if (announceResume) {
+            showToast(
+              isEn()
+                ? `Resuming at ${formatTimecode(targetSec)}`
+                : `تم الاستئناف عند الدقيقة/الثانية ${formatTimecode(targetSec)}`,
+              "info"
+            );
+          }
         }
-        vp.removeEventListener("loadedmetadata", onMeta);
       };
-      vp.addEventListener("loadedmetadata", onMeta);
-      vp.play().catch(() => {});
+
+      const onLoadedMeta = () => applyResumePosition();
+      const onCanPlay = () => {
+        applyResumePosition();
+        vp.removeEventListener("loadedmetadata", onLoadedMeta);
+        vp.removeEventListener("canplay", onCanPlay);
+      };
+
+      vp.addEventListener("loadedmetadata", onLoadedMeta);
+      vp.addEventListener("canplay", onCanPlay);
+
+      const isHls = chosenSrc.toLowerCase().includes(".m3u8");
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls({ enableWorker: true });
+        hlsInstance.loadSource(chosenSrc);
+        hlsInstance.attachMedia(vp);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, (_, data) => {
+          if (Array.isArray(data.levels) && data.levels.length > 1) {
+            $("qualitySelect").style.display = "inline-block";
+            $("qualitySelectLabel").style.display = "inline-block";
+            $("qualitySelect").innerHTML = `<option value="-1">${isEn() ? "Auto" : "تلقائي"}</option>` +
+              data.levels.map((lvl, idx) => `<option value="${idx}">${lvl.height ? lvl.height + "p" : "Level " + (idx + 1)}</option>`).join("");
+          }
+          vp.playbackRate = Number($("speedSelect").value) || 1;
+          vp.play().catch(() => {});
+        });
+      } else {
+        vp.src = chosenSrc;
+        vp.playbackRate = Number($("speedSelect").value) || 1;
+        vp.play().catch(() => {});
+      }
+
+      applySubtitleTrack($("subtitleSelect").value);
     }
+
+    $("qualitySelect").addEventListener("change", () => {
+      if (hlsInstance) {
+        hlsInstance.currentLevel = Number($("qualitySelect").value);
+      }
+    });
 
     function renderSeasonsAndEpisodes() {
       clearAutoNext(false);
       const scoped = getScopedProgressStore();
       const saved = scoped[currentItem.id] || {};
-      const resumeSec = (saved.sIdx === currentSeasonIdx && saved.eIdx === currentEpIdx) ? Number(saved.seconds || 0) : 0;
+      const sameEp = saved.sIdx === currentSeasonIdx && saved.eIdx === currentEpIdx;
+      const resumeSec = pendingResumeSeconds > 0
+        ? pendingResumeSeconds
+        : (sameEp ? Number(saved.seconds || 0) : 0);
+      const shouldAnnounce = pendingResumeSeconds > 0 || (sameEp && resumeSec > 0);
+      pendingResumeSeconds = 0;
+
       const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
 
       if (!hasEpisodes) {
         $("episodesBox").style.display = "none";
-        saveDetailedProgress(currentItem.id, 0, 0, resumeSec || 5, 0, true);
-        playVideoSource(currentItem.video, currentItem.backupVideo, `${locText(currentItem, "title")} (${currentItem.year})`, resumeSec);
+        saveDetailedProgress(currentItem.id, 0, 0, resumeSec, saved.duration || 0, true);
+        playVideoSource(
+          currentItem.video,
+          currentItem.backupVideo,
+          `${locText(currentItem, "title")} (${currentItem.year})`,
+          resumeSec,
+          shouldAnnounce
+        );
         return;
       }
 
@@ -3861,23 +4383,37 @@
       const epName = isEn() ? (ep.name_en || ep.name) : ep.name;
       const sName = isEn() ? (season.title_en || season.title) : season.title;
 
-      saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, resumeSec || 5, 0, true);
-      playVideoSource(ep.video, ep.backupVideo, `${locText(currentItem, "title")} — ${sName} / ${epName}`, resumeSec);
+      saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, resumeSec, saved.duration || 0, true);
+      playVideoSource(
+        ep.video,
+        ep.backupVideo,
+        `${locText(currentItem, "title")} — ${sName} / ${epName}`,
+        resumeSec,
+        shouldAnnounce
+      );
 
       $("episodesList").innerHTML = "";
       season.episodes.forEach((episode, eIdx) => {
         const card = document.createElement("div");
         card.className = "ep-card" + (eIdx === currentEpIdx ? " active" : "");
         const eTitle = isEn() ? (episode.name_en || episode.name) : episode.name;
-        card.innerHTML = `<strong>${eTitle}</strong><span>${isEn() ? "Duration" : "المدة"}: ${episode.duration || "—"}</span>`;
-        card.addEventListener("click", () => { currentEpIdx = eIdx; renderSeasonsAndEpisodes(); });
+        const epBadge = (sameEp && Number(saved.seconds) > 0 && eIdx === currentEpIdx)
+          ? ` • ▶ ${formatTimecode(saved.seconds)}`
+          : "";
+        card.innerHTML = `<strong>${eTitle}</strong><span>${isEn() ? "Duration" : "المدة"}: ${episode.duration || "—"}${epBadge}</span>`;
+        card.addEventListener("click", () => {
+          currentEpIdx = eIdx;
+          pendingResumeSeconds = 0;
+          renderSeasonsAndEpisodes();
+        });
         $("episodesList").appendChild(card);
       });
     }
 
     function renderSimilarItems(item) {
+      const itemGenres = getItemGenres(item);
       const similar = catalog
-        .filter((c) => c.id !== item.id && (c.genre === item.genre || c.type === item.type))
+        .filter((c) => c.id !== item.id && (getItemGenres(c).some((g) => itemGenres.includes(g)) || c.type === item.type))
         .slice(0, 6);
       $("similarGrid").innerHTML = similar.length
         ? similar.map((sim) => `
@@ -3896,7 +4432,7 @@
       });
     }
 
-    function openItemModal(item) {
+    function openItemModal(item, opts = {}) {
       if (!item) return;
       currentItem = item;
       applyAutoSEO(item);
@@ -3909,9 +4445,17 @@
       const saved = scoped[item.id];
       currentSeasonIdx = saved ? Math.min(saved.sIdx || 0, Math.max(0, (item.seasons?.length || 1) - 1)) : 0;
       currentEpIdx = saved ? Math.min(saved.eIdx || 0, Math.max(0, (item.seasons?.[currentSeasonIdx]?.episodes?.length || 1) - 1)) : 0;
+      pendingResumeSeconds = (opts.forceResume || (saved && Number(saved.seconds) > 0 && !saved.completed))
+        ? Number(saved?.seconds || 0)
+        : 0;
+
+      const genresList = getItemGenres(item);
+      $("infoGenresRow").innerHTML = genresList
+        .map((g) => `<span class="genre-pill">${locGenre(g)}</span>`)
+        .join("");
 
       $("infoTitle").textContent = `${locText(item, "title")} (${item.year}) • ${item.ageRating || "+13"} • ${formatStarRating(item.rating)}`;
-      $("infoDesc").textContent = `${locText(item, "desc")} (${typeLabel(item.type)} • ${locGenre(item.genre)} • ${locCountry(item.country)})`;
+      $("infoDesc").textContent = `${locText(item, "desc")} (${typeLabel(item.type)} • ${locCountry(item.country)})`;
       $("modalShareBtn").onclick = () => copyShareLink(item);
       updatePlayerProgressReadout(getItemProgressPercent(item.id), saved?.seconds || 0);
       updateModalListBtn();
@@ -3929,10 +4473,12 @@
 
     function closePlayer() {
       const vp = $("videoPlayer");
-      if (currentItem?.id && Number.isFinite(vp.duration) && vp.duration > 0 && Number.isFinite(vp.currentTime) && vp.currentTime > 0) {
-        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, vp.duration, true);
+      if (currentItem?.id && Number.isFinite(vp.currentTime) && vp.currentTime > 0) {
+        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
+        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, dur, true);
       }
       clearAutoNext(false);
+      destroyHlsInstance();
       $("skipIntroBtn").classList.remove("show");
       document.body.classList.remove("theater-mode");
       vp.pause();
@@ -3944,27 +4490,143 @@
       applyAutoSEO(null);
     }
 
-    function renderLabelsPickerUI() {
-      $("newLabelsPicker").innerHTML = SEVEN_LABELS.map((lbl, idx) =>
-        `<label><input type="checkbox" value="${lbl}" ${idx < 2 ? "checked" : ""} /> ${lbl}</label>`
-      ).join("");
+    function renderGenresPickerUI(selectedGenres = []) {
+      const activeList = Array.isArray(selectedGenres) && selectedGenres.length ? selectedGenres : ["أكشن"];
+      $("newGenresPicker").innerHTML = GENRES_LIST.map((gnr) => {
+        const checked = activeList.includes(gnr) ? "checked" : "";
+        return `<label><input type="checkbox" value="${gnr}" ${checked} /> <span>${gnr} (${GENRE_EN_MAP[gnr] || gnr})</span></label>`;
+      }).join("");
     }
+
+    function renderLabelsPickerUI(selectedLabels = null) {
+      $("newLabelsPicker").innerHTML = SEVEN_LABELS.map((lbl, idx) => {
+        const isChecked = Array.isArray(selectedLabels) ? selectedLabels.includes(lbl) : idx < 2;
+        return `<label><input type="checkbox" value="${lbl}" ${isChecked ? "checked" : ""} /> <span>${lbl}</span></label>`;
+      }).join("");
+    }
+
+    function renderVisualSeasonsBuilder() {
+      const box = $("visualSeasonsBuilder");
+      box.innerHTML = "";
+      if (!visualSeasonsData.length) {
+        visualSeasonsData = [{
+          seasonNumber: 1,
+          title: "الموسم الأول",
+          title_en: "Season 1",
+          episodes: [{ ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "45 د", video: "", backupVideo: "" }]
+        }];
+      }
+
+      visualSeasonsData.forEach((season, sIdx) => {
+        const sDiv = document.createElement("div");
+        sDiv.className = "season-block";
+        sDiv.innerHTML = `
+          <div class="season-block-head">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="text" class="s-title-ar" value="${season.title || `الموسم ${sIdx + 1}`}" placeholder="اسم الموسم (عربي)" style="width:150px;" />
+              <input type="text" class="s-title-en" value="${season.title_en || `Season ${sIdx + 1}`}" placeholder="Season Name (EN)" style="width:150px;" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-accent add-ep-btn" style="padding:4px 9px;font-size:0.74rem;">+ حلقة</button>
+              ${visualSeasonsData.length > 1 ? `<button type="button" class="btn btn-red del-season-btn" style="padding:4px 9px;font-size:0.74rem;">حذف الموسم</button>` : ""}
+            </div>
+          </div>
+          <div class="eps-container"></div>
+        `;
+
+        sDiv.querySelector(".s-title-ar").addEventListener("input", (e) => { season.title = e.target.value; syncVisualToJson(); });
+        sDiv.querySelector(".s-title-en").addEventListener("input", (e) => { season.title_en = e.target.value; syncVisualToJson(); });
+        sDiv.querySelector(".add-ep-btn").addEventListener("click", () => {
+          const nextNum = (season.episodes?.length || 0) + 1;
+          season.episodes.push({ ep: nextNum, name: `الحلقة ${nextNum}`, name_en: `Episode ${nextNum}`, duration: "45 د", video: "", backupVideo: "" });
+          syncVisualToJson();
+          renderVisualSeasonsBuilder();
+        });
+
+        const delS = sDiv.querySelector(".del-season-btn");
+        if (delS) {
+          delS.addEventListener("click", () => {
+            visualSeasonsData.splice(sIdx, 1);
+            syncVisualToJson();
+            renderVisualSeasonsBuilder();
+          });
+        }
+
+        const epsContainer = sDiv.querySelector(".eps-container");
+        (season.episodes || []).forEach((ep, eIdx) => {
+          const row = document.createElement("div");
+          row.className = "ep-builder-row";
+          row.innerHTML = `
+            <input type="text" class="ep-name" value="${ep.name || ""}" placeholder="اسم الحلقة" />
+            <input type="text" class="ep-dur" value="${ep.duration || ""}" placeholder="المدة (45 د)" />
+            <input type="url" class="ep-vid" value="${ep.video || ""}" placeholder="رابط الحلقة (.mp4 أو .m3u8)" />
+            <input type="url" class="ep-bak" value="${ep.backupVideo || ""}" placeholder="سيرفر احتياطي (اختياري)" />
+            <button type="button" class="btn btn-secondary del-ep-btn" style="padding:5px 8px;">✕</button>
+          `;
+          row.querySelector(".ep-name").addEventListener("input", (e) => { ep.name = e.target.value; ep.name_en = `Episode ${eIdx + 1}`; syncVisualToJson(); });
+          row.querySelector(".ep-dur").addEventListener("input", (e) => { ep.duration = e.target.value; syncVisualToJson(); });
+          row.querySelector(".ep-vid").addEventListener("input", (e) => { ep.video = e.target.value; syncVisualToJson(); });
+          row.querySelector(".ep-bak").addEventListener("input", (e) => { ep.backupVideo = e.target.value; syncVisualToJson(); });
+          row.querySelector(".del-ep-btn").addEventListener("click", () => {
+            season.episodes.splice(eIdx, 1);
+            syncVisualToJson();
+            renderVisualSeasonsBuilder();
+          });
+          epsContainer.appendChild(row);
+        });
+
+        box.appendChild(sDiv);
+      });
+      syncVisualToJson();
+    }
+
+    function syncVisualToJson() {
+      $("newSeasonsJson").value = JSON.stringify(visualSeasonsData, null, 2);
+    }
+
+    $("addVisualSeasonBtn").addEventListener("click", () => {
+      const nextS = visualSeasonsData.length + 1;
+      visualSeasonsData.push({
+        seasonNumber: nextS,
+        title: `الموسم ${nextS}`,
+        title_en: `Season ${nextS}`,
+        episodes: [{ ep: 1, name: "الحلقة 1", name_en: "Episode 1", duration: "45 د", video: "", backupVideo: "" }]
+      });
+      renderVisualSeasonsBuilder();
+    });
+
+    $("toggleJsonEditorBtn").addEventListener("click", () => {
+      isRawJsonMode = !isRawJsonMode;
+      if (!isRawJsonMode) {
+        try {
+          const parsed = JSON.parse($("newSeasonsJson").value);
+          if (Array.isArray(parsed)) visualSeasonsData = parsed;
+        } catch (_) {}
+        renderVisualSeasonsBuilder();
+      }
+      $("visualSeasonsBuilder").style.display = isRawJsonMode ? "none" : "block";
+      $("newSeasonsJson").style.display = isRawJsonMode ? "block" : "none";
+    });
 
     function toggleFormFieldsByType() {
       const movie = $("newType").value === "movie";
-      $("movieVideoField").style.display = movie ? "grid" : "none";
+      $("movieVideoField").style.display = movie ? "block" : "none";
       $("seasonsJsonField").style.display = movie ? "none" : "flex";
+      if (!movie) renderVisualSeasonsBuilder();
     }
 
     function openAddModal() {
       if (!canManageCatalog()) return;
       editingItemId = null;
+      isRawJsonMode = false;
+      visualSeasonsData = [];
       $("formModalTitle").textContent = "إضافة عمل جديد إلى Firestore";
       $("submitFormBtn").textContent = "حفظ في Firestore";
       $("addItemForm").reset();
       $("newYear").value = "2026";
       $("newRating").value = "4.8";
-      renderLabelsPickerUI();
+      renderGenresPickerUI(["أكشن"]);
+      renderLabelsPickerUI(null);
       toggleFormFieldsByType();
       $("addModal").classList.add("open");
     }
@@ -3972,11 +4634,12 @@
     function openEditModal(item) {
       if (!canManageCatalog() || !item) return;
       editingItemId = item.id;
+      isRawJsonMode = false;
       $("formModalTitle").textContent = `تعديل: ${item.title}`;
       $("submitFormBtn").textContent = "تحديث البيانات في Firestore";
-      renderLabelsPickerUI();
+      renderGenresPickerUI(getItemGenres(item));
+      renderLabelsPickerUI(Array.isArray(item.labels) ? item.labels : []);
       $("newType").value = item.type || "movie";
-      $("newGenre").value = item.genre || "خيال علمي";
       $("newCountry").value = item.country || "الولايات المتحدة";
       $("newYear").value = item.year || "2026";
       $("newRating").value = item.rating || "4.8";
@@ -3987,15 +4650,12 @@
       $("newPoster").value = item.poster || "";
       $("newVideo").value = item.video || "";
       $("newBackupVideo").value = item.backupVideo || "";
+      $("newSubAr").value = item.subAr || "";
+      $("newSubEn").value = item.subEn || "";
       $("newDesc").value = item.desc || "";
       $("newDescEn").value = item.desc_en || "";
-      if (Array.isArray(item.seasons)) {
-        $("newSeasonsJson").value = JSON.stringify(item.seasons, null, 2);
-      }
-      const labels = Array.isArray(item.labels) ? item.labels : [];
-      $("newLabelsPicker").querySelectorAll("input[type='checkbox']").forEach((cb) => {
-        cb.checked = labels.includes(cb.value);
-      });
+      visualSeasonsData = Array.isArray(item.seasons) ? JSON.parse(JSON.stringify(item.seasons)) : [];
+      syncVisualToJson();
       toggleFormFieldsByType();
       $("addModal").classList.add("open");
     }
@@ -4016,14 +4676,21 @@
       e.preventDefault();
       if (!canManageCatalog()) return;
       const type = $("newType").value;
-      const genre = $("newGenre").value;
+      const selectedGenres = Array.from($("newGenresPicker").querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
+      if (!selectedGenres.length) {
+        showToast(isEn() ? "Select at least one genre" : "يرجى اختيار تصنيف واحد على الأقل", "warn");
+        return;
+      }
+      const primaryGenre = selectedGenres[0];
       const selectedLabels = Array.from($("newLabelsPicker").querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
       const payload = {
         type,
         title: $("newTitle").value.trim(),
         title_en: $("newTitleEn").value.trim(),
-        genre,
-        genre_en: GENRE_EN_MAP[genre] || genre,
+        genres: selectedGenres,
+        genres_en: selectedGenres.map((g) => GENRE_EN_MAP[g] || g),
+        genre: primaryGenre,
+        genre_en: GENRE_EN_MAP[primaryGenre] || primaryGenre,
         country: $("newCountry").value,
         country_en: COUNTRY_EN_MAP[$("newCountry").value] || $("newCountry").value,
         year: $("newYear").value.trim(),
@@ -4041,6 +4708,8 @@
       if (type === "movie") {
         payload.video = $("newVideo").value.trim();
         payload.backupVideo = $("newBackupVideo").value.trim();
+        payload.subAr = $("newSubAr").value.trim();
+        payload.subEn = $("newSubEn").value.trim();
         payload.seasons = [];
       } else {
         try {
@@ -4138,7 +4807,9 @@
       }
     });
 
-    $("aiOrganizeBtn").addEventListener("click", () => organizeWithAI(true));
+    $("aiOrganizeBtn").addEventListener("click", () => {
+      if (canManageCatalog()) organizeWithAI(true);
+    });
     $("newType").addEventListener("change", toggleFormFieldsByType);
     $("openAddModalBtn").addEventListener("click", openAddModal);
     $("closeAddBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
@@ -4148,6 +4819,17 @@
     $("modalToggleListBtn").addEventListener("click", () => toggleList(currentItem?.id));
     $("closePlayerBtn").addEventListener("click", closePlayer);
     $("playerModal").addEventListener("click", (e) => { if (e.target === $("playerModal")) closePlayer(); });
+
+    $("restartFromZeroBtn").addEventListener("click", () => {
+      const vp = $("videoPlayer");
+      vp.currentTime = 0;
+      if (currentItem?.id) {
+        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
+        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, 0, dur, true);
+      }
+      vp.play().catch(() => {});
+      showToast(isEn() ? "Restarted from 00:00" : "تمت إعادة التشغيل من البداية 00:00", "info");
+    });
 
     $("seekBack10Btn").addEventListener("click", () => {
       const vp = $("videoPlayer");
@@ -4180,23 +4862,30 @@
     $("seasonSelect").addEventListener("change", () => {
       currentSeasonIdx = Number($("seasonSelect").value) || 0;
       currentEpIdx = 0;
+      pendingResumeSeconds = 0;
       renderSeasonsAndEpisodes();
     });
 
     $("serverSelect").addEventListener("change", () => {
+      playerPrefs.server = $("serverSelect").value;
+      savePlayerPrefs();
       if (!currentItem) return;
       const vp = $("videoPlayer");
       const curSec = vp.currentTime || 0;
       const season = currentItem.seasons?.[currentSeasonIdx];
       const ep = season?.episodes?.[currentEpIdx];
-      playVideoSource(ep ? ep.video : currentItem.video, ep ? ep.backupVideo : currentItem.backupVideo, $("modalTitle").textContent, curSec);
+      playVideoSource(ep ? ep.video : currentItem.video, ep ? ep.backupVideo : currentItem.backupVideo, $("modalTitle").textContent, curSec, false);
     });
 
     $("speedSelect").addEventListener("change", () => {
+      playerPrefs.speed = $("speedSelect").value;
+      savePlayerPrefs();
       $("videoPlayer").playbackRate = Number($("speedSelect").value) || 1;
     });
 
     $("subtitleSelect").addEventListener("change", () => {
+      playerPrefs.subtitle = $("subtitleSelect").value;
+      savePlayerPrefs();
       applySubtitleTrack($("subtitleSelect").value);
     });
 
@@ -4313,6 +5002,7 @@
     renderCinemaBackground();
     applyLanguageUI();
     updateGateAndAuthUI();
+    renderGenresPickerUI(["أكشن"]);
     renderLabelsPickerUI();
     renderConfiguredAds();
     loadCatalogFromFirebase();
@@ -4321,3 +5011,4 @@
   </script>
 </body>
 </html>
+
