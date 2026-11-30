@@ -3417,85 +3417,140 @@
       }
     });
 
-    function setGateVisible(visible) {
+function setGateVisible(visible) {
       $("authGate").classList.toggle("open", visible);
       $("authGate").style.display = visible ? "flex" : "none";
       document.body.classList.toggle("gate-active", visible);
       if (visible) renderCinemaBackground();
     }
 
-function renderCinemaBackground() {
-  const bgLayer = $("cinemaBgLayer");
-  if (!bgLayer) return;
+    function normalizePosterKey(url) {
+      return String(url || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\?.*$/, "");
+    }
 
-  const rawPosters = (Array.isArray(catalog) ? catalog : [])
-    .map((i) => i?.poster)
-    .filter((p) => p && p !== FALLBACK_POSTER);
+    function renderCinemaBackground() {
+      const bgLayer = $("cinemaBgLayer");
+      if (!bgLayer) return;
 
-  const fallbackPool = [
-    "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=900&q=85",
-    "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=85"
-  ];
+      const fallbackPool = [
+        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=900&q=85",
+        "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=85"
+      ];
 
-  const uniquePool = Array.from(new Set([...rawPosters, ...fallbackPool]));
-  bgLayer.style.opacity = "0.65";
+      const seenKeys = new Set();
+      const uniquePool = [];
 
-  const cols = Math.max(2, Math.floor((window.innerWidth || 1280) / 234));
-  const rows = Math.max(2, Math.ceil(((window.innerHeight || 800) * 1.08) / 365));
-  const tileCount = Math.min(uniquePool.length, cols * rows);
-
-  const startOffset = Math.floor(Math.random() * uniquePool.length);
-  const initialTiles = [];
-  for (let i = 0; i < tileCount; i++) {
-    initialTiles.push(uniquePool[(startOffset + i) % uniquePool.length]);
-  }
-
-  bgLayer.innerHTML = initialTiles
-    .map(
-      (src) =>
-        `<div class="cinema-tile"><img src="${escapeAttr(src)}" alt="" loading="eager" decoding="async" /></div>`
-    )
-    .join("");
-
-  bgLayer.querySelectorAll("img").forEach((img) => {
-    img.addEventListener("error", () => {
-      if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
-    });
-  });
-
-  if (typeof cinemaBgTimer !== "undefined" && !cinemaBgTimer) {
-    cinemaBgTimer = setInterval(() => {
-      if (!$("authGate")?.classList.contains("open")) return;
-      const imgs = Array.from(bgLayer.querySelectorAll(".cinema-tile img"));
-      if (!imgs.length || uniquePool.length <= imgs.length) return;
-
-      const activeSrcs = new Set(imgs.map((el) => el.getAttribute("src")));
-      const unusedPool = uniquePool.filter((src) => !activeSrcs.has(src));
-      if (!unusedPool.length) return;
-
-      const swapCount = Math.max(1, Math.min(2, Math.floor(imgs.length / 4)));
-      for (let k = 0; k < swapCount && unusedPool.length; k++) {
-        const tIdx = Math.floor(Math.random() * imgs.length);
-        const uIdx = Math.floor(Math.random() * unusedPool.length);
-        const nextSrc = unusedPool.splice(uIdx, 1)[0];
-        const tileEl = imgs[tIdx].parentElement;
-
-        tileEl?.classList.add("tile-swap");
-        setTimeout(() => {
-          imgs[tIdx].src = nextSrc;
-          imgs[tIdx].setAttribute("src", nextSrc);
-          tileEl?.classList.remove("tile-swap");
-        }, 260);
+      const catalogList = Array.isArray(catalog) ? catalog : [];
+      for (const item of catalogList) {
+        const poster = String(item?.poster || "").trim();
+        if (!poster || poster === FALLBACK_POSTER) continue;
+        const key = normalizePosterKey(poster);
+        if (!key || seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        uniquePool.push(poster);
       }
-    }, 4200);
-  }
-}
+
+      for (const fbUrl of fallbackPool) {
+        const key = normalizePosterKey(fbUrl);
+        if (!key || seenKeys.has(key)) continue;
+        seenKeys.add(key);
+        uniquePool.push(fbUrl);
+      }
+
+      bgLayer.style.opacity = "0.65";
+
+      const cols = Math.max(2, Math.floor((window.innerWidth || 1280) / 234));
+      const rows = Math.max(2, Math.ceil(((window.innerHeight || 800) * 1.08) / 365));
+      const desiredTiles = cols * rows;
+      const tileCount = Math.min(desiredTiles, uniquePool.length);
+
+      const shuffled = [...uniquePool];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const initialTiles = shuffled.slice(0, tileCount);
+
+      bgLayer.innerHTML = initialTiles
+        .map(
+          (src) =>
+            `<div class="cinema-tile"><img src="${escapeAttr(src)}" alt="" loading="eager" decoding="async" /></div>`
+        )
+        .join("");
+
+      bgLayer.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("error", () => {
+          const currentKey = normalizePosterKey(img.getAttribute("src"));
+          const activeKeys = new Set(
+            Array.from(bgLayer.querySelectorAll(".cinema-tile img")).map((el) =>
+              normalizePosterKey(el.getAttribute("src"))
+            )
+          );
+          const replacement = uniquePool.find((candidate) => {
+            const cKey = normalizePosterKey(candidate);
+            return cKey && cKey !== currentKey && !activeKeys.has(cKey);
+          });
+
+          if (replacement) {
+            img.src = replacement;
+            img.setAttribute("src", replacement);
+          } else {
+            img.closest(".cinema-tile")?.remove();
+          }
+        });
+      });
+
+      if (typeof cinemaBgTimer !== "undefined" && !cinemaBgTimer) {
+        cinemaBgTimer = setInterval(() => {
+          if (!$("authGate")?.classList.contains("open")) return;
+          const imgs = Array.from(bgLayer.querySelectorAll(".cinema-tile img"));
+          if (!imgs.length) return;
+
+          const activeKeys = new Set(
+            imgs.map((el) => normalizePosterKey(el.getAttribute("src")))
+          );
+          const unusedPool = uniquePool.filter(
+            (src) => !activeKeys.has(normalizePosterKey(src))
+          );
+          if (!unusedPool.length) return;
+
+          const swapCount = Math.max(1, Math.min(2, Math.floor(imgs.length / 4), unusedPool.length));
+          const usedTileIndices = new Set();
+
+          for (let k = 0; k < swapCount && unusedPool.length; k++) {
+            let tIdx = Math.floor(Math.random() * imgs.length);
+            let guard = 0;
+            while (usedTileIndices.has(tIdx) && guard < 20) {
+              tIdx = Math.floor(Math.random() * imgs.length);
+              guard++;
+            }
+            if (usedTileIndices.has(tIdx)) continue;
+            usedTileIndices.add(tIdx);
+
+            const uIdx = Math.floor(Math.random() * unusedPool.length);
+            const nextSrc = unusedPool.splice(uIdx, 1)[0];
+            const tileEl = imgs[tIdx].parentElement;
+
+            tileEl?.classList.add("tile-swap");
+            setTimeout(() => {
+              imgs[tIdx].src = nextSrc;
+              imgs[tIdx].setAttribute("src", nextSrc);
+              tileEl?.classList.remove("tile-swap");
+            }, 260);
+          }
+        }, 4200);
+      }
+    }
 
     function applyLanguageUI() {
       const en = isEn();
