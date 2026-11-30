@@ -3425,64 +3425,77 @@
     }
 
 function renderCinemaBackground() {
-      const bgLayer = $("cinemaBgLayer");
-      if (!bgLayer) return;
+  const bgLayer = $("cinemaBgLayer");
+  if (!bgLayer) return;
 
-      const posters = catalog
-        .map((i) => i.poster)
-        .filter((p) => p && p !== FALLBACK_POSTER);
+  const rawPosters = (Array.isArray(catalog) ? catalog : [])
+    .map((i) => i?.poster)
+    .filter((p) => p && p !== FALLBACK_POSTER);
 
-      const pool = posters.length
-        ? posters
-        : [
-            "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=900&q=85",
-            "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=85"
-          ];
+  const fallbackPool = [
+    "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&w=900&q=85",
+    "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=900&q=85"
+  ];
 
-      bgLayer.style.opacity = "0.65";
+  const uniquePool = Array.from(new Set([...rawPosters, ...fallbackPool]));
+  bgLayer.style.opacity = "0.65";
 
-      const tileCount = 12;
-      const rotated = [];
-      const offset = Math.floor(Math.random() * pool.length);
-      for (let i = 0; i < tileCount; i++) {
-        rotated.push(pool[(offset + i) % pool.length]);
+  const cols = Math.max(2, Math.floor((window.innerWidth || 1280) / 234));
+  const rows = Math.max(2, Math.ceil(((window.innerHeight || 800) * 1.08) / 365));
+  const tileCount = Math.min(uniquePool.length, cols * rows);
+
+  const startOffset = Math.floor(Math.random() * uniquePool.length);
+  const initialTiles = [];
+  for (let i = 0; i < tileCount; i++) {
+    initialTiles.push(uniquePool[(startOffset + i) % uniquePool.length]);
+  }
+
+  bgLayer.innerHTML = initialTiles
+    .map(
+      (src) =>
+        `<div class="cinema-tile"><img src="${escapeAttr(src)}" alt="" loading="eager" decoding="async" /></div>`
+    )
+    .join("");
+
+  bgLayer.querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => {
+      if (img.src !== FALLBACK_POSTER) img.src = FALLBACK_POSTER;
+    });
+  });
+
+  if (typeof cinemaBgTimer !== "undefined" && !cinemaBgTimer) {
+    cinemaBgTimer = setInterval(() => {
+      if (!$("authGate")?.classList.contains("open")) return;
+      const imgs = Array.from(bgLayer.querySelectorAll(".cinema-tile img"));
+      if (!imgs.length || uniquePool.length <= imgs.length) return;
+
+      const activeSrcs = new Set(imgs.map((el) => el.getAttribute("src")));
+      const unusedPool = uniquePool.filter((src) => !activeSrcs.has(src));
+      if (!unusedPool.length) return;
+
+      const swapCount = Math.max(1, Math.min(2, Math.floor(imgs.length / 4)));
+      for (let k = 0; k < swapCount && unusedPool.length; k++) {
+        const tIdx = Math.floor(Math.random() * imgs.length);
+        const uIdx = Math.floor(Math.random() * unusedPool.length);
+        const nextSrc = unusedPool.splice(uIdx, 1)[0];
+        const tileEl = imgs[tIdx].parentElement;
+
+        tileEl?.classList.add("tile-swap");
+        setTimeout(() => {
+          imgs[tIdx].src = nextSrc;
+          imgs[tIdx].setAttribute("src", nextSrc);
+          tileEl?.classList.remove("tile-swap");
+        }, 260);
       }
-
-      bgLayer.innerHTML = rotated.map((src) =>
-        `<div class="cinema-tile"><img src="${src}" alt="" loading="eager" decoding="async" /></div>`
-      ).join("");
-
-      bgLayer.querySelectorAll("img").forEach((img) => {
-        img.addEventListener("error", () => {
-          img.src = FALLBACK_POSTER;
-        });
-      });
-
-      if (!cinemaBgTimer) {
-        cinemaBgTimer = setInterval(() => {
-          if (!$("authGate").classList.contains("open")) return;
-          const tiles = Array.from(bgLayer.querySelectorAll(".cinema-tile img"));
-          if (!tiles.length || !pool.length) return;
-          const swapCount = Math.max(1, Math.min(3, Math.floor(tiles.length / 4)));
-          for (let k = 0; k < swapCount; k++) {
-            const tIdx = Math.floor(Math.random() * tiles.length);
-            const pIdx = Math.floor(Math.random() * pool.length);
-            const tileEl = tiles[tIdx].parentElement;
-            tileEl?.classList.add("tile-swap");
-            setTimeout(() => {
-              tiles[tIdx].src = pool[pIdx];
-              tileEl?.classList.remove("tile-swap");
-            }, 260);
-          }
-        }, 4200);
-      }
-    }
+    }, 4200);
+  }
+}
 
     function applyLanguageUI() {
       const en = isEn();
