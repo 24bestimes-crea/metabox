@@ -41,10 +41,10 @@
       --glass: rgba(15, 19, 29, 0.82);
       --ambient-color: rgba(229, 9, 20, 0.18);
       --page-poster-bg: none;
-      --modal-poster-bg: none;
       --radius: 8px;
       --bottom-nav-h: 0px;
       --header-h: 62px;
+      --drawer-w: 290px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -100,7 +100,8 @@
     }
 
     body.gate-active,
-    body.adblock-locked {
+    body.adblock-locked,
+    body.drawer-open {
       overflow: hidden;
     }
 
@@ -130,6 +131,168 @@
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+    }
+
+    /* زر فتح القائمة الجانبية بجانب الشعار */
+    .drawer-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+      font-family: inherit;
+    }
+
+    .drawer-toggle-btn:hover {
+      background: rgba(229, 9, 20, 0.22);
+      border-color: rgba(229, 9, 20, 0.55);
+    }
+
+    .drawer-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* القائمة الجانبية المنزلقة (RTL + LTR) */
+    .side-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .side-drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: min(var(--drawer-w), 86vw);
+      z-index: 160;
+      background: rgba(13, 17, 26, 0.98);
+      border-inline-end: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    html[dir="ltr"] .side-drawer {
+      transform: translateX(-100%);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    html[dir="ltr"] .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.75);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .drawer-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .drawer-close-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .drawer-body {
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .drawer-group-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-inline-start: 6px;
+    }
+
+    .drawer-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-item-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: start;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .drawer-item-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .drawer-item-btn.active {
+      background: rgba(229, 9, 20, 0.2);
+      border-color: rgba(229, 9, 20, 0.5);
+      color: #fff;
+      font-weight: 800;
     }
 
     .toast-container {
@@ -330,7 +493,7 @@
     .header-left {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 12px;
       min-width: 0;
       flex-shrink: 0;
     }
@@ -362,8 +525,8 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      margin-inline-start: 6px;
     }
-
     .tab-btn {
       background: transparent;
       color: #d1d5db;
@@ -597,7 +760,7 @@
       }
 
       .header-left {
-        justify-content: space-between;
+        justify-content: flex-start;
         width: 100%;
       }
 
@@ -1545,24 +1708,14 @@
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
 
-    /* خلفية صفحة الفيلم المخصصة لعرض صورة البوستر بوضوح */
-    #playerModal .modal {
-      position: relative;
-      background-color: #0b0e15;
-      background-image: var(--modal-poster-bg, none);
-      background-size: cover;
-      background-position: center top;
-      background-repeat: no-repeat;
-    }
-
     .modal-cinema-backdrop {
       position: absolute;
       inset: 0;
-      min-height: 100%;
       background-size: cover;
       background-position: center top;
-      filter: blur(10px) saturate(1.25) brightness(0.68);
-      opacity: 1;
+      filter: blur(22px) saturate(1.4) brightness(0.45);
+      transform: scale(1.06);
+      opacity: 0.85;
       pointer-events: none;
       z-index: 0;
     }
@@ -1573,13 +1726,13 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(9, 11, 17, 0.45) 0%,
-        rgba(9, 11, 17, 0.62) 45%,
-        rgba(9, 11, 17, 0.82) 100%
+        rgba(10, 13, 20, 0.58) 0%,
+        rgba(11, 14, 22, 0.76) 52%,
+        rgba(9, 11, 17, 0.92) 100%
       );
     }
 
-    #playerModal .modal > *:not(.modal-cinema-backdrop) {
+    .modal > *:not(.modal-cinema-backdrop) {
       position: relative;
       z-index: 1;
     }
@@ -1651,12 +1804,6 @@
       flex-wrap: wrap;
     }
 
-    #playerModal .player-toolbar {
-      background: rgba(10, 13, 20, 0.55);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      color: #f3f4f6;
-    }
-
     .player-controls-group {
       display: flex;
       align-items: center;
@@ -1691,15 +1838,6 @@
     .next-ep-text span { color: var(--accent); font-weight: 800; }
 
     .modal-info { padding: 16px 18px 22px; background: rgba(12, 15, 22, 0.56); }
-    #playerModal .modal-info {
-      background: linear-gradient(
-        180deg,
-        rgba(10, 13, 20, 0.35) 0%,
-        rgba(9, 11, 17, 0.72) 100%
-      );
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
-    }
-
     .modal-info h3 { margin-bottom: 6px; font-size: 1.18rem; font-weight: 900; }
     .modal-info p { color: #e5e7eb; font-size: 0.88rem; line-height: 1.65; margin-bottom: 14px; }
 
@@ -1733,11 +1871,6 @@
       transition: border-color 0.16s ease, transform 0.16s ease;
     }
 
-    #playerModal .ep-card {
-      background: rgba(15, 19, 29, 0.68);
-      backdrop-filter: blur(6px);
-    }
-
     .ep-card:hover { transform: translateY(-2px); }
     .ep-card.active { border-color: var(--red); background: rgba(229, 9, 20, 0.24); }
     .ep-card strong { display: block; font-size: 0.88rem; margin-bottom: 3px; }
@@ -1763,11 +1896,6 @@
       overflow: hidden;
       cursor: pointer;
       transition: transform 0.16s ease;
-    }
-
-    #playerModal .similar-card {
-      background: rgba(15, 19, 29, 0.68);
-      backdrop-filter: blur(6px);
     }
 
     .similar-card:hover { transform: translateY(-3px); }
@@ -1888,6 +2016,39 @@
   <div class="content-backdrop-layer" id="contentBackdropLayer" aria-hidden="true"></div>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <!-- غطاء القائمة الجانبية والقائمة المنزلقة -->
+  <div class="side-drawer-backdrop" id="sideDrawerBackdrop" aria-hidden="true"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="القائمة الجانبية" aria-hidden="true">
+    <div class="drawer-header">
+      <strong id="drawerHeading">التنقل السريع</strong>
+      <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="إغلاق القائمة الجانبية">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-group-title" id="drawerSectionsTitle">الأقسام</div>
+        <div class="drawer-nav-list" id="drawerSectionsList">
+          <button type="button" class="drawer-item-btn active" data-drawer-type="all"><span>🏠 الكل</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-type="movie"><span>🎬 أفلام</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-type="series"><span>📺 مسلسلات</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-type="anime"><span>✨ أنمي</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-type="mylist"><span>📌 قائمتي</span><span>›</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="drawer-group-title" id="drawerGenresTitle">التصنيفات</div>
+        <div class="drawer-nav-list" id="drawerGenresList">
+          <button type="button" class="drawer-item-btn" data-drawer-genre="all"><span>كل التصنيفات</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-genre="إثارة وتشويق"><span>إثارة وتشويق (Suspense)</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-genre="خيال علمي"><span>خيال علمي</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-genre="مغامرة"><span>مغامرة</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-genre="أنمي"><span>أنمي</span><span>›</span></button>
+          <button type="button" class="drawer-item-btn" data-drawer-genre="أكشن"><span>أكشن</span><span>›</span></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <div class="ad-bait-zone" id="adBaitZone" aria-hidden="true">
     <div class="adsbox ad-banner google_ad_unit textads banner_ad" id="baitBoxPrimary">AdBait</div>
   </div>
@@ -1964,6 +2125,7 @@
 
   <header id="navbar">
     <div class="header-left">
+      <button type="button" class="drawer-toggle-btn" id="openDrawerBtn" aria-label="فتح القائمة الجانبية" aria-expanded="false" aria-controls="sideDrawer">☰</button>
       <a href="#" class="brand" id="homeBrandLink">STREAMFLIX <span>PRO</span></a>
 
       <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
@@ -2476,7 +2638,9 @@
         <button type="submit" class="btn btn-green" id="submitFormBtn">حفظ في Firestore</button>
       </form>
     </div>
-    <script type="module">
+  </div>
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
       getFirestore,
@@ -2656,6 +2820,63 @@
 
     const $ = (id) => document.getElementById(id);
 
+    /* إدارة القائمة الجانبية المنزلقة */
+    function setDrawerOpen(open) {
+      const drawer = $("sideDrawer");
+      const backdrop = $("sideDrawerBackdrop");
+      const openBtn = $("openDrawerBtn");
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+      drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      openBtn?.setAttribute("aria-expanded", open ? "true" : "false");
+      document.body.classList.toggle("drawer-open", open);
+      if (open) syncDrawerActiveStates();
+    }
+
+    function syncDrawerActiveStates() {
+      document.querySelectorAll("#drawerSectionsList .drawer-item-btn").forEach((btn) => {
+        btn.classList.toggle("active", !activeSectionPageId && btn.dataset.drawerType === activeTab);
+      });
+      const curGenre = $("genreSelect").value;
+      document.querySelectorAll("#drawerGenresList .drawer-item-btn").forEach((btn) => {
+        const gVal = btn.dataset.drawerGenre;
+        const isMatched = activeSectionPageId === `genre_${gVal}` || (!activeSectionPageId && curGenre === gVal);
+        btn.classList.toggle("active", isMatched);
+      });
+    }
+
+    $("openDrawerBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      setDrawerOpen(true);
+    });
+    $("closeDrawerBtn").addEventListener("click", () => setDrawerOpen(false));
+    $("sideDrawerBackdrop").addEventListener("click", () => setDrawerOpen(false));
+
+    document.querySelectorAll("#drawerSectionsList .drawer-item-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.drawerType || "all";
+        setDrawerOpen(false);
+        setActiveTab(type);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll("#drawerGenresList .drawer-item-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const gnr = btn.dataset.drawerGenre || "all";
+        setDrawerOpen(false);
+        if (gnr === "all") {
+          $("genreSelect").value = "all";
+          applyAmbientBackdrop("all");
+          openSectionPage(null);
+        } else {
+          $("genreSelect").value = gnr;
+          applyAmbientBackdrop(gnr);
+          openSectionPage(`genre_${gnr}`);
+        }
+      });
+    });
+
     function savePlayerPrefs() {
       localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(playerPrefs));
     }
@@ -2753,16 +2974,6 @@
       document.documentElement.style.setProperty("--ambient-color", ambient);
     }
 
-    function syncPlayerModalBackdropHeight() {
-      const playerModalBox = $("playerModal")?.querySelector(".modal");
-      const cinemaBackdrop = $("playerCinemaBackdrop");
-      if (playerModalBox && cinemaBackdrop) {
-        requestAnimationFrame(() => {
-          cinemaBackdrop.style.height = `${playerModalBox.scrollHeight}px`;
-        });
-      }
-    }
-
     function applyPosterBackdrop(item) {
       const layer = $("contentBackdropLayer");
       if (!layer) return;
@@ -2775,20 +2986,14 @@
       if (posterUrl && posterUrl !== FALLBACK_POSTER) {
         const safeUrl = String(posterUrl).replace(/'/g, "%27");
         document.documentElement.style.setProperty("--page-poster-bg", `url('${safeUrl}')`);
-        document.documentElement.style.setProperty("--modal-poster-bg", `url('${safeUrl}')`);
         layer.classList.add("has-poster");
         if ($("playerCinemaBackdrop")) {
           $("playerCinemaBackdrop").style.backgroundImage = `url('${safeUrl}')`;
         }
       } else {
         document.documentElement.style.setProperty("--page-poster-bg", "none");
-        document.documentElement.style.setProperty("--modal-poster-bg", "none");
         layer.classList.remove("has-poster");
-        if ($("playerCinemaBackdrop")) {
-          $("playerCinemaBackdrop").style.backgroundImage = "none";
-        }
       }
-      syncPlayerModalBackdropHeight();
     }
 
     function restoreDefaultBackdrop() {
@@ -3303,9 +3508,12 @@
       document.body.classList.toggle("gate-active", visible);
     }
 
+    /* دالة ملء شبكة الخلفية خلف بطاقة تسجيل الدخول (#cinemaBgLayer) ببوسترات الأفلام من catalog */
     function renderCinemaBackground() {
+      const layer = $("cinemaBgLayer");
+      if (!layer) return;
       const posters = catalog.map((i) => i.poster).filter(Boolean);
-      $("cinemaBgLayer").innerHTML = posters.slice(0, 12).map((src) =>
+      layer.innerHTML = posters.slice(0, 12).map((src) =>
         `<div class="cinema-tile"><img src="${src}" alt="" loading="lazy" /></div>`
       ).join("");
     }
@@ -3316,6 +3524,24 @@
       document.documentElement.dir = en ? "ltr" : "rtl";
       $("toggleLangBtn").textContent = en ? "AR" : "EN";
       $("gateLangBtn").textContent = en ? "AR" : "EN";
+
+      $("drawerHeading").textContent = en ? "Quick Navigation" : "التنقل السريع";
+      $("drawerSectionsTitle").textContent = en ? "Sections" : "الأقسام";
+      $("drawerGenresTitle").textContent = en ? "Genres" : "التصنيفات";
+
+      const drawerSecLabels = en
+        ? ["🏠 All", "🎬 Movies", "📺 TV Shows", "✨ Anime", "📌 My List"]
+        : ["🏠 الكل", "🎬 أفلام", "📺 مسلسلات", "✨ أنمي", "📌 قائمتي"];
+      document.querySelectorAll("#drawerSectionsList .drawer-item-btn").forEach((btn, idx) => {
+        if (drawerSecLabels[idx] && btn.children[0]) btn.children[0].textContent = drawerSecLabels[idx];
+      });
+
+      const drawerGenreLabels = en
+        ? ["All Genres", "Suspenseful", "Sci-Fi", "Adventure", "Anime", "Action"]
+        : ["كل التصنيفات", "إثارة وتشويق (Suspense)", "خيال علمي", "مغامرة", "أنمي", "أكشن"];
+      document.querySelectorAll("#drawerGenresList .drawer-item-btn").forEach((btn, idx) => {
+        if (drawerGenreLabels[idx] && btn.children[0]) btn.children[0].textContent = drawerGenreLabels[idx];
+      });
 
       const tabLabels = en
         ? ["All", "Movies", "TV Shows", "Anime", "My List"]
@@ -3545,7 +3771,7 @@
     }
 
     function escapeXml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+      return String(str || "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """).replace(/'/g, "'");
     }
 
     function triggerFileDownload(filename, content, mimeType) {
@@ -4320,6 +4546,7 @@
 
       if (activeSectionPageId) {
         renderSectionPageView(filtered, showAdminActions);
+        syncDrawerActiveStates();
         return;
       }
 
@@ -4328,12 +4555,14 @@
           ? (isEn() ? `No movie or series found for "${$("searchInput").value}".` : `لم يتم العثور على "${$("searchInput").value}" في مكتبتك حالياً.`)
           : (isEn() ? "No titles available yet." : "لا توجد أفلام أو مسلسلات مضافة في المكتبة حالياً.");
         $("shelvesContainer").innerHTML = `<div class="empty-box">${msg}</div>`;
+        syncDrawerActiveStates();
         return;
       }
 
       currentBuiltShelves.forEach((sDef) => {
         $("shelvesContainer").appendChild(buildHorizontalShelf(sDef, sDef.items, showAdminActions));
       });
+      syncDrawerActiveStates();
     }
 
     function clearAutoNext(markDismissed = false) {
@@ -4341,7 +4570,6 @@
       pendingNextTarget = null;
       if (markDismissed) dismissedForCurrentEp = true;
       $("nextEpBanner").classList.remove("show");
-      syncPlayerModalBackdropHeight();
     }
 
     function getNextEpisodeTarget() {
@@ -4380,7 +4608,6 @@
       $("nextEpName").textContent = nextTarget.label;
       $("nextEpCountdown").textContent = String(left);
       $("nextEpBanner").classList.add("show");
-      syncPlayerModalBackdropHeight();
       autoNextTimer = setInterval(() => {
         left -= 1;
         if (left <= 0) goToNextEpisodeNow();
@@ -4591,7 +4818,6 @@
           resumeSec,
           shouldAnnounce
         );
-        syncPlayerModalBackdropHeight();
         return;
       }
 
@@ -4636,7 +4862,6 @@
         });
         $("episodesList").appendChild(card);
       });
-      syncPlayerModalBackdropHeight();
     }
 
     function renderSimilarItems(item) {
@@ -4689,7 +4914,6 @@
       renderSeasonsAndEpisodes();
       renderSimilarItems(item);
       $("playerModal").classList.add("open");
-      syncPlayerModalBackdropHeight();
     }
 
     function updateModalListBtn() {
@@ -4970,12 +5194,14 @@
     async function loadCatalogFromFirebase(silentIfCached = false) {
       if (catalog.length > 0 && !silentIfCached) {
         organizeWithAI(false);
+        renderCinemaBackground();
         setupHeroSlider(catalog);
         renderAll();
       }
 
       if (!navigator.onLine) {
         $("dbStatus").textContent = `Firestore (metaverse-metabox) — وضع عدم الاتصال (${catalog.length} عنصر محفوظ)`;
+        renderCinemaBackground();
         return;
       }
 
@@ -4991,6 +5217,7 @@
       }
 
       organizeWithAI(false);
+      renderCinemaBackground();
       setupHeroSlider(catalog);
       renderAll();
 
@@ -5212,6 +5439,7 @@
       const typing = tag === "input" || tag === "textarea" || tag === "select";
 
       if (e.key === "Escape") {
+        if ($("sideDrawer").classList.contains("open")) { setDrawerOpen(false); return; }
         if ($("playerModal").classList.contains("open")) closePlayer();
         $("addModal").classList.remove("open");
         $("adsModal").classList.remove("open");
@@ -5243,5 +5471,3 @@
   </script>
 </body>
 </html>
-
-  </div>
