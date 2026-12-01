@@ -1694,36 +1694,37 @@
     }
 
     video#videoPlayer::cue {
-      background-color: rgba(9, 10, 14, 0.84);
+      background-color: rgba(9, 10, 14, 0.86);
       color: #ffffff;
       font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", sans-serif;
-      font-size: clamp(0.95rem, 2.1vw, 1.32rem);
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
       font-weight: 700;
       line-height: 1.5;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
     video#videoPlayer::-webkit-media-text-track-container {
-      transform: translateY(-18px);
+      transform: translateY(-48px);
       overflow: visible !important;
     }
 
     video#videoPlayer::-webkit-media-text-track-display {
-      padding-bottom: 12px !important;
+      padding-bottom: 18px !important;
     }
 
     .custom-subtitle-overlay {
       position: absolute;
       left: 50%;
-      bottom: 64px;
+      bottom: 68px;
       transform: translateX(-50%);
       z-index: 5;
-      max-width: min(88%, 820px);
-      padding: 6px 14px;
+      width: max-content;
+      max-width: min(90%, 820px);
+      padding: 6px 16px;
       border-radius: 7px;
-      background: rgba(9, 10, 14, 0.84);
+      background: rgba(9, 10, 14, 0.86);
       color: #ffffff;
-      font-size: clamp(0.95rem, 2.1vw, 1.28rem);
+      font-size: clamp(0.95rem, 2vw, 1.24rem);
       font-weight: 700;
       line-height: 1.5;
       text-align: center;
@@ -1731,7 +1732,7 @@
       pointer-events: none;
       display: none;
       white-space: pre-line;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
     }
 
     .custom-subtitle-overlay.active {
@@ -5011,36 +5012,51 @@
     let parsedSubtitleCues = [];
 
     function parseTimestampToSeconds(ts) {
-      const parts = String(ts || "").trim().replace(",", ".").split(":");
-      if (parts.length === 3) {
-        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
-      }
-      if (parts.length === 2) {
-        return Number(parts[0]) * 60 + Number(parts[1]);
-      }
-      return 0;
+      const cleaned = String(ts || "").trim().replace(",", ".");
+      const match = cleaned.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2}(?:\.\d+)?)$/);
+      if (!match) return 0;
+      const hours = Number(match[1] || 0);
+      const minutes = Number(match[2] || 0);
+      const seconds = Number(match[3] || 0);
+      return hours * 3600 + minutes * 60 + seconds;
     }
 
-    function parseVttCues(vttText) {
-      const lines = String(vttText || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
+    function parseSubtitlesToCues(rawText) {
+      const normalized = String(rawText || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n");
+      const lines = normalized.split("\n");
       const cues = [];
       let i = 0;
+
       while (i < lines.length) {
         const line = lines[i].trim();
-        if (line.includes("-->")) {
-          const [startStr, endPart] = line.split("-->");
-          const endStr = (endPart || "").trim().split(/\s+/)[0];
-          const start = parseTimestampToSeconds(startStr);
-          const end = parseTimestampToSeconds(endStr);
+        const arrowIdx = line.indexOf("-->");
+        if (arrowIdx !== -1) {
+          const leftPart = line.slice(0, arrowIdx).trim();
+          const rightPart = line.slice(arrowIdx + 3).trim().split(/\s+/)[0];
+          const start = parseTimestampToSeconds(leftPart);
+          const end = parseTimestampToSeconds(rightPart);
           i += 1;
           const textLines = [];
-          while (i < lines.length && lines[i].trim() !== "") {
-            textLines.push(lines[i].replace(/<[^>]+>/g, "").trim());
+          while (i < lines.length) {
+            const curLine = lines[i];
+            const trimmedCur = curLine.trim();
+            if (!trimmedCur) break;
+            if (trimmedCur.indexOf("-->") !== -1) {
+              i -= 1;
+              break;
+            }
+            if (/^\d+$/.test(trimmedCur) && i + 1 < lines.length && lines[i + 1].includes("-->")) {
+              i -= 1;
+              break;
+            }
+            const cleanLine = trimmedCur.replace(/<[^>]*>/g, "").trim();
+            if (cleanLine) textLines.push(cleanLine);
             i += 1;
           }
-          const cleanTxt = textLines.filter(Boolean).join("\n");
-          if (cleanTxt && end >= start) {
-            cues.push({ start, end, text: cleanTxt });
+          if (textLines.length && end >= start) {
+            cues.push({ start, end, text: textLines.join("\n") });
           }
         }
         i += 1;
@@ -5049,48 +5065,76 @@
     }
 
     function srtToVtt(srtText) {
-      const normalized = String(srtText || "")
-        .replace(/^\uFEFF/, "")
-        .replace(/\r\n?/g, "\n")
-        .trim();
-
-      if (/^WEBVTT/i.test(normalized)) {
-        return normalized;
+      const cues = parseSubtitlesToCues(srtText);
+      if (cues.length) {
+        const fmt = (sec) => {
+          const clamped = Math.max(0, Number(sec) || 0);
+          const h = Math.floor(clamped / 3600);
+          const m = Math.floor((clamped % 3600) / 60);
+          const s = (clamped % 60).toFixed(3).padStart(6, "0");
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${s}`;
+        };
+        const body = cues
+          .map((c, idx) => `${idx + 1}\n${fmt(c.start)} --> ${fmt(c.end)} align:center line:84%\n${c.text}`)
+          .join("\n\n");
+        return `WEBVTT\n\n${body}\n`;
       }
 
-      const blocks = normalized.split(/\n{2,}/);
-      const vttBlocks = blocks.map((block) => {
-        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (!lines.length) return "";
-        if (/^\d+$/.test(lines[0])) {
-          lines.shift();
-        }
-        if (!lines.length) return "";
-        lines[0] = lines[0].replace(
-          /(\d{1,2}:\d{2}:\d{2}),(\d{3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}),(\d{3})/g,
-          (_, sHms, sMs, eHms, eMs) => {
-            const padH = (t) => (t.split(":")[0].length === 1 ? "0" + t : t);
-            return `${padH(sHms)}.${sMs} --> ${padH(eHms)}.${eMs}`;
-          }
-        );
-        return lines.join("\n");
-      }).filter(Boolean);
+      const fallbackBody = String(srtText || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n")
+        .replace(/(\d{1,2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+      return /^WEBVTT/i.test(fallbackBody.trim()) ? fallbackBody : `WEBVTT\n\n${fallbackBody}`;
+    }
 
-      return "WEBVTT\n\n" + vttBlocks.join("\n\n") + "\n";
+    function positionCustomSubtitleOverlay() {
+      const overlay = $("customSubtitleOverlay");
+      const vp = $("videoPlayer");
+      const stage = $("playerStage");
+      if (!overlay || !vp || !stage) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const vpRect = vp.getBoundingClientRect();
+      if (!stageRect.height || !vpRect.height) return;
+
+      let bottomOffset = 68;
+      if (vp.videoWidth > 0 && vp.videoHeight > 0 && vpRect.width > 0) {
+        const videoAspect = vp.videoWidth / vp.videoHeight;
+        const boxAspect = vpRect.width / vpRect.height;
+        let renderedVideoHeight = vpRect.height;
+        if (videoAspect > boxAspect) {
+          renderedVideoHeight = vpRect.width / videoAspect;
+        }
+        const bottomLetterbox = Math.max(0, (vpRect.height - renderedVideoHeight) / 2);
+        const controlsReserve = window.innerWidth <= 600 ? 48 : 56;
+        bottomOffset = Math.round(bottomLetterbox + controlsReserve);
+      } else if (window.innerWidth <= 600) {
+        bottomOffset = 58;
+      }
+
+      const maxBottom = Math.max(44, stageRect.height - 64);
+      overlay.style.bottom = `${Math.min(maxBottom, Math.max(44, bottomOffset))}px`;
     }
 
     function syncCustomSubtitleOverlay(currentTime) {
       const overlay = $("customSubtitleOverlay");
       if (!overlay) return;
       const mode = $("subtitleSelect")?.value || "off";
-      if (mode === "off" || !parsedSubtitleCues.length) {
+      if (mode === "off" || document.fullscreenElement) {
         overlay.classList.remove("active");
         overlay.textContent = "";
         return;
       }
-      const activeCue = parsedSubtitleCues.find((c) => currentTime >= c.start && currentTime <= c.end);
+      if (!parsedSubtitleCues.length) {
+        overlay.classList.remove("active");
+        overlay.textContent = "";
+        return;
+      }
+      const t = Number(currentTime) || 0;
+      const activeCue = parsedSubtitleCues.find((c) => t >= c.start && t <= c.end);
       if (activeCue) {
         overlay.textContent = activeCue.text;
+        positionCustomSubtitleOverlay();
         overlay.classList.add("active");
       } else {
         overlay.classList.remove("active");
@@ -5121,11 +5165,13 @@
       clearSubtitleResources();
       if (mode === "off") return;
 
+      let rawSubtitleText = "";
       let vttContent = "";
       let trackLabel = mode === "ar" ? "العربية" : "English";
       let trackLang = mode === "local" ? "ar" : mode;
 
       if (mode === "local" && customLocalSubtitleText) {
+        rawSubtitleText = customLocalSubtitleText;
         vttContent = srtToVtt(customLocalSubtitleText);
         trackLabel = customLocalSubtitleName || (isEn() ? "Local Subtitles" : "ترجمة محلية");
       } else {
@@ -5143,6 +5189,7 @@
                 decodedText = new TextDecoder("windows-1256").decode(buffer);
               } catch (_) {}
             }
+            rawSubtitleText = decodedText;
             vttContent = srtToVtt(decodedText);
           } catch (_) {
             const fallbackTrack = document.createElement("track");
@@ -5157,12 +5204,13 @@
           }
         } else {
           vttContent = mode === "ar"
-            ? "WEBVTT\n\n00:00:01.000 --> 00:00:08.000\nترجمة عربية مفعّلة — StreamFlix AI\n"
-            : "WEBVTT\n\n00:00:01.000 --> 00:00:08.000\nEnglish subtitles active — StreamFlix AI\n";
+            ? "WEBVTT\n\n00:00:01.000 --> 00:00:12.000\nترجمة عربية مفعّلة — StreamFlix AI\n"
+            : "WEBVTT\n\n00:00:01.000 --> 00:00:12.000\nEnglish subtitles active — StreamFlix AI\n";
+          rawSubtitleText = vttContent;
         }
       }
 
-      parsedSubtitleCues = parseVttCues(vttContent);
+      parsedSubtitleCues = parseSubtitlesToCues(rawSubtitleText || vttContent);
       const vttBlob = new Blob([vttContent], { type: "text/vtt;charset=utf-8" });
       activeSubtitleBlobUrl = URL.createObjectURL(vttBlob);
 
@@ -6198,6 +6246,15 @@
       $("skipIntroBtn").classList.remove("show");
     });
 
+    $("videoPlayer").addEventListener("seeking", () => {
+      syncCustomSubtitleOverlay($("videoPlayer").currentTime || 0);
+    });
+    $("videoPlayer").addEventListener("seeked", () => {
+      syncCustomSubtitleOverlay($("videoPlayer").currentTime || 0);
+    });
+    $("videoPlayer").addEventListener("play", () => {
+      syncCustomSubtitleOverlay($("videoPlayer").currentTime || 0);
+    });
     $("videoPlayer").addEventListener("timeupdate", () => {
       const vp = $("videoPlayer");
       syncCustomSubtitleOverlay(vp.currentTime || 0);
@@ -6272,6 +6329,11 @@
       renderShelves();
     });
     $("countrySelect").addEventListener("change", () => { renderShelves(); applyAutoSEO(currentItem); });
+
+    window.addEventListener("resize", () => {
+      positionCustomSubtitleOverlay();
+      syncPlayerModalBackdropHeight();
+    });
 
     window.addEventListener("scroll", () => {
       $("navbar").classList.toggle("scrolled", window.scrollY > 40);
