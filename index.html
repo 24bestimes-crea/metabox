@@ -1688,9 +1688,70 @@
 
     video#videoPlayer {
       width: 100%;
-      max-height: 56vh;
+      max-height: 62vh;
       background: #000;
       display: block;
+    }
+
+    video#videoPlayer::cue {
+      background-color: rgba(9, 10, 14, 0.84);
+      color: #ffffff;
+      font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      font-size: clamp(0.95rem, 2.1vw, 1.32rem);
+      font-weight: 700;
+      line-height: 1.5;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    video#videoPlayer::-webkit-media-text-track-container {
+      transform: translateY(-18px);
+      overflow: visible !important;
+    }
+
+    video#videoPlayer::-webkit-media-text-track-display {
+      padding-bottom: 12px !important;
+    }
+
+    .custom-subtitle-overlay {
+      position: absolute;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      z-index: 5;
+      max-width: min(88%, 820px);
+      padding: 6px 14px;
+      border-radius: 7px;
+      background: rgba(9, 10, 14, 0.84);
+      color: #ffffff;
+      font-size: clamp(0.95rem, 2.1vw, 1.28rem);
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      display: none;
+      white-space: pre-line;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .custom-subtitle-overlay.active {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      video#videoPlayer {
+        max-height: 46vh;
+      }
+
+      video#videoPlayer::cue {
+        font-size: 0.92rem;
+      }
+
+      .custom-subtitle-overlay {
+        bottom: 56px;
+        font-size: 0.9rem;
+        padding: 5px 10px;
+      }
     }
 
     iframe#embedPlayer {
@@ -1708,7 +1769,7 @@
 
     .skip-intro-btn {
       position: absolute;
-      bottom: 58px;
+      bottom: 84px;
       inset-inline-end: 16px;
       z-index: 6;
       background: rgba(10, 12, 18, 0.9);
@@ -2445,8 +2506,9 @@
         <button class="close-btn" id="closePlayerBtn" aria-label="إغلاق">✕</button>
       </div>
 
-      <div class="player-stage">
+      <div class="player-stage" id="playerStage">
         <video id="videoPlayer" controls preload="metadata" playsinline crossorigin="anonymous"></video>
+        <div class="custom-subtitle-overlay" id="customSubtitleOverlay" aria-live="polite"></div>
         <iframe
           id="embedPlayer"
           src=""
@@ -2494,7 +2556,10 @@
             <option value="off">إيقاف</option>
             <option value="ar">العربية</option>
             <option value="en">English</option>
+            <option value="local" id="localSubOption" style="display:none;">ملف محلي (.srt/.vtt)</option>
           </select>
+          <label for="localSubtitleFile" class="btn btn-secondary" style="height:30px;padding:0 8px;font-size:0.74rem;cursor:pointer;" title="رفع ملف ترجمة SRT أو VTT من جهازك">+ ملف ترجمة</label>
+          <input type="file" id="localSubtitleFile" accept=".srt,.vtt,text/vtt,application/x-subrip" style="display:none;" />
         </div>
         <span id="playerSyncHint" style="color:var(--gold);"></span>
       </div>
@@ -4940,49 +5005,179 @@
       await persistUserListsToFirestore(forceCloud);
     }
 
+    let activeSubtitleBlobUrl = null;
+    let customLocalSubtitleText = "";
+    let customLocalSubtitleName = "";
+    let parsedSubtitleCues = [];
+
+    function parseTimestampToSeconds(ts) {
+      const parts = String(ts || "").trim().replace(",", ".").split(":");
+      if (parts.length === 3) {
+        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+      }
+      if (parts.length === 2) {
+        return Number(parts[0]) * 60 + Number(parts[1]);
+      }
+      return 0;
+    }
+
+    function parseVttCues(vttText) {
+      const lines = String(vttText || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
+      const cues = [];
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (line.includes("-->")) {
+          const [startStr, endPart] = line.split("-->");
+          const endStr = (endPart || "").trim().split(/\s+/)[0];
+          const start = parseTimestampToSeconds(startStr);
+          const end = parseTimestampToSeconds(endStr);
+          i += 1;
+          const textLines = [];
+          while (i < lines.length && lines[i].trim() !== "") {
+            textLines.push(lines[i].replace(/<[^>]+>/g, "").trim());
+            i += 1;
+          }
+          const cleanTxt = textLines.filter(Boolean).join("\n");
+          if (cleanTxt && end >= start) {
+            cues.push({ start, end, text: cleanTxt });
+          }
+        }
+        i += 1;
+      }
+      return cues;
+    }
+
     function srtToVtt(srtText) {
-      const vttBody = String(srtText || "")
-        .replace(/\r+/g, "")
-        .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
-      return "WEBVTT\n\n" + vttBody;
+      const normalized = String(srtText || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n")
+        .trim();
+
+      if (/^WEBVTT/i.test(normalized)) {
+        return normalized;
+      }
+
+      const blocks = normalized.split(/\n{2,}/);
+      const vttBlocks = blocks.map((block) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return "";
+        if (/^\d+$/.test(lines[0])) {
+          lines.shift();
+        }
+        if (!lines.length) return "";
+        lines[0] = lines[0].replace(
+          /(\d{1,2}:\d{2}:\d{2}),(\d{3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}),(\d{3})/g,
+          (_, sHms, sMs, eHms, eMs) => {
+            const padH = (t) => (t.split(":")[0].length === 1 ? "0" + t : t);
+            return `${padH(sHms)}.${sMs} --> ${padH(eHms)}.${eMs}`;
+          }
+        );
+        return lines.join("\n");
+      }).filter(Boolean);
+
+      return "WEBVTT\n\n" + vttBlocks.join("\n\n") + "\n";
+    }
+
+    function syncCustomSubtitleOverlay(currentTime) {
+      const overlay = $("customSubtitleOverlay");
+      if (!overlay) return;
+      const mode = $("subtitleSelect")?.value || "off";
+      if (mode === "off" || !parsedSubtitleCues.length) {
+        overlay.classList.remove("active");
+        overlay.textContent = "";
+        return;
+      }
+      const activeCue = parsedSubtitleCues.find((c) => currentTime >= c.start && currentTime <= c.end);
+      if (activeCue) {
+        overlay.textContent = activeCue.text;
+        overlay.classList.add("active");
+      } else {
+        overlay.classList.remove("active");
+        overlay.textContent = "";
+      }
+    }
+
+    function clearSubtitleResources() {
+      const vp = $("videoPlayer");
+      if (vp) {
+        vp.querySelectorAll("track").forEach((t) => t.remove());
+        Array.from(vp.textTracks || []).forEach((tt) => { tt.mode = "disabled"; });
+      }
+      if (activeSubtitleBlobUrl) {
+        try { URL.revokeObjectURL(activeSubtitleBlobUrl); } catch (_) {}
+        activeSubtitleBlobUrl = null;
+      }
+      parsedSubtitleCues = [];
+      const overlay = $("customSubtitleOverlay");
+      if (overlay) {
+        overlay.classList.remove("active");
+        overlay.textContent = "";
+      }
     }
 
     async function applySubtitleTrack(mode) {
       const vp = $("videoPlayer");
-      vp.querySelectorAll("track").forEach((t) => t.remove());
+      clearSubtitleResources();
       if (mode === "off") return;
 
-      const subs = getCurrentActiveSubtitles();
-      const rawUrl = (mode === "ar" ? subs.ar : subs.en).trim();
+      let vttContent = "";
+      let trackLabel = mode === "ar" ? "العربية" : "English";
+      let trackLang = mode === "local" ? "ar" : mode;
 
-      let trackSrc = "";
-      if (rawUrl) {
-        if (rawUrl.toLowerCase().endsWith(".srt")) {
+      if (mode === "local" && customLocalSubtitleText) {
+        vttContent = srtToVtt(customLocalSubtitleText);
+        trackLabel = customLocalSubtitleName || (isEn() ? "Local Subtitles" : "ترجمة محلية");
+      } else {
+        const subs = getCurrentActiveSubtitles();
+        const rawUrl = (mode === "ar" ? subs.ar : subs.en).trim();
+
+        if (rawUrl) {
           try {
             const res = await fetch(rawUrl);
-            const srtTxt = await res.text();
-            const vttBlob = new Blob([srtToVtt(srtTxt)], { type: "text/vtt" });
-            trackSrc = URL.createObjectURL(vttBlob);
+            if (!res.ok) throw new Error("Subtitle fetch failed");
+            const buffer = await res.arrayBuffer();
+            let decodedText = new TextDecoder("utf-8").decode(buffer);
+            if (decodedText.includes("\uFFFD")) {
+              try {
+                decodedText = new TextDecoder("windows-1256").decode(buffer);
+              } catch (_) {}
+            }
+            vttContent = srtToVtt(decodedText);
           } catch (_) {
-            trackSrc = rawUrl;
+            const fallbackTrack = document.createElement("track");
+            fallbackTrack.kind = "subtitles";
+            fallbackTrack.label = trackLabel;
+            fallbackTrack.srclang = trackLang;
+            fallbackTrack.src = rawUrl;
+            fallbackTrack.default = true;
+            vp.appendChild(fallbackTrack);
+            if (vp.textTracks[0]) vp.textTracks[0].mode = "showing";
+            return;
           }
         } else {
-          trackSrc = rawUrl;
+          vttContent = mode === "ar"
+            ? "WEBVTT\n\n00:00:01.000 --> 00:00:08.000\nترجمة عربية مفعّلة — StreamFlix AI\n"
+            : "WEBVTT\n\n00:00:01.000 --> 00:00:08.000\nEnglish subtitles active — StreamFlix AI\n";
         }
-      } else {
-        trackSrc = mode === "ar"
-          ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0Aترجمة عربية مفعّلة — StreamFlix AI"
-          : "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0AEnglish subtitles active — StreamFlix AI";
       }
+
+      parsedSubtitleCues = parseVttCues(vttContent);
+      const vttBlob = new Blob([vttContent], { type: "text/vtt;charset=utf-8" });
+      activeSubtitleBlobUrl = URL.createObjectURL(vttBlob);
 
       const track = document.createElement("track");
       track.kind = "subtitles";
-      track.label = mode === "ar" ? "العربية" : "English";
-      track.srclang = mode;
-      track.src = trackSrc;
+      track.label = trackLabel;
+      track.srclang = trackLang;
+      track.src = activeSubtitleBlobUrl;
       track.default = true;
       vp.appendChild(track);
-      if (vp.textTracks[0]) vp.textTracks[0].mode = "showing";
+
+      if (vp.textTracks[0]) {
+        vp.textTracks[0].mode = document.fullscreenElement ? "showing" : "hidden";
+      }
+      syncCustomSubtitleOverlay(vp.currentTime || 0);
     }
 
     function destroyHlsInstance() {
@@ -5290,6 +5485,7 @@
       }
       currentItem = null;
       clearAutoNext(false);
+      clearSubtitleResources();
       destroyHlsInstance();
       $("skipIntroBtn").classList.remove("show");
       document.body.classList.remove("theater-mode");
@@ -5957,6 +6153,43 @@
       applySubtitleTrack($("subtitleSelect").value);
     });
 
+    $("localSubtitleFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customLocalSubtitleText = String(reader.result || "");
+        customLocalSubtitleName = file.name;
+        const opt = $("localSubOption");
+        if (opt) {
+          opt.textContent = file.name;
+          opt.style.display = "block";
+        }
+        $("subtitleSelect").value = "local";
+        playerPrefs.subtitle = "local";
+        savePlayerPrefs();
+        applySubtitleTrack("local");
+        showToast(
+          isEn() ? `Loaded subtitle: ${file.name}` : `تم تحميل ملف الترجمة: ${file.name}`,
+          "success"
+        );
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      const vp = $("videoPlayer");
+      if (!vp || !vp.textTracks?.[0]) return;
+      const isFs = Boolean(document.fullscreenElement);
+      vp.textTracks[0].mode = isFs ? "showing" : "hidden";
+      if (isFs) {
+        $("customSubtitleOverlay")?.classList.remove("active");
+      } else {
+        syncCustomSubtitleOverlay(vp.currentTime || 0);
+      }
+    });
+
     $("skipIntroBtn").addEventListener("click", () => {
       const vp = $("videoPlayer");
       if (Number.isFinite(vp.duration) && vp.currentTime + 45 < vp.duration) {
@@ -5967,6 +6200,7 @@
 
     $("videoPlayer").addEventListener("timeupdate", () => {
       const vp = $("videoPlayer");
+      syncCustomSubtitleOverlay(vp.currentTime || 0);
       if (!currentItem?.id || !Number.isFinite(vp.duration) || vp.duration <= 0) return;
       saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, vp.duration, false);
       $("skipIntroBtn").classList.toggle("show", vp.currentTime > 5 && vp.currentTime < 45 && vp.duration > 70);
