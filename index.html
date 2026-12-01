@@ -1621,10 +1621,7 @@
       box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
     }
 
-    /* زيادة عرض نافذة المشغل لمنح مساحة أوسع وأطول للفيديو */
     #playerModal .modal {
-      max-width: 1120px;
-      max-height: 95vh;
       position: relative;
       background-color: #0b0e15;
       background-image: var(--modal-poster-bg, none);
@@ -1684,104 +1681,22 @@
       line-height: 1;
     }
 
-    /* زيادة ارتفاع مرحلة المشغل ومنع قص عناصر الترجمة */
     .player-stage {
       position: relative;
       background: #000;
-      min-height: clamp(320px, 56vh, 640px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
     }
 
     video#videoPlayer {
       width: 100%;
-      height: clamp(320px, 68vh, 720px);
-      max-height: 74vh;
+      max-height: 56vh;
       background: #000;
       display: block;
-      object-fit: contain;
-    }
-
-    video#videoPlayer::cue {
-      background-color: rgba(9, 10, 14, 0.88);
-      color: #ffffff;
-      font-family: "Cairo", "Plus Jakarta Sans", "Segoe UI", sans-serif;
-      font-size: clamp(1rem, 2.1vw, 1.32rem);
-      font-weight: 700;
-      line-height: 1.48;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-    }
-
-    video#videoPlayer::-webkit-media-text-track-container {
-      overflow: visible !important;
-      inset: 6% 4% 12% 4% !important;
-    }
-
-    video#videoPlayer::-webkit-media-text-track-display {
-      padding-bottom: 10px !important;
-    }
-
-    /* ضبط الترجمة المخصصة لتبقى بالكامل داخل حدود الفيديو ولا تُقص أو تخرج أسفل الحافة */
-    .custom-subtitle-overlay {
-      position: absolute;
-      left: 50%;
-      bottom: 72px;
-      transform: translateX(-50%);
-      z-index: 5;
-      box-sizing: border-box;
-      width: auto;
-      min-width: min(140px, 88%);
-      max-width: min(90%, 860px);
-      max-height: 28%;
-      overflow-y: auto;
-      padding: 6px 15px;
-      border-radius: 7px;
-      background: rgba(9, 10, 14, 0.88);
-      color: #ffffff;
-      font-size: clamp(0.92rem, 1.85vw, 1.18rem);
-      font-weight: 700;
-      line-height: 1.45;
-      text-align: center;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-      pointer-events: none;
-      display: none;
-      white-space: pre-line;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
-    }
-
-    .custom-subtitle-overlay.active {
-      display: block;
-    }
-
-    @media (max-width: 600px) {
-      .player-stage {
-        min-height: 250px;
-      }
-
-      video#videoPlayer {
-        height: clamp(250px, 54vh, 420px);
-        max-height: 58vh;
-      }
-
-      video#videoPlayer::cue {
-        font-size: 0.9rem;
-      }
-
-      .custom-subtitle-overlay {
-        bottom: 62px;
-        font-size: 0.88rem;
-        padding: 5px 10px;
-        max-width: 92%;
-        max-height: 30%;
-      }
     }
 
     iframe#embedPlayer {
       width: 100%;
-      height: clamp(320px, 68vh, 720px);
-      max-height: 74vh;
+      aspect-ratio: 16 / 9;
+      max-height: 62vh;
       border: 0;
       background: #000;
       display: none;
@@ -1791,16 +1706,9 @@
       display: block;
     }
 
-    @media (max-width: 600px) {
-      iframe#embedPlayer {
-        height: clamp(250px, 54vh, 420px);
-        max-height: 58vh;
-      }
-    }
-
     .skip-intro-btn {
       position: absolute;
-      bottom: 84px;
+      bottom: 58px;
       inset-inline-end: 16px;
       z-index: 6;
       background: rgba(10, 12, 18, 0.9);
@@ -2050,6 +1958,15 @@
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
+
+    .ep-builder-row {
+      display: grid;
+      grid-template-columns: 1fr 0.7fr 1.4fr 1.2fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
 
     .movie-sources-box,
     .ep-sources-wrap {
@@ -2528,9 +2445,8 @@
         <button class="close-btn" id="closePlayerBtn" aria-label="إغلاق">✕</button>
       </div>
 
-      <div class="player-stage" id="playerStage">
+      <div class="player-stage">
         <video id="videoPlayer" controls preload="metadata" playsinline crossorigin="anonymous"></video>
-        <div class="custom-subtitle-overlay" id="customSubtitleOverlay" aria-live="polite"></div>
         <iframe
           id="embedPlayer"
           src=""
@@ -2578,10 +2494,7 @@
             <option value="off">إيقاف</option>
             <option value="ar">العربية</option>
             <option value="en">English</option>
-            <option value="local" id="localSubOption" style="display:none;">ملف محلي (.srt/.vtt)</option>
           </select>
-          <label for="localSubtitleFile" class="btn btn-secondary" style="height:30px;padding:0 8px;font-size:0.74rem;cursor:pointer;" title="رفع ملف ترجمة SRT أو VTT من جهازك">+ ملف ترجمة</label>
-          <input type="file" id="localSubtitleFile" accept=".srt,.vtt,text/vtt,application/x-subrip" style="display:none;" />
         </div>
         <span id="playerSyncHint" style="color:var(--gold);"></span>
       </div>
@@ -2958,6 +2871,9 @@
 
     const $ = (id) => document.getElementById(id);
 
+    /**
+     * يحدد نوع المصدر (embed أو direct/hls) ويستخرج الرابط النظيف حتى لو أدخل المستخدم كود <iframe> كاملاً
+     */
     function parseMediaSource(rawInput) {
       const trimmed = String(rawInput || "").trim();
       if (!trimmed) return { kind: "none", url: "" };
@@ -3017,6 +2933,7 @@
     $("brandDropdownMenu").addEventListener("click", (e) => {
       e.stopPropagation();
     });
+
 
     function normalizeSourcesList(rawObj) {
       if (!rawObj) return [];
@@ -5023,227 +4940,49 @@
       await persistUserListsToFirestore(forceCloud);
     }
 
-    let activeSubtitleBlobUrl = null;
-    let customLocalSubtitleText = "";
-    let customLocalSubtitleName = "";
-    let parsedSubtitleCues = [];
-
-    function parseTimestampToSeconds(ts) {
-      const cleaned = String(ts || "").trim().replace(",", ".");
-      const match = cleaned.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2}(?:\.\d+)?)$/);
-      if (!match) return 0;
-      const hours = Number(match[1] || 0);
-      const minutes = Number(match[2] || 0);
-      const seconds = Number(match[3] || 0);
-      return hours * 3600 + minutes * 60 + seconds;
-    }
-
-    function parseSubtitlesToCues(rawText) {
-      const normalized = String(rawText || "")
-        .replace(/^\uFEFF/, "")
-        .replace(/\r\n?/g, "\n");
-      const lines = normalized.split("\n");
-      const cues = [];
-      let i = 0;
-
-      while (i < lines.length) {
-        const line = lines[i].trim();
-        const arrowIdx = line.indexOf("-->");
-        if (arrowIdx !== -1) {
-          const leftPart = line.slice(0, arrowIdx).trim();
-          const rightPart = line.slice(arrowIdx + 3).trim().split(/\s+/)[0];
-          const start = parseTimestampToSeconds(leftPart);
-          const end = parseTimestampToSeconds(rightPart);
-          i += 1;
-          const textLines = [];
-          while (i < lines.length) {
-            const curLine = lines[i];
-            const trimmedCur = curLine.trim();
-            if (!trimmedCur) break;
-            if (trimmedCur.indexOf("-->") !== -1) {
-              i -= 1;
-              break;
-            }
-            if (/^\d+$/.test(trimmedCur) && i + 1 < lines.length && lines[i + 1].includes("-->")) {
-              i -= 1;
-              break;
-            }
-            const cleanLine = trimmedCur.replace(/<[^>]*>/g, "").trim();
-            if (cleanLine) textLines.push(cleanLine);
-            i += 1;
-          }
-          if (textLines.length && end >= start) {
-            cues.push({ start, end, text: textLines.join("\n") });
-          }
-        }
-        i += 1;
-      }
-      return cues;
-    }
-
     function srtToVtt(srtText) {
-      const cues = parseSubtitlesToCues(srtText);
-      if (cues.length) {
-        const fmt = (sec) => {
-          const clamped = Math.max(0, Number(sec) || 0);
-          const h = Math.floor(clamped / 3600);
-          const m = Math.floor((clamped % 3600) / 60);
-          const s = (clamped % 60).toFixed(3).padStart(6, "0");
-          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${s}`;
-        };
-        const body = cues
-          .map((c, idx) => `${idx + 1}\n${fmt(c.start)} --> ${fmt(c.end)} align:center line:82%\n${c.text}`)
-          .join("\n\n");
-        return `WEBVTT\n\n${body}\n`;
-      }
-
-      const fallbackBody = String(srtText || "")
-        .replace(/^\uFEFF/, "")
-        .replace(/\r\n?/g, "\n")
-        .replace(/(\d{1,2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
-      return /^WEBVTT/i.test(fallbackBody.trim()) ? fallbackBody : `WEBVTT\n\n${fallbackBody}`;
-    }
-
-    function positionCustomSubtitleOverlay() {
-      const overlay = $("customSubtitleOverlay");
-      const vp = $("videoPlayer");
-      const stage = $("playerStage");
-      if (!overlay || !vp || !stage) return;
-
-      const stageRect = stage.getBoundingClientRect();
-      const vpRect = vp.getBoundingClientRect();
-      if (!stageRect.height || !vpRect.height) return;
-
-      const isMobile = window.innerWidth <= 600;
-      const controlsReserve = isMobile ? 54 : 64;
-      let bottomOffset = controlsReserve;
-
-      if (vp.videoWidth > 0 && vp.videoHeight > 0 && vpRect.width > 0) {
-        const videoAspect = vp.videoWidth / vp.videoHeight;
-        const boxAspect = vpRect.width / vpRect.height;
-        let renderedVideoHeight = vpRect.height;
-        if (videoAspect > boxAspect) {
-          renderedVideoHeight = vpRect.width / videoAspect;
-        }
-        const bottomLetterbox = Math.max(0, (vpRect.height - renderedVideoHeight) / 2);
-        const vpOffsetInsideStage = Math.max(0, vpRect.bottom - stageRect.bottom);
-        bottomOffset = Math.round(vpOffsetInsideStage + bottomLetterbox + controlsReserve);
-      }
-
-      const maxBottom = Math.max(52, stageRect.height - 96);
-      overlay.style.bottom = `${Math.min(maxBottom, Math.max(controlsReserve, bottomOffset))}px`;
-    }
-
-    function syncCustomSubtitleOverlay(currentTime) {
-      const overlay = $("customSubtitleOverlay");
-      if (!overlay) return;
-      const mode = $("subtitleSelect")?.value || "off";
-      if (mode === "off" || document.fullscreenElement) {
-        overlay.classList.remove("active");
-        overlay.textContent = "";
-        return;
-      }
-      if (!parsedSubtitleCues.length) {
-        overlay.classList.remove("active");
-        overlay.textContent = "";
-        return;
-      }
-      const t = Number(currentTime) || 0;
-      const activeCue = parsedSubtitleCues.find((c) => t >= c.start && t <= c.end);
-      if (activeCue) {
-        overlay.textContent = activeCue.text;
-        positionCustomSubtitleOverlay();
-        overlay.classList.add("active");
-      } else {
-        overlay.classList.remove("active");
-        overlay.textContent = "";
-      }
-    }
-
-    function clearSubtitleResources() {
-      const vp = $("videoPlayer");
-      if (vp) {
-        vp.querySelectorAll("track").forEach((t) => t.remove());
-        Array.from(vp.textTracks || []).forEach((tt) => { tt.mode = "disabled"; });
-      }
-      if (activeSubtitleBlobUrl) {
-        try { URL.revokeObjectURL(activeSubtitleBlobUrl); } catch (_) {}
-        activeSubtitleBlobUrl = null;
-      }
-      parsedSubtitleCues = [];
-      const overlay = $("customSubtitleOverlay");
-      if (overlay) {
-        overlay.classList.remove("active");
-        overlay.textContent = "";
-      }
+      const vttBody = String(srtText || "")
+        .replace(/\r+/g, "")
+        .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+      return "WEBVTT\n\n" + vttBody;
     }
 
     async function applySubtitleTrack(mode) {
       const vp = $("videoPlayer");
-      clearSubtitleResources();
+      vp.querySelectorAll("track").forEach((t) => t.remove());
       if (mode === "off") return;
 
-      let rawSubtitleText = "";
-      let vttContent = "";
-      let trackLabel = mode === "ar" ? "العربية" : "English";
-      let trackLang = mode === "local" ? "ar" : mode;
+      const subs = getCurrentActiveSubtitles();
+      const rawUrl = (mode === "ar" ? subs.ar : subs.en).trim();
 
-      if (mode === "local" && customLocalSubtitleText) {
-        rawSubtitleText = customLocalSubtitleText;
-        vttContent = srtToVtt(customLocalSubtitleText);
-        trackLabel = customLocalSubtitleName || (isEn() ? "Local Subtitles" : "ترجمة محلية");
-      } else {
-        const subs = getCurrentActiveSubtitles();
-        const rawUrl = (mode === "ar" ? subs.ar : subs.en).trim();
-
-        if (rawUrl) {
+      let trackSrc = "";
+      if (rawUrl) {
+        if (rawUrl.toLowerCase().endsWith(".srt")) {
           try {
             const res = await fetch(rawUrl);
-            if (!res.ok) throw new Error("Subtitle fetch failed");
-            const buffer = await res.arrayBuffer();
-            let decodedText = new TextDecoder("utf-8").decode(buffer);
-            if (decodedText.includes("\uFFFD")) {
-              try {
-                decodedText = new TextDecoder("windows-1256").decode(buffer);
-              } catch (_) {}
-            }
-            rawSubtitleText = decodedText;
-            vttContent = srtToVtt(decodedText);
+            const srtTxt = await res.text();
+            const vttBlob = new Blob([srtToVtt(srtTxt)], { type: "text/vtt" });
+            trackSrc = URL.createObjectURL(vttBlob);
           } catch (_) {
-            const fallbackTrack = document.createElement("track");
-            fallbackTrack.kind = "subtitles";
-            fallbackTrack.label = trackLabel;
-            fallbackTrack.srclang = trackLang;
-            fallbackTrack.src = rawUrl;
-            fallbackTrack.default = true;
-            vp.appendChild(fallbackTrack);
-            if (vp.textTracks[0]) vp.textTracks[0].mode = "showing";
-            return;
+            trackSrc = rawUrl;
           }
         } else {
-          vttContent = mode === "ar"
-            ? "WEBVTT\n\n00:00:01.000 --> 00:00:12.000\nترجمة عربية مفعّلة — StreamFlix AI\n"
-            : "WEBVTT\n\n00:00:01.000 --> 00:00:12.000\nEnglish subtitles active — StreamFlix AI\n";
-          rawSubtitleText = vttContent;
+          trackSrc = rawUrl;
         }
+      } else {
+        trackSrc = mode === "ar"
+          ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0Aترجمة عربية مفعّلة — StreamFlix AI"
+          : "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00:01.000 --> 00:00:08.000%0AEnglish subtitles active — StreamFlix AI";
       }
-
-      parsedSubtitleCues = parseSubtitlesToCues(rawSubtitleText || vttContent);
-      const vttBlob = new Blob([vttContent], { type: "text/vtt;charset=utf-8" });
-      activeSubtitleBlobUrl = URL.createObjectURL(vttBlob);
 
       const track = document.createElement("track");
       track.kind = "subtitles";
-      track.label = trackLabel;
-      track.srclang = trackLang;
-      track.src = activeSubtitleBlobUrl;
+      track.label = mode === "ar" ? "العربية" : "English";
+      track.srclang = mode;
+      track.src = trackSrc;
       track.default = true;
       vp.appendChild(track);
-
-      if (vp.textTracks[0]) {
-        vp.textTracks[0].mode = document.fullscreenElement ? "showing" : "hidden";
-      }
-      syncCustomSubtitleOverlay(vp.currentTime || 0);
+      if (vp.textTracks[0]) vp.textTracks[0].mode = "showing";
     }
 
     function destroyHlsInstance() {
@@ -5308,7 +5047,6 @@
       let didSeek = false;
 
       const applyResumePosition = () => {
-        positionCustomSubtitleOverlay();
         if (didSeek || targetSec <= 0) return;
         const hasDur = Number.isFinite(vp.duration) && vp.duration > 0;
         if (!hasDur || targetSec < vp.duration - 2) {
@@ -5534,7 +5272,6 @@
       renderSimilarItems(item);
       $("playerModal").classList.add("open");
       syncPlayerModalBackdropHeight();
-      setTimeout(positionCustomSubtitleOverlay, 80);
     }
 
     function updateModalListBtn() {
@@ -5553,7 +5290,6 @@
       }
       currentItem = null;
       clearAutoNext(false);
-      clearSubtitleResources();
       destroyHlsInstance();
       $("skipIntroBtn").classList.remove("show");
       document.body.classList.remove("theater-mode");
@@ -5655,255 +5391,242 @@
       const mergeSel = $("mergeExistingSeriesSelect");
       const existingShows = catalog.filter((c) => c.type !== "movie" && c.id !== editingItemId);
 
-      const groupNames = Array.from(
-        new Set(
-          catalog
-            .filter((c) => c.type !== "movie")
-            .map((c) => (c.seriesGroup || "").trim())
-            .filter(Boolean)
-        )
-      );
-
       if (datalist) {
-        datalist.innerHTML = groupNames.map((g) => `<option value="${escapeXml(g)}"></option>`).join("");
+        const groups = Array.from(new Set(
+          existingShows.map((c) => String(c.seriesGroup || c.title || "").trim()).filter(Boolean)
+        ));
+        datalist.innerHTML = groups.map((g) => `<option value="${g}"></option>`).join("");
       }
+
       if (mergeSel) {
-        mergeSel.innerHTML =
-          `<option value="">-- اختر مسلسلاً لدمج مواسمه --</option>` +
-          existingShows
-            .map((s) => `<option value="${escapeXml(s.id)}">${escapeXml(s.title || s.title_en || s.id)} (${(s.seasons || []).length} مواسم)</option>`)
-            .join("");
+        mergeSel.innerHTML = `<option value="">-- اختر مسلسلاً لدمج مواسمه هنا --</option>` +
+          existingShows.map((s) => {
+            const sCount = Array.isArray(s.seasons) ? s.seasons.length : 0;
+            return `<option value="${s.id}">${s.title} (${sCount} موسم)</option>`;
+          }).join("");
       }
     }
 
-    function syncVisualSeasonsToJson() {
-      const sanitized = visualSeasonsData.map((s, sIdx) => ({
-        seasonNumber: Number(s.seasonNumber) || (sIdx + 1),
-        title: s.title || `الموسم ${sIdx + 1}`,
-        title_en: s.title_en || `Season ${sIdx + 1}`,
-        episodes: (s.episodes || []).map((ep, eIdx) => {
-          const epSources = normalizeSourcesList(ep);
-          const firstUrl = epSources[0]?.url || ep.video || "";
-          const secondUrl = epSources[1]?.url || ep.backupVideo || "";
-          return {
-            name: ep.name || `الحلقة ${eIdx + 1}`,
-            name_en: ep.name_en || `Episode ${eIdx + 1}`,
-            duration: ep.duration || "24m",
-            video: firstUrl,
-            backupVideo: secondUrl,
-            sources: epSources
-          };
-        })
-      }));
-      $("newSeasonsJson").value = JSON.stringify(sanitized, null, 2);
-      return sanitized;
+    $("mergeSeriesNowBtn")?.addEventListener("click", () => {
+      const targetId = $("mergeExistingSeriesSelect")?.value;
+      if (!targetId) {
+        showToast(isEn() ? "Select a series first to merge" : "اختر مسلسلاً أولاً لدمج مواسمه", "warn");
+        return;
+      }
+      const sourceSeries = catalog.find((c) => c.id === targetId);
+      if (!sourceSeries || !Array.isArray(sourceSeries.seasons) || !sourceSeries.seasons.length) {
+        showToast(isEn() ? "Selected series has no seasons" : "المسلسل المختار لا يحتوي على مواسم", "warn");
+        return;
+      }
+
+      const clonedSeasons = JSON.parse(JSON.stringify(sourceSeries.seasons)).map((s, idx) => {
+        const nextNum = visualSeasonsData.length + idx + 1;
+        return {
+          ...s,
+          seasonNumber: nextNum,
+          title: s.title || `${sourceSeries.title} — الموسم ${idx + 1}`,
+          title_en: s.title_en || `${sourceSeries.title_en || sourceSeries.title} — Season ${idx + 1}`
+        };
+      });
+
+      visualSeasonsData.push(...clonedSeasons);
+      if (!$("newSeriesGroup").value.trim()) {
+        $("newSeriesGroup").value = sourceSeries.seriesGroup || sourceSeries.title || "";
+      }
+      renderVisualSeasonsBuilder();
+      showToast(
+        isEn()
+          ? `Merged ${clonedSeasons.length} season(s) from "${sourceSeries.title}"`
+          : `تم دمج ${clonedSeasons.length} موسم من "${sourceSeries.title}" بنجاح`,
+        "success"
+      );
+    });
+
+    function ensureEpisodeSources(ep) {
+      if (!Array.isArray(ep.sources) || !ep.sources.length) {
+        const initial = normalizeSourcesList(ep);
+        ep.sources = initial.length ? initial : [{ quality: "1080p", label: "سيرفر 1", url: "" }];
+      }
+      return ep.sources;
     }
 
     function renderVisualSeasonsBuilder() {
-      const container = $("visualSeasonsBuilder");
-      if (!container) return;
-      if (!Array.isArray(visualSeasonsData) || !visualSeasonsData.length) {
+      const box = $("visualSeasonsBuilder");
+      box.innerHTML = "";
+      if (!visualSeasonsData.length) {
         visualSeasonsData = [{
           seasonNumber: 1,
-          title: "الموسم 1",
+          title: "الموسم الأول",
           title_en: "Season 1",
           episodes: [{
+            ep: 1,
             name: "الحلقة 1",
             name_en: "Episode 1",
-            duration: "24m",
+            duration: "45 د",
+            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
             video: "",
-            backupVideo: "",
-            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }]
+            backupVideo: ""
           }]
         }];
       }
 
-      container.innerHTML = "";
       visualSeasonsData.forEach((season, sIdx) => {
-        if (!Array.isArray(season.episodes)) season.episodes = [];
-        const sBlock = document.createElement("div");
-        sBlock.className = "season-block";
-
-        const head = document.createElement("div");
-        head.className = "season-block-head";
-        head.innerHTML = `
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="text" class="s-title-ar" value="${season.title || `الموسم ${sIdx + 1}`}" placeholder="اسم الموسم (عربي)" style="width:140px;padding:6px 8px;" />
-            <input type="text" class="s-title-en" value="${season.title_en || `Season ${sIdx + 1}`}" placeholder="Season name (EN)" style="width:140px;padding:6px 8px;" />
+        const sDiv = document.createElement("div");
+        sDiv.className = "season-block";
+        sDiv.innerHTML = `
+          <div class="season-block-head">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="text" class="s-title-ar" value="${season.title || `الموسم ${sIdx + 1}`}" placeholder="اسم الموسم (عربي)" style="width:155px;" />
+              <input type="text" class="s-title-en" value="${season.title_en || `Season ${sIdx + 1}`}" placeholder="Season Name (EN)" style="width:155px;" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-accent add-ep-btn" style="height:30px;padding:0 9px;font-size:0.74rem;">+ حلقة</button>
+              ${visualSeasonsData.length > 1 ? `<button type="button" class="btn btn-red del-season-btn" style="height:30px;padding:0 9px;font-size:0.74rem;">حذف الموسم</button>` : ""}
+            </div>
           </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-accent add-ep-btn" style="height:28px;padding:0 9px;font-size:0.72rem;">+ حلقة</button>
-            ${visualSeasonsData.length > 1 ? `<button type="button" class="btn btn-red del-season-btn" style="height:28px;padding:0 9px;font-size:0.72rem;">حذف الموسم</button>` : ""}
-          </div>
+          <div class="eps-container"></div>
         `;
 
-        head.querySelector(".s-title-ar").addEventListener("input", (e) => {
-          visualSeasonsData[sIdx].title = e.target.value;
-          syncVisualSeasonsToJson();
-        });
-        head.querySelector(".s-title-en").addEventListener("input", (e) => {
-          visualSeasonsData[sIdx].title_en = e.target.value;
-          syncVisualSeasonsToJson();
-        });
-        head.querySelector(".add-ep-btn").addEventListener("click", () => {
-          const nextNum = visualSeasonsData[sIdx].episodes.length + 1;
-          visualSeasonsData[sIdx].episodes.push({
+        sDiv.querySelector(".s-title-ar").addEventListener("input", (e) => { season.title = e.target.value; syncVisualToJson(); });
+        sDiv.querySelector(".s-title-en").addEventListener("input", (e) => { season.title_en = e.target.value; syncVisualToJson(); });
+        sDiv.querySelector(".add-ep-btn").addEventListener("click", () => {
+          const nextNum = (season.episodes?.length || 0) + 1;
+          season.episodes.push({
+            ep: nextNum,
             name: `الحلقة ${nextNum}`,
             name_en: `Episode ${nextNum}`,
-            duration: "24m",
+            duration: "45 د",
+            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
             video: "",
-            backupVideo: "",
-            sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }]
+            backupVideo: ""
           });
-          syncVisualSeasonsToJson();
+          syncVisualToJson();
           renderVisualSeasonsBuilder();
         });
-        const delSeasonBtn = head.querySelector(".del-season-btn");
-        if (delSeasonBtn) {
-          delSeasonBtn.addEventListener("click", () => {
+
+        const delS = sDiv.querySelector(".del-season-btn");
+        if (delS) {
+          delS.addEventListener("click", () => {
             visualSeasonsData.splice(sIdx, 1);
-            syncVisualSeasonsToJson();
+            syncVisualToJson();
             renderVisualSeasonsBuilder();
           });
         }
 
-        sBlock.appendChild(head);
-
-        season.episodes.forEach((ep, eIdx) => {
-          if (!Array.isArray(ep.sources) || !ep.sources.length) {
-            ep.sources = normalizeSourcesList(ep);
-            if (!ep.sources.length) ep.sources = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
-          }
-
-          const epRow = document.createElement("div");
-          epRow.className = "ep-builder-row";
-          epRow.innerHTML = `
-            <input type="text" class="ep-name" value="${ep.name || `الحلقة ${eIdx + 1}`}" placeholder="اسم الحلقة" style="padding:6px 8px;" />
-            <input type="text" class="ep-dur" value="${ep.duration || "24m"}" placeholder="المدة" style="padding:6px 8px;" />
-            <button type="button" class="btn btn-accent add-ep-src-btn" style="height:32px;padding:0 9px;font-size:0.72rem;">+ رابط / جودة</button>
-            ${season.episodes.length > 1 ? `<button type="button" class="btn btn-secondary del-ep-btn" style="height:32px;padding:0 8px;">✕</button>` : `<span></span>`}
+        const epsContainer = sDiv.querySelector(".eps-container");
+        (season.episodes || []).forEach((ep, eIdx) => {
+          const epSourcesArr = ensureEpisodeSources(ep);
+          const row = document.createElement("div");
+          row.className = "ep-builder-row";
+          row.innerHTML = `
+            <input type="text" class="ep-name" value="${ep.name || ""}" placeholder="اسم الحلقة" />
+            <input type="text" class="ep-dur" value="${ep.duration || ""}" placeholder="المدة (45 د)" />
+            <button type="button" class="btn btn-accent add-ep-src-btn" style="height:32px;padding:0 9px;font-size:0.73rem;">+ جودة / رابط</button>
+            <button type="button" class="btn btn-secondary del-ep-btn" style="height:32px;padding:0 8px;">✕</button>
             <div class="ep-sources-wrap"></div>
           `;
+          row.querySelector(".ep-name").addEventListener("input", (e) => { ep.name = e.target.value; ep.name_en = `Episode ${eIdx + 1}`; syncVisualToJson(); });
+          row.querySelector(".ep-dur").addEventListener("input", (e) => { ep.duration = e.target.value; syncVisualToJson(); });
 
-          epRow.querySelector(".ep-name").addEventListener("input", (e) => {
-            visualSeasonsData[sIdx].episodes[eIdx].name = e.target.value;
-            visualSeasonsData[sIdx].episodes[eIdx].name_en = e.target.value;
-            syncVisualSeasonsToJson();
-          });
-          epRow.querySelector(".ep-dur").addEventListener("input", (e) => {
-            visualSeasonsData[sIdx].episodes[eIdx].duration = e.target.value;
-            syncVisualSeasonsToJson();
-          });
-
-          const epSourcesWrap = epRow.querySelector(".ep-sources-wrap");
-          const onEpSrcChange = () => {
-            const firstSrc = visualSeasonsData[sIdx].episodes[eIdx].sources[0];
-            visualSeasonsData[sIdx].episodes[eIdx].video = firstSrc?.url || "";
-            syncVisualSeasonsToJson();
+          const epSourcesBox = row.querySelector(".ep-sources-wrap");
+          const syncEpSources = () => {
+            const clean = epSourcesArr.filter((x) => String(x.url || "").trim());
+            ep.video = clean[0]?.url || "";
+            ep.backupVideo = clean[1]?.url || "";
+            syncVisualToJson();
           };
-          renderSourcesRowsUI(epSourcesWrap, visualSeasonsData[sIdx].episodes[eIdx].sources, onEpSrcChange);
+          renderSourcesRowsUI(epSourcesBox, epSourcesArr, syncEpSources);
 
-          epRow.querySelector(".add-ep-src-btn").addEventListener("click", () => {
-            const curArr = visualSeasonsData[sIdx].episodes[eIdx].sources;
-            const n = curArr.length + 1;
-            const presets = ["1080p", "720p", "480p", "4K"];
-            curArr.push({
-              quality: presets[(n - 1) % presets.length],
-              label: `سيرفر ${n}`,
+          row.querySelector(".add-ep-src-btn").addEventListener("click", () => {
+            const nextNum = epSourcesArr.length + 1;
+            const defaults = ["1080p", "720p", "480p", "4K"];
+            epSourcesArr.push({
+              quality: defaults[(nextNum - 1) % defaults.length],
+              label: `سيرفر ${nextNum}`,
               url: ""
             });
-            onEpSrcChange();
-            renderVisualSeasonsBuilder();
+            syncEpSources();
+            renderSourcesRowsUI(epSourcesBox, epSourcesArr, syncEpSources);
           });
 
-          const delEpBtn = epRow.querySelector(".del-ep-btn");
-          if (delEpBtn) {
-            delEpBtn.addEventListener("click", () => {
-              visualSeasonsData[sIdx].episodes.splice(eIdx, 1);
-              syncVisualSeasonsToJson();
-              renderVisualSeasonsBuilder();
-            });
-          }
-
-          sBlock.appendChild(epRow);
+          row.querySelector(".del-ep-btn").addEventListener("click", () => {
+            season.episodes.splice(eIdx, 1);
+            syncVisualToJson();
+            renderVisualSeasonsBuilder();
+          });
+          epsContainer.appendChild(row);
         });
 
-        container.appendChild(sBlock);
+        box.appendChild(sDiv);
       });
+      syncVisualToJson();
+    }
 
-      syncVisualSeasonsToJson();
+    function syncVisualToJson() {
+      const normalized = visualSeasonsData.map((s, sIdx) => ({
+        ...s,
+        seasonNumber: sIdx + 1,
+        episodes: (s.episodes || []).map((ep, eIdx) => {
+          const cleanSources = (Array.isArray(ep.sources) ? ep.sources : normalizeSourcesList(ep))
+            .map((src, idx) => ({
+              quality: String(src.quality || "1080p").trim(),
+              label: String(src.label || `سيرفر ${idx + 1}`).trim(),
+              url: String(src.url || "").trim()
+            }))
+            .filter((src) => src.url);
+          return {
+            ...ep,
+            ep: eIdx + 1,
+            sources: cleanSources,
+            video: cleanSources[0]?.url || "",
+            backupVideo: cleanSources[1]?.url || ""
+          };
+        })
+      }));
+      $("newSeasonsJson").value = JSON.stringify(normalized, null, 2);
     }
 
     $("addVisualSeasonBtn").addEventListener("click", () => {
-      const nextSeasonNum = visualSeasonsData.length + 1;
+      const nextS = visualSeasonsData.length + 1;
       visualSeasonsData.push({
-        seasonNumber: nextSeasonNum,
-        title: `الموسم ${nextSeasonNum}`,
-        title_en: `Season ${nextSeasonNum}`,
+        seasonNumber: nextS,
+        title: `الموسم ${nextS}`,
+        title_en: `Season ${nextS}`,
         episodes: [{
+          ep: 1,
           name: "الحلقة 1",
           name_en: "Episode 1",
-          duration: "24m",
+          duration: "45 د",
+          sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }],
           video: "",
-          backupVideo: "",
-          sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }]
+          backupVideo: ""
         }]
       });
       renderVisualSeasonsBuilder();
     });
 
-    $("mergeSeriesNowBtn")?.addEventListener("click", () => {
-      const selId = $("mergeExistingSeriesSelect")?.value;
-      if (!selId) {
-        showToast("اختر مسلسلاً أولاً لدمج مواسمه", "warn");
-        return;
-      }
-      const sourceShow = catalog.find((c) => c.id === selId);
-      if (!sourceShow || !Array.isArray(sourceShow.seasons) || !sourceShow.seasons.length) {
-        showToast("هذا المسلسل لا يحتوي على مواسم للدمج", "warn");
-        return;
-      }
-
-      const clonedSeasons = sourceShow.seasons.map((s, idx) => ({
-        seasonNumber: visualSeasonsData.length + idx + 1,
-        title: s.title || `${sourceShow.title || "موسم"} — الموسم ${idx + 1}`,
-        title_en: s.title_en || `Season ${visualSeasonsData.length + idx + 1}`,
-        episodes: Array.isArray(s.episodes) ? JSON.parse(JSON.stringify(s.episodes)) : []
-      }));
-
-      visualSeasonsData.push(...clonedSeasons);
-      renderVisualSeasonsBuilder();
-      showToast(`تم دمج ${clonedSeasons.length} موسم من "${sourceShow.title}" هنا`, "success");
-    });
-
     $("toggleJsonEditorBtn").addEventListener("click", () => {
       isRawJsonMode = !isRawJsonMode;
-      if (isRawJsonMode) {
-        syncVisualSeasonsToJson();
-        $("visualSeasonsBuilder").style.display = "none";
-        $("newSeasonsJson").style.display = "block";
-        $("toggleJsonEditorBtn").textContent = "🎨 منشئ المواسم المرئي";
-      } else {
+      if (!isRawJsonMode) {
         try {
-          const parsed = JSON.parse($("newSeasonsJson").value || "[]");
+          const parsed = JSON.parse($("newSeasonsJson").value);
           if (Array.isArray(parsed)) visualSeasonsData = parsed;
         } catch (_) {}
-        $("newSeasonsJson").style.display = "none";
-        $("visualSeasonsBuilder").style.display = "block";
-        $("toggleJsonEditorBtn").textContent = "{ } محرر JSON";
         renderVisualSeasonsBuilder();
       }
+      $("visualSeasonsBuilder").style.display = isRawJsonMode ? "none" : "block";
+      $("newSeasonsJson").style.display = isRawJsonMode ? "block" : "none";
     });
 
-    function toggleFormByType() {
-      const isShow = $("newType").value !== "movie";
-      $("movieVideoField").style.display = isShow ? "none" : "block";
-      $("seasonsJsonField").style.display = isShow ? "block" : "none";
-      if (isShow) {
+    function toggleFormFieldsByType() {
+      const movie = $("newType").value === "movie";
+      $("movieVideoField").style.display = movie ? "block" : "none";
+      $("seasonsJsonField").style.display = movie ? "none" : "flex";
+      if (movie) {
+        renderMovieSourcesBuilder();
+      } else {
         populateSeriesLinkingControls();
         renderVisualSeasonsBuilder();
-      } else {
-        renderMovieSourcesBuilder();
       }
     }
 
@@ -5912,38 +5635,17 @@
       if (!canManageCatalog()) return;
       editingItemId = null;
       isRawJsonMode = false;
+      visualSeasonsData = [];
+      movieSourcesDraft = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
       $("formModalTitle").textContent = "إضافة عمل جديد إلى Firestore";
       $("submitFormBtn").textContent = "حفظ في Firestore";
       $("addItemForm").reset();
-      $("newType").value = "movie";
-      $("newCountry").value = "الولايات المتحدة";
       $("newYear").value = "2026";
       $("newRating").value = "4.8";
-      $("newAgeRating").value = "+13";
-      $("newSubAr").value = "";
-      $("newSubEn").value = "";
-      if ($("newSeriesGroup")) $("newSeriesGroup").value = "";
-      if ($("newSeasonOrder")) $("newSeasonOrder").value = "1";
-      movieSourcesDraft = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
+      $("newSeasonOrder").value = "1";
       renderGenresPickerUI(["أكشن"]);
       renderLabelsPickerUI(null);
-      visualSeasonsData = [{
-        seasonNumber: 1,
-        title: "الموسم 1",
-        title_en: "Season 1",
-        episodes: [{
-          name: "الحلقة 1",
-          name_en: "Episode 1",
-          duration: "24m",
-          video: "",
-          backupVideo: "",
-          sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }]
-        }]
-      }];
-      $("newSeasonsJson").style.display = "none";
-      $("visualSeasonsBuilder").style.display = "block";
-      $("toggleJsonEditorBtn").textContent = "{ } محرر JSON";
-      toggleFormByType();
+      toggleFormFieldsByType();
       $("addModal").classList.add("open");
     }
 
@@ -5951,323 +5653,242 @@
       if (!canManageCatalog() || !item) return;
       editingItemId = item.id;
       isRawJsonMode = false;
-      $("formModalTitle").textContent = `تعديل العمل: ${item.title || ""}`;
-      $("submitFormBtn").textContent = "حفظ التعديلات في Firestore";
+      $("formModalTitle").textContent = `تعديل: ${item.title}`;
+      $("submitFormBtn").textContent = "تحديث البيانات في Firestore";
+      renderGenresPickerUI(getItemGenres(item));
+      renderLabelsPickerUI(Array.isArray(item.labels) ? item.labels : []);
       $("newType").value = item.type || "movie";
       $("newCountry").value = item.country || "الولايات المتحدة";
       $("newYear").value = item.year || "2026";
-      $("newRating").value = item.rating ?? 4.8;
+      $("newRating").value = item.rating || "4.8";
       $("newAgeRating").value = item.ageRating || "+13";
       $("newTitle").value = item.title || "";
       $("newTitleEn").value = item.title_en || "";
       $("newRibbon").value = item.ribbon || "";
       $("newPoster").value = item.poster || "";
-
-      const normMovieSrcs = normalizeSourcesList(item);
-      movieSourcesDraft = normMovieSrcs.length
-        ? normMovieSrcs
-        : [{ quality: "1080p", label: "سيرفر 1", url: "" }];
-
+      movieSourcesDraft = normalizeSourcesList(item);
+      if (!movieSourcesDraft.length) {
+        movieSourcesDraft = [{ quality: "1080p", label: "سيرفر 1", url: "" }];
+      }
       $("newSubAr").value = item.subAr || "";
       $("newSubEn").value = item.subEn || "";
+      $("newSeriesGroup").value = item.seriesGroup || "";
+      $("newSeasonOrder").value = item.seasonOrder || "1";
       $("newDesc").value = item.desc || "";
       $("newDescEn").value = item.desc_en || "";
-      if ($("newSeriesGroup")) $("newSeriesGroup").value = item.seriesGroup || "";
-      if ($("newSeasonOrder")) $("newSeasonOrder").value = String(item.seasonOrder || 1);
-
-      renderGenresPickerUI(getItemGenres(item));
-      renderLabelsPickerUI(item.labels || []);
-
-      visualSeasonsData = Array.isArray(item.seasons) && item.seasons.length
-        ? JSON.parse(JSON.stringify(item.seasons)).map((s, sIdx) => ({
-            seasonNumber: s.seasonNumber || sIdx + 1,
-            title: s.title || `الموسم ${sIdx + 1}`,
-            title_en: s.title_en || `Season ${sIdx + 1}`,
-            episodes: (s.episodes || []).map((ep, eIdx) => ({
-              ...ep,
-              name: ep.name || `الحلقة ${eIdx + 1}`,
-              name_en: ep.name_en || `Episode ${eIdx + 1}`,
-              duration: ep.duration || "24m",
-              sources: normalizeSourcesList(ep).length
-                ? normalizeSourcesList(ep)
-                : [{ quality: "1080p", label: "سيرفر 1", url: "" }]
-            }))
-          }))
-        : [{
-            seasonNumber: 1,
-            title: "الموسم 1",
-            title_en: "Season 1",
-            episodes: [{
-              name: "الحلقة 1",
-              name_en: "Episode 1",
-              duration: "24m",
-              video: "",
-              backupVideo: "",
-              sources: [{ quality: "1080p", label: "سيرفر 1", url: "" }]
-            }]
-          }];
-
-      $("newSeasonsJson").style.display = "none";
-      $("visualSeasonsBuilder").style.display = "block";
-      $("toggleJsonEditorBtn").textContent = "{ } محرر JSON";
-      toggleFormByType();
-      $("playerModal").classList.remove("open");
+      visualSeasonsData = Array.isArray(item.seasons) ? JSON.parse(JSON.stringify(item.seasons)) : [];
+      syncVisualToJson();
+      toggleFormFieldsByType();
       $("addModal").classList.add("open");
     }
 
     async function deleteCatalogItem(item) {
-      if (!canManageCatalog() || !item) return;
-      const confirmMsg = isEn()
-        ? `Delete "${locText(item, "title")}" permanently?`
-        : `هل أنت متأكد من حذف "${item.title}" نهائياً من قاعدة البيانات؟`;
-      if (!window.confirm(confirmMsg)) return;
+      if (!canManageCatalog() || !item?.id) return;
       try {
-        if (item.id && !String(item.id).startsWith("seed_")) {
-          await deleteDoc(doc(db, "catalog", String(item.id)));
-        }
-        catalog = catalog.filter((c) => c.id !== item.id);
-        saveCatalogCache();
-        $("playerModal").classList.remove("open");
-        currentItem = null;
-        restoreDefaultBackdrop();
-        renderAll();
-        showToast(isEn() ? "Title deleted" : "تم حذف العمل بنجاح", "success");
+        await withTimeout(deleteDoc(doc(db, "catalog", item.id)), 6000);
+        if (currentItem?.id === item.id) closePlayer();
+        await loadCatalogFromFirebase();
+        showToast(isEn() ? "Title deleted" : "تم حذف العمل", "warn");
       } catch (err) {
-        showToast(err.message || "Delete error", "error");
+        showToast(err.message, "error");
       }
     }
-
-    function saveCatalogCache() {
-      try { localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(catalog)); } catch (_) {}
-    }
-
-    async function loadCatalogFromFirebase(forceRefresh = false) {
-      if (catalog.length > 0 && !forceRefresh) {
-        organizeWithAI(false);
-        $("dbStatus").textContent = `حالة Firebase: متصل بمشروع metaverse-metabox (${catalog.length} عنصر محلي فوري)`;
-        renderAll();
-      }
-      try {
-        const snap = await withTimeout(getDocs(collection(db, "catalog")), 7000);
-        const docsList = [];
-        snap.forEach((d) => docsList.push({ id: d.id, ...d.data() }));
-        if (docsList.length > 0) {
-          catalog = docsList;
-          saveCatalogCache();
-          organizeWithAI(false);
-          $("dbStatus").textContent = `حالة Firebase: متصل بمشروع metaverse-metabox (${catalog.length} عنصر)`;
-          renderAll();
-          return;
-        }
-      } catch (_) {}
-
-      if (catalog.length > 0) {
-        organizeWithAI(false);
-        $("dbStatus").textContent = `حالة Firebase: وضع الكاش المحلي السريع (${catalog.length} عنصر)`;
-        renderAll();
-        return;
-      }
-
-      catalog = [...DEFAULT_ITEMS];
-      organizeWithAI(false);
-      $("dbStatus").textContent = `حالة Firebase: جاهز لإضافة أعمالك في قاعدة البيانات`;
-      renderAll();
-    }
-
-    function renderAll() {
-      setupHeroSlider(catalog);
-      renderShelves();
-      renderStatsBadges();
-      renderConfiguredAds();
-      updateContinueWatchingState();
-      applyAutoSEO(currentItem);
-    }
-
-    $("openAddModalBtn").addEventListener("click", openAddModal);
-    $("aiOrganizeBtn").addEventListener("click", () => {
-      setBrandDropdownOpen(false);
-      organizeWithAI(true);
-    });
-    $("modalEditItemBtn").addEventListener("click", () => { if (currentItem) openEditModal(currentItem); });
-    $("modalDeleteItemBtn").addEventListener("click", () => { if (currentItem) deleteCatalogItem(currentItem); });
-    $("closeAddBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
-    $("addModal").addEventListener("click", (e) => { if (e.target === $("addModal")) $("addModal").classList.remove("open"); });
-    $("newType").addEventListener("change", toggleFormByType);
 
     $("addItemForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!canManageCatalog()) {
-        showToast(isEn() ? "Admin access required" : "هذه العملية متاحة لحساب الإدارة فقط", "error");
+      if (!canManageCatalog()) return;
+      const type = $("newType").value;
+      const selectedGenres = Array.from($("newGenresPicker").querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
+      if (!selectedGenres.length) {
+        showToast(isEn() ? "Select at least one genre" : "يرجى اختيار تصنيف واحد على الأقل", "warn");
         return;
       }
-
-      const selectedLabels = Array.from($("newLabelsPicker").querySelectorAll("input:checked")).map((cb) => cb.value);
-      const selectedGenres = Array.from($("newGenresPicker").querySelectorAll("input:checked")).map((cb) => cb.value);
-      const finalGenres = selectedGenres.length ? selectedGenres : ["أكشن"];
-      const type = $("newType").value;
-      const title = $("newTitle").value.trim();
-      const titleEn = $("newTitleEn").value.trim() || title;
-      const ribbon = $("newRibbon").value.trim();
-      const rating = Math.max(1, Math.min(5, Number($("newRating").value) || 4.8));
-      const ageRating = $("newAgeRating").value || "+13";
-      const country = $("newCountry").value;
-      const year = $("newYear").value.trim() || "2026";
-      const poster = $("newPoster").value.trim() || FALLBACK_POSTER;
-      const desc = $("newDesc").value.trim();
-      const descEn = $("newDescEn").value.trim() || desc;
-
-      const cleanedMovieSources = (movieSourcesDraft || [])
-        .map((s, idx) => ({
-          quality: String(s.quality || "1080p").trim(),
-          label: String(s.label || `سيرفر ${idx + 1}`).trim(),
-          url: String(s.url || "").trim()
-        }))
-        .filter((s) => s.url);
-      const primaryMovieVideo = cleanedMovieSources[0]?.url || "";
-      const backupMovieVideo = cleanedMovieSources[1]?.url || "";
-      const subAr = $("newSubAr").value.trim();
-      const subEn = $("newSubEn").value.trim();
-      const seriesGroup = ($("newSeriesGroup")?.value || "").trim();
-      const seasonOrder = Math.max(1, Number($("newSeasonOrder")?.value) || 1);
-
-      let seasons = null;
-      if (type !== "movie") {
-        if (isRawJsonMode) {
-          try {
-            seasons = JSON.parse($("newSeasonsJson").value);
-            if (!Array.isArray(seasons)) throw new Error("Seasons must be an array");
-          } catch (err) {
-            showToast(isEn() ? `Invalid Seasons JSON: ${err.message}` : `خطأ في صيغة JSON للمواسم: ${err.message}`, "error");
-            return;
-          }
-        } else {
-          seasons = syncVisualSeasonsToJson();
-        }
-      }
-
+      const primaryGenre = selectedGenres[0];
+      const selectedLabels = Array.from($("newLabelsPicker").querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
       const payload = {
         type,
-        title,
-        title_en: titleEn,
-        ribbon,
-        genre: finalGenres[0],
-        genres: finalGenres,
-        rating,
-        ageRating,
-        country,
-        year,
-        poster,
-        labels: selectedLabels,
-        video: type === "movie" ? primaryMovieVideo : "",
-        backupVideo: type === "movie" ? backupMovieVideo : "",
-        sources: type === "movie" ? cleanedMovieSources : [],
-        subAr: type === "movie" ? subAr : "",
-        subEn: type === "movie" ? subEn : "",
-        seriesGroup: type !== "movie" ? seriesGroup : "",
-        seasonOrder: type !== "movie" ? seasonOrder : 1,
-        seasons: type !== "movie" ? seasons : null,
-        desc,
-        desc_en: descEn,
-        top10: selectedLabels.includes("الأعلى تقييماً") || selectedLabels.includes("رائج الآن"),
-        showWatchNow: selectedLabels.includes("حصري") || selectedLabels.includes("جديد")
+        title: $("newTitle").value.trim(),
+        title_en: $("newTitleEn").value.trim(),
+        genres: selectedGenres,
+        genres_en: selectedGenres.map((g) => GENRE_EN_MAP[g] || g),
+        genre: primaryGenre,
+        genre_en: GENRE_EN_MAP[primaryGenre] || primaryGenre,
+        country: $("newCountry").value,
+        country_en: COUNTRY_EN_MAP[$("newCountry").value] || $("newCountry").value,
+        year: $("newYear").value.trim(),
+        ageRating: $("newAgeRating").value,
+        rating: Math.max(1, Math.min(5, Number($("newRating").value) || 4.8)),
+        ribbon: $("newRibbon").value.trim(),
+        showWatchNow: $("newRibbon").value.toLowerCase().includes("episode"),
+        top10: selectedLabels.includes("الأعلى تقييماً"),
+        poster: $("newPoster").value.trim() || FALLBACK_POSTER,
+        labels: selectedLabels.length ? selectedLabels : ["جديد"],
+        desc: $("newDesc").value.trim(),
+        desc_en: $("newDescEn").value.trim()
       };
+
+      if (type === "movie") {
+        const cleanMovieSources = movieSourcesDraft
+          .map((s, idx) => ({
+            quality: String(s.quality || "1080p").trim(),
+            label: String(s.label || `سيرفر ${idx + 1}`).trim(),
+            url: String(s.url || "").trim()
+          }))
+          .filter((s) => s.url);
+
+        payload.sources = cleanMovieSources;
+        payload.video = cleanMovieSources[0]?.url || "";
+        payload.backupVideo = cleanMovieSources[1]?.url || "";
+        payload.subAr = $("newSubAr").value.trim();
+        payload.subEn = $("newSubEn").value.trim();
+        payload.seriesGroup = "";
+        payload.seasonOrder = 1;
+        payload.seasons = [];
+      } else {
+        try {
+          if (!isRawJsonMode) syncVisualToJson();
+          payload.seasons = JSON.parse($("newSeasonsJson").value);
+          payload.seriesGroup = $("newSeriesGroup").value.trim();
+          payload.seasonOrder = Math.max(1, parseInt($("newSeasonOrder").value, 10) || 1);
+        } catch (_) {
+          showToast(isEn() ? "Invalid Seasons JSON" : "صيغة JSON غير صحيحة", "error");
+          return;
+        }
+      }
 
       try {
         if (editingItemId) {
-          if (!String(editingItemId).startsWith("seed_")) {
-            await updateDoc(doc(db, "catalog", String(editingItemId)), { ...payload, updatedAt: serverTimestamp() });
-          }
-          catalog = catalog.map((c) => (c.id === editingItemId ? { ...c, ...payload } : c));
-          showToast(isEn() ? "Updated successfully" : "تم تحديث العمل بنجاح", "success");
+          await withTimeout(updateDoc(doc(db, "catalog", editingItemId), payload), 6000);
         } else {
-          const docRef = await addDoc(collection(db, "catalog"), { ...payload, createdAt: serverTimestamp() });
-          catalog.unshift({ id: docRef.id, ...payload });
-          showToast(isEn() ? "Added to Firestore" : "تمت الإضافة بنجاح إلى Firestore", "success");
+          await withTimeout(addDoc(collection(db, "catalog"), payload), 6000);
         }
-        saveCatalogCache();
-        organizeWithAI(false);
-        $("addModal").classList.remove("open");
         editingItemId = null;
-        renderAll();
+        $("addModal").classList.remove("open");
+        await loadCatalogFromFirebase();
+        showToast(isEn() ? "Saved to Firestore" : "تم الحفظ في Firestore", "success");
       } catch (err) {
-        showToast(err.message || "Error saving item", "error");
+        showToast(err.message, "error");
       }
+    });
+
+    async function loadCatalogFromFirebase(silentIfCached = false) {
+      if (catalog.length > 0 && !silentIfCached) {
+        organizeWithAI(false);
+        setupHeroSlider(catalog);
+        renderAll();
+      }
+
+      if (!navigator.onLine) {
+        $("dbStatus").textContent = `Firestore (metaverse-metabox) — وضع عدم الاتصال (${catalog.length} عنصر محفوظ)`;
+        return;
+      }
+
+      try {
+        const snap = await withTimeout(getDocs(collection(db, "catalog")), 7000);
+        catalog = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(catalog));
+        $("dbStatus").textContent = `Firestore (metaverse-metabox) — ${catalog.length} عمل`;
+      } catch (_) {
+        $("dbStatus").textContent = catalog.length
+          ? `Firestore (metaverse-metabox) — عرض سريع من الذاكرة (${catalog.length})`
+          : "Firestore (metaverse-metabox) — بانتظار استقرار الشبكة";
+      }
+
+      organizeWithAI(false);
+      setupHeroSlider(catalog);
+      renderAll();
+
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q");
+      if (qParam && !$("searchInput").value) {
+        $("searchInput").value = qParam;
+        renderShelves();
+      }
+
+      const secParam = params.get("section");
+      if (secParam) {
+        activeSectionPageId = secParam;
+        renderAll();
+      }
+
+      const itemParam = params.get("item");
+      if (itemParam) {
+        const matched = catalog.find((c) => String(c.id) === itemParam || encodeURIComponent(c.title) === itemParam);
+        if (matched) setTimeout(() => openItemModal(matched), 200);
+      }
+    }
+
+    function renderAll() {
+      renderShelves();
+      renderStatsBadges();
+      renderConfiguredAds();
+      applyAdminControlsVisibility();
+      updateContinueWatchingState();
+      updateGuestNudgeBanner();
+      applyAutoSEO(null);
+    }
+
+    $("downloadSitemapBtn").addEventListener("click", () => {
+      if (canManageCatalog()) triggerFileDownload("sitemap.xml", generateSitemapXml(), "application/xml;charset=utf-8");
+    });
+
+    $("downloadRobotsBtn").addEventListener("click", () => {
+      if (canManageCatalog()) triggerFileDownload("robots.txt", generateRobotsTxt(), "text/plain;charset=utf-8");
     });
 
     $("seedDataBtn").addEventListener("click", async () => {
-      if (!canManageCatalog()) return;
-      for (const item of DEFAULT_ITEMS) {
-        const exists = catalog.some((c) => c.title === item.title);
-        if (!exists) {
-          try {
-            const ref = await addDoc(collection(db, "catalog"), { ...item, createdAt: serverTimestamp() });
-            catalog.push({ id: ref.id, ...item });
-          } catch (_) {
-            catalog.push({ id: "seed_" + Math.random().toString(36).slice(2, 8), ...item });
-          }
-        }
+      if (!canManageCatalog() || !DEFAULT_ITEMS.length) {
+        showToast("لا توجد بيانات افتراضية مدمجة؛ أضف أعمالك من زر (+ إضافة).", "info");
+        return;
       }
-      saveCatalogCache();
-      organizeWithAI(false);
-      renderAll();
-      showToast(isEn() ? "Sample items seeded" : "تمت تعبئة البيانات التجريبية", "success");
     });
 
-    $("downloadSitemapBtn").addEventListener("click", () => {
-      if (!canManageCatalog()) return;
-      triggerFileDownload("sitemap.xml", generateSitemapXml(), "application/xml;charset=utf-8");
+    $("aiOrganizeBtn").addEventListener("click", () => {
+      setBrandDropdownOpen(false);
+      if (canManageCatalog()) organizeWithAI(true);
     });
-    $("downloadRobotsBtn").addEventListener("click", () => {
-      if (!canManageCatalog()) return;
-      triggerFileDownload("robots.txt", generateRobotsTxt(), "text/plain;charset=utf-8");
-    });
-
+    $("newType").addEventListener("change", toggleFormFieldsByType);
+    $("openAddModalBtn").addEventListener("click", openAddModal);
+    $("closeAddBtn").addEventListener("click", () => $("addModal").classList.remove("open"));
+    $("addModal").addEventListener("click", (e) => { if (e.target === $("addModal")) $("addModal").classList.remove("open"); });
+    $("modalEditItemBtn").addEventListener("click", () => currentItem && openEditModal(currentItem));
+    $("modalDeleteItemBtn").addEventListener("click", () => currentItem && deleteCatalogItem(currentItem));
+    $("modalToggleListBtn").addEventListener("click", () => toggleList(currentItem?.id));
     $("closePlayerBtn").addEventListener("click", closePlayer);
     $("playerModal").addEventListener("click", (e) => { if (e.target === $("playerModal")) closePlayer(); });
-    $("modalToggleListBtn").addEventListener("click", () => { if (currentItem) toggleList(currentItem.id); });
 
     $("restartFromZeroBtn").addEventListener("click", () => {
+      if ($("embedPlayer").classList.contains("active")) {
+        const curSrc = $("embedPlayer").src;
+        $("embedPlayer").src = "";
+        $("embedPlayer").src = curSrc;
+        showToast(isEn() ? "Embed reloaded" : "تمت إعادة تحميل التضمين", "info");
+        return;
+      }
       const vp = $("videoPlayer");
-      if (!currentItem || $("embedPlayer").classList.contains("active")) return;
-      clearAutoNext(false);
-      dismissedForCurrentEp = false;
-      seekToExactSecond(vp, 0);
+      vp.currentTime = 0;
+      if (currentItem?.id) {
+        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
+        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, 0, dur, true);
+      }
       vp.play().catch(() => {});
-      saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, 0, vp.duration || 0, true);
-      showToast(isEn() ? "Restarted from 00:00" : "تمت الإعادة من البداية (00:00)", "info");
+      showToast(isEn() ? "Restarted from 00:00" : "تمت إعادة التشغيل من البداية 00:00", "info");
     });
 
     $("seekBack10Btn").addEventListener("click", () => {
       const vp = $("videoPlayer");
-      if (!$("embedPlayer").classList.contains("active")) {
-        const nextSec = Math.max(0, (vp.currentTime || 0) - 10);
-        seekToExactSecond(vp, nextSec);
-        syncCustomSubtitleOverlay(nextSec);
-      }
+      vp.currentTime = Math.max(0, (vp.currentTime || 0) - 10);
     });
 
     $("seekFwd10Btn").addEventListener("click", () => {
       const vp = $("videoPlayer");
-      if (!$("embedPlayer").classList.contains("active")) {
-        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : Infinity;
-        const nextSec = Math.min(dur, (vp.currentTime || 0) + 10);
-        seekToExactSecond(vp, nextSec);
-        syncCustomSubtitleOverlay(nextSec);
-      }
+      vp.currentTime = Math.min(vp.duration || vp.currentTime + 10, (vp.currentTime || 0) + 10);
     });
 
     $("theaterModeBtn").addEventListener("click", () => {
       document.body.classList.toggle("theater-mode");
-      syncPlayerModalBackdropHeight();
-    });
-
-    $("skipIntroBtn").addEventListener("click", () => {
-      const vp = $("videoPlayer");
-      if (!$("embedPlayer").classList.contains("active") && vp.currentTime < 90) {
-        seekToExactSecond(vp, 90);
-        syncCustomSubtitleOverlay(90);
-      }
-      $("skipIntroBtn").classList.remove("show");
+      const active = document.body.classList.contains("theater-mode");
+      showToast(active ? (isEn() ? "Theater mode on" : "وضع السينما مفعّل") : (isEn() ? "Theater mode off" : "تم إيقاف وضع السينما"), "info");
     });
 
     $("sleepTimerSelect").addEventListener("change", () => {
@@ -6276,116 +5897,12 @@
       if (mins > 0) {
         sleepTimerId = setTimeout(() => {
           $("videoPlayer").pause();
-          $("sleepTimerSelect").value = "0";
+          showToast(isEn() ? "Sleep timer paused playback" : "أوقف مؤقت النوم التشغيل تلقائياً", "warn");
         }, mins * 60 * 1000);
+        showToast(isEn() ? `Sleep timer set for ${mins} min` : `تم ضبط مؤقت النوم على ${mins} دقيقة`, "success");
       }
     });
 
-    $("sourceQualitySelect").addEventListener("change", () => {
-      if (!currentItem) return;
-      const vp = $("videoPlayer");
-      const curSec = !$("embedPlayer").classList.contains("active") && Number.isFinite(vp.currentTime) && vp.currentTime > 0
-        ? vp.currentTime
-        : 0;
-      activeSourceIdx = Number($("sourceQualitySelect").value) || 0;
-      playerPrefs.server = String(activeSourceIdx);
-      savePlayerPrefs();
-      pendingResumeSeconds = curSec;
-      renderSeasonsAndEpisodes();
-    });
-
-    $("speedSelect").addEventListener("change", () => {
-      const rate = Number($("speedSelect").value) || 1;
-      $("videoPlayer").playbackRate = rate;
-      playerPrefs.speed = String(rate);
-      savePlayerPrefs();
-    });
-
-    $("subtitleSelect").addEventListener("change", async () => {
-      const val = $("subtitleSelect").value;
-      playerPrefs.subtitle = val;
-      savePlayerPrefs();
-      await applySubtitleTrack(val);
-    });
-
-    $("localSubtitleFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const buffer = await file.arrayBuffer();
-        let text = new TextDecoder("utf-8").decode(buffer);
-        if (text.includes("\uFFFD")) {
-          try { text = new TextDecoder("windows-1256").decode(buffer); } catch (_) {}
-        }
-        customLocalSubtitleText = text;
-        customLocalSubtitleName = file.name;
-        $("localSubOption").style.display = "inline-block";
-        $("localSubOption").textContent = `${file.name} (${isEn() ? "Local" : "محلي"})`;
-        $("subtitleSelect").value = "local";
-        playerPrefs.subtitle = "local";
-        savePlayerPrefs();
-        await applySubtitleTrack("local");
-        showToast(isEn() ? `Loaded subtitle: ${file.name}` : `تم تحميل ملف الترجمة: ${file.name}`, "success");
-      } catch (_) {
-        showToast(isEn() ? "Could not read subtitle file" : "تعذر قراءة ملف الترجمة", "error");
-      } finally {
-        e.target.value = "";
-      }
-    });
-
-    document.addEventListener("fullscreenchange", () => {
-      positionCustomSubtitleOverlay();
-      const vp = $("videoPlayer");
-      const isFs = Boolean(document.fullscreenElement);
-      const mode = $("subtitleSelect")?.value || "off";
-      if (vp?.textTracks?.[0]) {
-        vp.textTracks[0].mode = (isFs && mode !== "off") ? "showing" : "hidden";
-      }
-      syncCustomSubtitleOverlay(vp?.currentTime || 0);
-    });
-
-    window.addEventListener("resize", () => {
-      positionCustomSubtitleOverlay();
-      syncCustomSubtitleOverlay($("videoPlayer")?.currentTime || 0);
-    });
-
-    $("videoPlayer").addEventListener("loadedmetadata", () => {
-      positionCustomSubtitleOverlay();
-    });
-
-    $("videoPlayer").addEventListener("timeupdate", () => {
-      const vp = $("videoPlayer");
-      if (!currentItem || $("embedPlayer").classList.contains("active")) return;
-      syncCustomSubtitleOverlay(vp.currentTime || 0);
-      $("skipIntroBtn").classList.toggle("show", vp.currentTime > 3 && vp.currentTime < 75);
-      if (Number.isFinite(vp.duration) && vp.duration > 0) {
-        const pct = Math.max(1, Math.min(100, Math.round((vp.currentTime / vp.duration) * 100)));
-        updatePlayerProgressReadout(pct, vp.currentTime, false);
-        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, vp.duration, false);
-        const remaining = vp.duration - vp.currentTime;
-        if (remaining > 0 && remaining <= PRE_END_SECONDS) startAutoNextCountdown();
-      }
-    });
-
-    $("videoPlayer").addEventListener("pause", () => {
-      const vp = $("videoPlayer");
-      if (currentItem?.id && !$("embedPlayer").classList.contains("active") && Number.isFinite(vp.currentTime) && vp.currentTime > 0) {
-        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
-        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, dur, true);
-      }
-    });
-
-    $("videoPlayer").addEventListener("ended", () => {
-      const vp = $("videoPlayer");
-      if (currentItem?.id && !$("embedPlayer").classList.contains("active")) {
-        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 0;
-        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, dur || vp.currentTime || 0, dur, true);
-      }
-      startAutoNextCountdown();
-    });
-
-    $("playNextNowBtn").addEventListener("click", goToNextEpisodeNow);
-    $("cancelAutoNextBtn").addEventListener("click", () => clearAutoNext(true));
     $("seasonSelect").addEventListener("change", () => {
       currentSeasonIdx = Number($("seasonSelect").value) || 0;
       currentEpIdx = 0;
@@ -6394,87 +5911,172 @@
       renderSeasonsAndEpisodes();
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        setBrandDropdownOpen(false);
-        $("playerModal").classList.remove("open");
-        $("addModal").classList.remove("open");
-        $("profilesModal").classList.remove("open");
-        $("adsModal").classList.remove("open");
-        $("legalModal").classList.remove("open");
-        $("notifPanel").classList.remove("open");
-        closePlayer();
+    $("sourceQualitySelect").addEventListener("change", () => {
+      if (!currentItem) return;
+      const sources = getActivePlaybackSources(currentItem, currentSeasonIdx, currentEpIdx);
+      activeSourceIdx = Number($("sourceQualitySelect").value) || 0;
+      const chosen = sources[activeSourceIdx];
+      if (!chosen) return;
+
+      const vp = $("videoPlayer");
+      const curSec = !$("embedPlayer").classList.contains("active") ? (vp.currentTime || 0) : 0;
+      const hasEpisodes = Array.isArray(currentItem.seasons) && currentItem.seasons.length > 0;
+      let baseTitle = `${locText(currentItem, "title")} (${currentItem.year})`;
+      if (hasEpisodes) {
+        const s = currentItem.seasons[currentSeasonIdx] || currentItem.seasons[0];
+        const ep = s?.episodes?.[currentEpIdx] || s?.episodes?.[0];
+        if (s && ep) {
+          baseTitle = `${locText(currentItem, "title")} — ${isEn() ? (s.title_en || s.title) : s.title} / ${isEn() ? (ep.name_en || ep.name) : ep.name}`;
+        }
+      }
+
+      playVideoSource(
+        chosen.url,
+        "",
+        `${baseTitle} [${chosen.quality}]`,
+        curSec,
+        false
+      );
+      showToast(
+        isEn()
+          ? `Switched to ${chosen.quality} (${chosen.label})`
+          : `تم التبديل إلى جودة ${chosen.quality} (${chosen.label})`,
+        "info"
+      );
+    });
+
+    $("speedSelect").addEventListener("change", () => {
+      playerPrefs.speed = $("speedSelect").value;
+      savePlayerPrefs();
+      $("videoPlayer").playbackRate = Number($("speedSelect").value) || 1;
+    });
+
+    $("subtitleSelect").addEventListener("change", () => {
+      playerPrefs.subtitle = $("subtitleSelect").value;
+      savePlayerPrefs();
+      applySubtitleTrack($("subtitleSelect").value);
+    });
+
+    $("skipIntroBtn").addEventListener("click", () => {
+      const vp = $("videoPlayer");
+      if (Number.isFinite(vp.duration) && vp.currentTime + 45 < vp.duration) {
+        vp.currentTime += 45;
+      }
+      $("skipIntroBtn").classList.remove("show");
+    });
+
+    $("videoPlayer").addEventListener("timeupdate", () => {
+      const vp = $("videoPlayer");
+      if (!currentItem?.id || !Number.isFinite(vp.duration) || vp.duration <= 0) return;
+      saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, vp.currentTime, vp.duration, false);
+      $("skipIntroBtn").classList.toggle("show", vp.currentTime > 5 && vp.currentTime < 45 && vp.duration > 70);
+      if (!autoNextTimer && !dismissedForCurrentEp) {
+        const rem = vp.duration - vp.currentTime;
+        if (rem <= PRE_END_SECONDS && rem > 0) startAutoNextCountdown();
       }
     });
 
-    function syncActiveNavButtons(typeVal) {
-      document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === typeVal));
-      document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === typeVal));
+    $("videoPlayer").addEventListener("ended", () => {
+      const vp = $("videoPlayer");
+      if (currentItem?.id) {
+        const dur = Number.isFinite(vp.duration) && vp.duration > 0 ? vp.duration : 100;
+        saveDetailedProgress(currentItem.id, currentSeasonIdx, currentEpIdx, dur, dur, true);
+        renderShelves();
+      }
+      startAutoNextCountdown();
+    });
+
+    $("playNextNowBtn").addEventListener("click", goToNextEpisodeNow);
+    $("cancelAutoNextBtn").addEventListener("click", () => clearAutoNext(true));
+
+    function setActiveTab(type) {
+      activeSectionPageId = null;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("section");
+      window.history.replaceState({}, "", url);
+
+      activeTab = type;
+      document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+      document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+      renderShelves();
     }
 
-    document.querySelectorAll(".nav-tabs .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.type;
-        activeSectionPageId = null;
-        syncActiveNavButtons(activeTab);
-        renderShelves();
-      });
-    });
-
-    document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.type;
-        activeSectionPageId = null;
-        syncActiveNavButtons(activeTab);
-        renderShelves();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
+    document.querySelectorAll(".nav-tabs .tab-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
+    document.querySelectorAll(".mobile-bottom-nav .mnav-btn").forEach((b) => b.addEventListener("click", () => setActiveTab(b.dataset.type)));
 
     document.querySelectorAll(".qchip[data-qfilter]").forEach((chip) => {
       chip.addEventListener("click", () => {
-        activeQuickFilter = chip.dataset.qfilter;
         activeSectionPageId = null;
+        activeQuickFilter = chip.dataset.qfilter;
         document.querySelectorAll(".qchip[data-qfilter]").forEach((c) => c.classList.toggle("active", c === chip));
         renderShelves();
       });
     });
 
     $("searchInput").addEventListener("input", () => {
-      if ($("searchInput").value.trim()) activeSectionPageId = null;
-      renderShelves();
-    });
-    $("genreSelect").addEventListener("change", () => {
-      activeSectionPageId = null;
-      renderShelves();
-    });
-    $("countrySelect").addEventListener("change", () => {
       activeSectionPageId = null;
       renderShelves();
     });
 
-    window.addEventListener("scroll", () => {
-      $("navbar").classList.toggle("scrolled", window.scrollY > 24);
-    }, { passive: true });
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramSection = urlParams.get("section");
-    if (paramSection) activeSectionPageId = paramSection;
-
-    updateNetworkBanner();
-    applyLanguageUI();
-    updateGateAndAuthUI();
-    renderCinemaBackground();
-    loadCatalogFromFirebase(false).then(() => {
-      const paramItemId = urlParams.get("item");
-      if (paramItemId) {
-        const found = catalog.find((c) => String(c.id) === String(paramItemId) || c.title === paramItemId);
-        if (found) openItemModal(found);
+    $("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const qNorm = normalizeSearchText($("searchInput").value);
+        if (!qNorm) return;
+        const ranked = catalog
+          .map((item) => ({ item, score: scoreSearchMatch(item, qNorm) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score);
+        if (ranked.length === 1 || (ranked[0] && ranked[0].score >= 80)) {
+          e.preventDefault();
+          openItemModal(ranked[0].item);
+        }
       }
     });
+
+    $("genreSelect").addEventListener("change", () => {
+      applyAmbientBackdrop($("genreSelect").value);
+      renderShelves();
+    });
+    $("countrySelect").addEventListener("change", () => { renderShelves(); applyAutoSEO(currentItem); });
+
+    window.addEventListener("scroll", () => {
+      $("navbar").classList.toggle("scrolled", window.scrollY > 40);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName?.toLowerCase();
+      const typing = tag === "input" || tag === "textarea" || tag === "select";
+
+      if (e.key === "Escape") {
+        setBrandDropdownOpen(false);
+        if ($("playerModal").classList.contains("open")) closePlayer();
+        $("addModal").classList.remove("open");
+        $("adsModal").classList.remove("open");
+        $("legalModal").classList.remove("open");
+        $("profilesModal").classList.remove("open");
+        return;
+      }
+
+      if ($("playerModal").classList.contains("open") && !typing && !$("embedPlayer").classList.contains("active")) {
+        const vp = $("videoPlayer");
+        if (e.code === "Space") { e.preventDefault(); vp.paused ? vp.play().catch(() => {}) : vp.pause(); }
+        if (e.key.toLowerCase() === "m") vp.muted = !vp.muted;
+        if (e.key.toLowerCase() === "f") vp.requestFullscreen?.().catch(() => {});
+        if (e.key === "ArrowRight") vp.currentTime = Math.min(vp.duration || 0, vp.currentTime + 10);
+        if (e.key === "ArrowLeft") vp.currentTime = Math.max(0, vp.currentTime - 10);
+      }
+    });
+
+    updateNetworkBanner();
+    renderCinemaBackground();
+    applyLanguageUI();
+    updateGateAndAuthUI();
+    renderGenresPickerUI(["أكشن"]);
+    renderLabelsPickerUI();
+    renderConfiguredAds();
+    loadCatalogFromFirebase();
     runAdBlockDetection();
-    setInterval(() => { runAdBlockDetection(); }, 12000);
+    setInterval(runAdBlockDetection, 15000);
   </script>
 </body>
 </html>
-
